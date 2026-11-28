@@ -53,6 +53,21 @@ Limitations:
 - The helper alone does not protect any route and does not implement local admin authorisation.
 - Production behaviour remains untested until a separately approved staging deployment.
 
+## Supporting evidence from PR #9
+
+PR #9 added an isolated Astro fixture (Astro 7.4.4, `@astrojs/cloudflare` 14.4.8, Wrangler 4.161.0) that reads `Astro.locals.cfContext.access` using a mock identity. These tests do not exercise the JWT verification described above.
+
+| Scenario | Status | Result |
+|---|---|---|
+| Local, no Access simulation (Static Assets configured) | Tested | `ctx.access` absent |
+| Local simulation without Static Assets | Tested | `ctx.access` present; mock email returned |
+| Local simulation with Static Assets | Tested | `ctx.access` present; mock email returned. This differs from the documented production behaviour |
+| Deployed Worker with Static Assets | Unknown | Not tested. Cloudflare documents that `ctx.access` is not passed |
+
+In the installed local simulator (Miniflare 5.20261110.2-beta), source inspection showed that the entry Worker adds an `MF-Access-Blob` header when `access.dev` is configured, and the asset router forwards the request to the user Worker. A one-off local check with Wrangler 4.169.0, not part of CI, returned the same results for the three local scenarios.
+
+Removing the assets block from `wrangler.jsonc` should not be assumed to make `ctx.access` usable. Cloudflare warns that the Vite plugin can add assets to the generated configuration, and the fixture, which has no source Wrangler configuration of its own, generated a `dist/server/wrangler.json` that declared an assets binding.
+
 ## Validation and approval gates
 
 - [ ] Run npm install in the project Codespace.
@@ -69,3 +84,6 @@ Limitations:
 - Cloudflare JWT validation: https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
 - Cloudflare Workers Access and Static Assets runtime limitations: https://developers.cloudflare.com/workers/configuration/cloudflare-access/
 - jose package: https://www.npmjs.com/package/jose
+- Local runtime tests, `tests/access-runtime.test.js`: https://github.com/Ituthema/-sa-opportunity-platform/pull/9
+- PR #9 final CI run: https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46180030184
+- CI diagnostic run showing the fixture's generated assets configuration: https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46177783752
