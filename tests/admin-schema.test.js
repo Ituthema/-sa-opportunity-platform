@@ -184,8 +184,9 @@ test("restricts deletion of admins referenced by provisioning or audit history",
       email: "editor@example.test",
       role: "editor",
       status: "disabled",
-      provisioned_by_admin_id: "admin-1",
     });
+    db.prepare("UPDATE admin_users SET provisioned_by_admin_id = ? WHERE id = ?")
+      .run("admin-1", "admin-2");
     insertAudit(db);
     assert.throws(
       () => db.prepare("DELETE FROM admin_users WHERE id = ?").run("admin-1"),
