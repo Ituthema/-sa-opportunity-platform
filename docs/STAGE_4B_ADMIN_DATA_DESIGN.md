@@ -70,8 +70,9 @@ Required constraints:
 
 Account lifecycle:
 
-- Provision by an already authorised Owner through a future protected operation or separately reviewed one-time bootstrap procedure.
-- A new account starts disabled; an Owner explicitly activates it after confirming the intended issuer, subject, email and role.
+- After the first Owner exists, provision additional accounts through a future protected Owner-only operation.
+- The first Owner is a bootstrap exception because no active Owner exists to approve activation. The bootstrap mechanism must be separately designed and approved; it must bind only to a freshly verified issuer/subject, require an explicit operator-controlled action, create the initial Owner as active, and write an audit event in the same transaction. It must not be an open public endpoint, automatic first-login registration, hard-coded identity or migration containing a real identity.
+- Every subsequently provisioned account starts disabled; an active Owner explicitly activates it after confirming the intended issuer, subject, email and role.
 - Role changes and activation/deactivation require an Owner permission check and an audit event in the same transaction.
 - Deactivation takes effect on the next protected request because account status is checked on every request.
 - Re-enabling requires an explicit Owner action and audit event.
