@@ -55,6 +55,17 @@ The detailed plan is in [Stage 4 Secure Admin Foundation Plan](STAGE_4_SECURE_AD
 - [x] Clarify the intended Access-managed outer session and retain application-managed authentication only as an unselected fallback.
 - [x] Preserve CSRF, audit, revocation, public-route and deployment approval requirements.
 
+### 4B — Admin data model and database design (design-only)
+- [x] Draft a provider-neutral logical model for manually provisioned admin identities, fixed roles and audit events in `docs/STAGE_4B_ADMIN_DATA_DESIGN.md`.
+- [x] Define stable identity mapping using verified issuer plus subject; treat email as metadata.
+- [x] Specify account activation/deactivation, role constraints, referential integrity, audit transaction requirements and retention considerations.
+- [x] Keep the proposed initial design aligned with Access-managed outer sessions; no application session table is proposed.
+- [ ] Obtain Owner approval for the role/permission matrix, initial owner bootstrap, separation-of-duties rule and audit retention.
+- [ ] Reconcile the logical model with the actual migration chain before preparing any SQL proposal.
+- [ ] Obtain separate explicit approval before implementation, migrations or any D1 operation.
+
+**Stage 4B boundary:** This is a documentation-only proposal. No admin tables, SQL, routes, D1 writes, Access configuration or deployment are authorised or implemented.
+
 ### 4.1 — Threat model and design decisions
 - [x] Draft assets, trust boundaries and abuse cases in `ADMIN_THREAT_MODEL.md`.
 - [x] Propose `/admin/*` and `/api/admin/*` as the initial protected namespaces; exact route inventory remains a pre-implementation gate.
