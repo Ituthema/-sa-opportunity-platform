@@ -1,8 +1,8 @@
 # Stage 4 — Secure Admin Foundation Plan
 
-**Status: Isolated Cloudflare Access JWT verifier and local cryptographic tests added on branch stage-4/access-jwt-verification. Tests have not yet been run in the project Codespace. No admin routes, local identity mapping, roles, database migration, Cloudflare Access application, deployment or account configuration has been created.**
+**Status: Isolated Cloudflare Access JWT verifier and local cryptographic tests merged into `main` (PR #11). They pass in GitHub Actions; a project Codespace run is not recorded. No admin routes, local identity mapping, roles, database migration, Cloudflare Access application, deployment or account configuration has been created.**
 
-Design artefacts: [Admin threat model](ADMIN_THREAT_MODEL.md) · [ADR-0001: Conditional Cloudflare Access recommendation](adr/0001-cloudflare-access-admin-auth.md). The ADR is conditional and requires owner review plus account-specific and local-runtime checks before implementation.
+Design artefacts: [Admin threat model](ADMIN_THREAT_MODEL.md) · [ADR-0001: Cloudflare Access JWT verification](adr/0001-cloudflare-access-admin-auth.md). The ADR is accepted for isolated implementation and local tests only; account configuration and deployment remain unapproved.
 
 ## 1. Objective
 
@@ -140,12 +140,12 @@ If Access handles login, verify the Access policy, allowed identities, session d
 - [x] Propose public and admin route boundaries, including the admin API namespace; final route inventory remains a pre-implementation task.
 - [ ] Confirm the intended initial owner identity and future editor model without committing personal secrets.
 - [x] Compare Cloudflare Access with application-managed authentication and third-party identity; see [ADR-0001](adr/0001-cloudflare-access-admin-auth.md).
-- [x] Record a conditional Architecture Decision Record. It is not an approved account-configuration decision.
+- [x] Record an Architecture Decision Record. It is accepted for isolated implementation and local tests only, not account configuration or deployment.
 
 ### 4.2 — Free-tier and runtime feasibility
-- [x] Recheck published Workers Free CPU/request limits and current Cloudflare Access/Workers integration documentation on 2026-11-16; official references are recorded in ADR-0001.
+- [x] Recheck published Workers Free CPU/request limits and current Cloudflare Access/Workers integration documentation on 2026-11-16; Access references are recorded in ADR-0001 and the Workers limits reference is in section 4.
 - [ ] Verify Access Free eligibility, identity-provider availability and account-specific billing requirements in the actual account without enabling it.
-- [ ] Test the Astro adapter's local identity-context integration using Wrangler's local Access simulation and mocked identity only.
+- [ ] Test the Astro adapter's local identity-context integration using Wrangler's local Access simulation and mocked identity only. (Evidence: PR #9; see ADR-0001. Owner to confirm.)
 - [ ] Do not implement the password fallback unless Access is unsuitable; if considered, benchmark a maintained OWASP-recommended password KDF. Never lower security parameters to fit a CPU limit.
 - [x] No deployment, Access application configuration or new Cloudflare resource was created for this research.
 
@@ -202,6 +202,6 @@ The selected application-side approach is independent verification of the signed
 
 The local verifier tests use ephemeral RSA keys and an injected local JWKS. They do not contact Cloudflare, use a real Access account, verify a real Cloudflare token or prove deployed header delivery. The helper is not connected to any route and grants no admin permissions.
 
-The project Codespace must run npm install, npm test and npm run validate before this work is considered locally validated. The full validation script uses the local D1 migration path only.
+The project Codespace must run npm install, npm test and npm run validate before this work is considered locally validated. The full validation script uses the local D1 migration path only. GitHub Actions has passed dependency installation and `npm run validate` on `main` ([run](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46182713718)); no Codespace run is recorded here.
 
 A real deployed Static Assets Worker must still be tested with a real Access application and valid/invalid JWTs before relying on this authentication mechanism. That staging test requires separate explicit approval. No deployment, Access account configuration, remote D1 operation or paid-service activation is authorised by the current decision.
