@@ -1,91 +1,71 @@
-# ADR-0001: Conditional recommendation to evaluate Cloudflare Access
+# ADR-0001: Cloudflare Access JWT verification for admin authentication
 
-- Status: Proposed; not approved for account configuration or deployment
-- Date: 2026-11-16
-- Stage: 4.1 — Secure admin threat model and design decision
+- Status: Accepted for isolated implementation and local tests only; account configuration and deployment remain unapproved
+- Date: 2026-11-28
+- Stage: 4 — Secure admin foundation
 
 ## Context
 
-The platform has a minimal Astro application on Cloudflare Workers with a D1 binding. It has no authentication, admin routes, admin schema, production hostname or production deployment. Astro Sessions are disabled. The repository is public and the initial budget is R0.00.
+The platform uses Astro with the Cloudflare Workers adapter and declares Static Assets in wrangler.jsonc. PR #9 confirmed that Wrangler's local Access simulation supplies ctx.access with Static Assets configured, but Cloudflare documents that the production Static Assets router does not pass ctx.access to the user Worker. Local ctx.access availability therefore cannot establish the production authentication contract.
 
-Admin access must be protected server-side on every page and API request, while public pages remain public. Authentication identity must be separate from application-owned active-account status, roles, editorial permissions and audit history.
+The repository is public, the initial budget is R0.00, and no admin routes, identity schema, roles, Access application or deployment exist. The repository owner approved isolated implementation and local tests only. Deployment, Access account configuration, remote D1 and paid services require separate approval.
 
-Workers Free currently documents 10 ms CPU per HTTP request. Cloudflare notes that heavier authentication and SSR work commonly uses 10–20 ms. A custom password system is therefore not a safe default under the current free-tier constraint. Never weaken password KDF parameters to fit a quota.
+## Decision
 
-## Options
+Use Cloudflare Access as the proposed outer identity gate and independently verify the signed Cf-Access-Jwt-Assertion header inside the application using the maintained jose library and Cloudflare's published JWKS endpoint.
 
-### A — Cloudflare Access on admin paths, application-owned roles
+Do not use ctx.access as the application authentication dependency for the Static Assets production configuration. Do not trust the unsigned Cf-Access-Authenticated-User-Email header.
 
-Cloudflare documents Access protection for a hostname or path and a Worker identity API through ctx.access.getIdentity(). Its August 2026 changelog documents local Access simulation through Wrangler dev configuration. Astro's Cloudflare adapter exposes the Worker ExecutionContext through Astro.locals.cfContext.
+## Verification contract
 
-Benefits: authentication occurs before application handling; avoids storing application passwords; avoids password-reset implementation; preserves provider-neutral application permissions.
+- Read the signed Cf-Access-Jwt-Assertion request header only.
+- Resolve signing keys from the configured team's /cdn-cgi/access/certs endpoint; never hard-code signing keys.
+- Permit RS256 only.
+- Verify signature, exact issuer, application audience, expiry and not-before time.
+- Require a non-empty stable sub, a human email claim and numeric expiry. Reject service tokens for the initial human-admin workflow.
+- Fail closed on missing or invalid configuration, missing token, invalid signature, wrong issuer/audience, expired or not-yet-valid token, and malformed identity claims.
+- Cache remote JWKS per issuer and use the library's key-refresh behaviour for signing-key rotation.
+- Return only minimal verified identity fields. Never expose token, claim or cryptographic failure details.
 
-Conditions: verify Zero Trust Free eligibility and billing in the actual account; choose an identity method; ensure every admin page and API path is covered; prove Astro context integration locally; keep public paths accessible; verify identity cannot be forged through caller-supplied headers.
+A successful verification authenticates a provider identity only. It does not grant an application role or establish that the identity is an active admin. A later provider-neutral authorisation layer must map issuer plus stable subject to a locally provisioned active account and check the required role on every protected server operation. Email is metadata, not the sole permanent identity key.
 
-### B — Application-managed passwords and sessions
+## Isolated implementation boundary
 
-Fallback only. Requires a maintained OWASP-accepted password KDF, secure sessions, expiry and revocation, CSRF controls, login abuse controls, recovery and audit events. Benchmark on the actual Worker runtime. Do not weaken cryptographic parameters. If secure authentication cannot fit approved free limits, stop and present alternatives.
+The isolated branch adds:
+- src/lib/auth/cloudflare-access-jwt.js: request-token extraction and JWT verification helper.
+- tests/cloudflare-access-jwt.test.js: local tests using ephemeral RSA keys and an injected local JWKS.
+- An exact jose dependency version in package.json.
+- Updated Stage 4 documentation.
 
-### C — Third-party hosted identity
-
-Not selected initially because it adds another service, account dependency and possible cost. Reconsider only with a documented free-tier, privacy and portability review and explicit approval.
-
-## Conditional recommendation
-
-Evaluate Option A first: Cloudflare Access narrowly scoped to future admin routes, with application-owned active-admin mapping, roles and audit events. This is not permission to enable Zero Trust, create an Access application, configure an identity provider, enable workers.dev, add a domain, deploy, run remote D1 operations or activate paid services.
-
-## Proposed request flow
-
-1. Public routes remain available without Access.
-2. Admin paths are challenged or denied by the Access policy before reaching the Worker.
-3. The application obtains identity only from the verified Access execution context.
-4. Identity is mapped by provider issuer and stable subject to a locally provisioned admin.
-5. The application checks active status and the required role for the specific operation.
-6. Missing, invalid, unmapped, inactive or insufficiently privileged identities are denied.
-7. Sensitive actions create redacted audit events.
-8. Admin responses are non-cacheable and excluded from indexing.
-
-## Proposed route boundary
-
-- Admin pages: /admin/*
-- Admin-only APIs: /api/admin/*
-- Public routes remain outside this Access policy.
-- No such admin routes currently exist. Before implementation, enumerate exact paths and test nested paths, trailing slashes, encoded paths and every HTTP method.
-
-## Identity and security contract
-
-- Investigate Astro.locals.cfContext.access and verify the actual Access identity API and types in the current adapter/runtime before relying on it.
-- Never trust a browser-submitted email, role or arbitrary identity header.
-- Store provider issuer/tenant and stable subject identifiers; email is display/contact metadata, not the sole permanent key.
-- Require an explicitly provisioned, active local account. Access authentication alone grants no editorial permission.
-- Enforce permissions in server-side service functions for every sensitive action.
-- Fail closed if identity context is absent, invalid or unavailable.
-- Protect every admin page and API; keep admin responses out of public caches and search indexes.
-- Apply CSRF protection and Origin validation to state-changing requests; any exception requires a written, tested rationale.
-- Record security and editorial events without logging tokens, cookies, passwords or private evidence.
-
-## Evidence reviewed 2026-11-16
-
-- Cloudflare Workers Access: https://developers.cloudflare.com/workers/configuration/cloudflare-access/
-- Workers Access local simulation and ctx.access.getIdentity(): https://developers.cloudflare.com/changelog/post/2026-08-14-workers-access/
-- Astro Cloudflare adapter and Astro.locals.cfContext: https://docs.astro.build/en/guides/integrations-guide/cloudflare/
-- Workers Free CPU and request limits: https://developers.cloudflare.com/workers/platform/limits/
-
-Cloudflare documents hostname/path protection and requires Zero Trust to be enabled. The current Wrangler config has workers_dev=false, preview_urls=false, no custom domain and a local-only placeholder D1 ID. There is no deployed hostname or live admin route.
-
-Not verified: account-specific Access Free eligibility, billing implications, identity-provider options, active hostname, policy coverage or deployed runtime behaviour.
-
-## Gates before implementation
-
-- [ ] Owner confirms the threat model, route boundary and conditional recommendation.
-- [ ] Verify Access Free eligibility and billing requirements in the actual account without enabling it.
-- [ ] Confirm identity provider options for the owner and future named editors.
-- [ ] Prove local Astro access to the Access identity context using Wrangler local simulation only.
-- [ ] Test missing, present, unmapped and inactive identities; failures must deny.
-- [ ] Prove all admin pages and APIs are covered and public pages remain public.
-- [ ] Approve schema and provider-neutral authorisation design before migrations.
-- [ ] Obtain separate explicit approval before account configuration, hostname enablement, deployment, remote D1 or paid services.
+The helper is not wired into Astro routes and does not create sessions, admin identities, roles, migrations, audit events, CSRF controls or a complete admin authentication flow. Tests use no real Cloudflare account, token, key, user, network JWKS request or deployment.
 
 ## Consequences
 
-If Access is adopted, the application avoids owning password storage and reset, but still requires local identity mapping, role enforcement, CSRF review and audit history. Access is a Cloudflare dependency at the outer boundary; keep internal authorisation provider-neutral. Production readiness remains a separate approval gate.
+Positive:
+- Application verification does not depend on ctx.access.
+- Signature and standard JWT claim verification are delegated to a maintained JOSE implementation.
+- Cloudflare signing-key rotation is handled through remote JWKS resolution rather than a hard-coded key.
+- Local tests can prove signature and claim validation using ephemeral keys without Cloudflare credentials.
+
+Limitations:
+- Local tests cannot prove that a deployed Worker receives the assertion header or can retrieve the JWKS endpoint.
+- The actual Access team domain, application audience, policy and account eligibility are not configured or verified.
+- The helper alone does not protect any route and does not implement local admin authorisation.
+- Production behaviour remains untested until a separately approved staging deployment.
+
+## Validation and approval gates
+
+- [ ] Run npm install in the project Codespace.
+- [ ] Run npm test and resolve any local failures.
+- [ ] Run npm run check and the full local-only npm run validate.
+- [ ] Review the resolved dependency and CI result before merge.
+- [ ] Complete code/security review before merge.
+- [ ] Obtain separate explicit approval before Access account configuration or staging deployment.
+- [ ] On an approved staging deployment, verify real header presence, JWKS retrieval, valid/invalid tokens, audience and issuer enforcement, expiry, key rotation and direct-origin bypass behaviour.
+- [ ] Obtain separate approval before production deployment, remote D1 use or paid-service activation.
+
+## References
+
+- Cloudflare JWT validation: https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
+- Cloudflare Workers Access and Static Assets runtime limitations: https://developers.cloudflare.com/workers/configuration/cloudflare-access/
+- jose package: https://www.npmjs.com/package/jose
