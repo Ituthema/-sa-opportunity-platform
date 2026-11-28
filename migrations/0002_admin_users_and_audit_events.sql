@@ -51,7 +51,9 @@ CREATE TABLE admin_audit_events (
   CONSTRAINT ck_admin_audit_actor_identity_pair CHECK (
     (actor_issuer IS NULL AND actor_subject IS NULL)
     OR
-    (length(trim(actor_issuer)) BETWEEN 1 AND 512
+    (actor_issuer IS NOT NULL
+      AND actor_subject IS NOT NULL
+      AND length(trim(actor_issuer)) BETWEEN 1 AND 512
       AND length(trim(actor_subject)) BETWEEN 1 AND 255)
   ),
   CONSTRAINT fk_admin_audit_actor
