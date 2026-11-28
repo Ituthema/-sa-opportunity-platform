@@ -49,6 +49,12 @@ The [Phase 1 technical implementation and acceptance specification](PHASE_1_TECH
 
 The detailed plan is in [Stage 4 Secure Admin Foundation Plan](STAGE_4_SECURE_ADMIN_PLAN.md). The initial [admin threat model](ADMIN_THREAT_MODEL.md) and [ADR-0001: Cloudflare Access JWT verification](adr/0001-cloudflare-access-admin-auth.md) have been recorded. The ADR is accepted for isolated implementation and local tests only. These documents do not authorise Cloudflare account configuration or deployment.
 
+### 4A — Security documentation and design reconciliation
+- [x] Align the threat model, architecture, security baseline and Stage 4 plan with the signed Access JWT decision and the Static Assets runtime limitation.
+- [x] Separate provider identity verification from local active-account mapping and role authorisation.
+- [x] Clarify the intended Access-managed outer session and retain application-managed authentication only as an unselected fallback.
+- [x] Preserve CSRF, audit, revocation, public-route and deployment approval requirements.
+
 ### 4.1 — Threat model and design decisions
 - [x] Draft assets, trust boundaries and abuse cases in `ADMIN_THREAT_MODEL.md`.
 - [x] Propose `/admin/*` and `/api/admin/*` as the initial protected namespaces; exact route inventory remains a pre-implementation gate.
@@ -59,7 +65,7 @@ The detailed plan is in [Stage 4 Secure Admin Foundation Plan](STAGE_4_SECURE_AD
 ### 4.2 — Free-tier and runtime feasibility
 - [x] Review current official Workers CPU/request limits and Access/Astro integration documentation (2026-11-16; current Access sources are in ADR-0001 and the Workers limits source is in the Stage 4 plan).
 - [ ] Verify Access Free eligibility and account-specific setup/billing requirements without enabling it.
-- [ ] Test local Astro identity-context integration with mocked identity using Wrangler local Access simulation. (Evidence: PR #9; see ADR-0001. Owner to confirm.)
+- [ ] Review PR #9's local `ctx.access` simulation evidence and explicitly confirm its scope. It tests the local runtime simulation only; it does not test signed JWT verification, deployed Static Assets behaviour or production header delivery (see ADR-0001).
 - [ ] Benchmark an OWASP-recommended password KDF only if the fallback is considered; never weaken parameters to fit a CPU limit.
 - [x] No deployment, benchmark Worker, Access configuration or new Cloudflare resource has been created.
 

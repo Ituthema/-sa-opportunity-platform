@@ -25,20 +25,31 @@ Use local environment files only when excluded from Git, and provide a safe exam
 
 ## 4. Admin authentication and authorisation
 
-Admin security must be enforced on the server for every protected request. Do not rely on client-side route guards or hidden navigation.
+Admin security must be enforced on the server for every protected request. Do not rely on client-side route guards, hidden navigation or client-supplied identity/role fields.
 
-Before real use, implement and test:
+### Selected direction: Cloudflare Access as the outer identity gate
 
-- Strong password hashing with a maintained algorithm and library.
-- Secure session creation, expiry and invalidation.
-- HTTPS-only, HTTP-only and appropriately SameSite cookies.
-- CSRF protection for state-changing operations.
-- Login throttling and abuse protection.
-- Secure account recovery that does not disclose whether an account exists.
-- Least-privilege roles and server-side role checks.
-- Audit events for login, failed login, record changes, approval, publication and account-security changes.
+The current Stage 4 decision is to use Cloudflare Access as the proposed outer identity gate and independently verify the signed `Cf-Access-Jwt-Assertion` header in the application. This choice is limited to the isolated verifier and local tests currently merged; it does **not** mean that an Access application is configured, that any admin route is protected, or that the platform is ready for real administrators.
 
-Do not build custom cryptography. Do not store plaintext passwords or log credentials.
+For the selected Static Assets Worker model:
+
+- Verify the signed assertion using the configured Access team issuer, the exact application audience, RS256, expiry and not-before checks, and the team's published JWKS endpoint.
+- Do not rely on `ctx.access` as the production authentication contract. Local Wrangler Access simulation has returned `ctx.access` in cases where Cloudflare documents that the production Static Assets router does not pass it to the user Worker.
+- Never use the unsigned `Cf-Access-Authenticated-User-Email` header as proof of identity or as a fallback.
+- Treat successful JWT verification as provider authentication only. Resolve the verified issuer plus stable subject to a manually provisioned, active local administrator, then enforce local roles on every protected server-side operation. Email is metadata, not the permanent identity key.
+- Fail closed when configuration, assertion, key retrieval, signature or required claims cannot be validated.
+
+The intended initial design is to rely on the Access-managed outer login/session rather than duplicate it with an application password and session system. The application must still check local account activation and authorisation on every protected request. Access session expiry, logout and emergency revocation must be documented and tested before real use; disabling a local admin account must deny that identity at the next protected request but is not a substitute for revoking the Access session itself.
+
+### Browser and application controls required regardless of identity provider
+
+- Server-side least-privilege roles and per-operation permission checks.
+- CSRF protection for every state-changing browser request, including origin validation and a robust token or equivalent design; an external identity gate does not remove CSRF risk when browsers attach cookies automatically.
+- Secure response headers, HTTPS, appropriately scoped cookies where the application uses them, and no state-changing GET requests.
+- Audit events for authentication/security events and editorial changes, with secrets and unnecessary personal data redacted.
+- Non-cacheable admin responses and exclusion of admin routes from search indexing and public sitemaps.
+
+Do not add application-managed passwords, password recovery or a second application session layer unless a separate documented decision selects that fallback. If that fallback is selected, it must use maintained password hashing, secure server-side sessions, expiry/revocation, safe recovery and login abuse controls. Never build custom cryptography, store plaintext passwords or weaken a password KDF to fit a CPU limit.
 
 ## 5. Application security
 

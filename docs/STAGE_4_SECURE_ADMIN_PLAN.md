@@ -16,7 +16,7 @@ The initial operating model is owner-led. Do not add public registration or appl
 - Do not deploy or configure Cloudflare Access in the account without separate explicit approval.
 - Do not connect to or modify the existing remote D1 database in this stage. Use local-only migrations and test data.
 - Do not put credentials, password hashes from real accounts, session secrets or private data in GitHub. The repository is public.
-- Do not build custom cryptography or weaken password-hashing work factors to fit a CPU limit.
+- Do not build custom cryptography, weaken password-hashing work factors, or introduce application-managed passwords unless a separate decision selects that fallback.
 - Do not trust browser-only route guards, hidden links, client-supplied roles, arbitrary identity headers or an unverified email string.
 - All authentication and authorisation decisions must be enforced server-side and fail closed.
 - Preserve provider independence in the application's authorisation layer so a future identity provider can replace the initial one without rewriting editorial permissions.
@@ -86,24 +86,31 @@ Initial roles:
 
 Every protected action must check both authentication and the required role on the server. UI visibility is only a convenience and never a permission boundary.
 
-## 6. Session and browser security
+## 6. Identity session and browser security
 
-If Access is selected, Access manages the outer authentication session; the app still validates identity and local account status on every protected request.
+### Selected Access-managed outer session
 
-If application-managed authentication is selected, the implementation must include:
+The current direction is to let Cloudflare Access manage the outer login/session and to verify the signed `Cf-Access-Jwt-Assertion` on each protected application request. The isolated verifier is not yet connected to routes, and no Access application or policy has been configured. This is a design direction, not a working login flow.
+
+Before real use, document and test the Access session duration, logout behaviour, emergency session revocation and policy removal/recovery procedure. Verify the signed assertion on every protected request and check the local administrator's active state and role on every request. Disabling a local account must deny subsequent protected requests; it does not itself invalidate the provider's Access session. Do not add a duplicate application session layer unless a separate design decision demonstrates a need.
+
+### Application-managed fallback only if separately selected
+
+If a later decision rejects Access and selects application-managed authentication, the implementation must include:
 - High-entropy, unpredictable opaque session tokens.
 - Only a cryptographic hash of the session token stored in the database.
 - Server-side expiry, revocation and rotation.
 - Secure, HttpOnly, SameSite cookies with appropriate path and HTTPS requirements.
 - Session renewal and logout invalidation.
 - Session fixation protection after authentication or privilege changes.
-- CSRF protection for every state-changing browser request.
-- Origin checks and a synchronizer-token or equally robust CSRF design.
-- No state-changing GET requests.
+- A maintained password KDF with approved parameters, safe recovery and login abuse controls.
 
-Regardless of provider:
-- Fail closed if authentication context is missing, invalid or cannot be verified.
-- Do not expose session tokens, password material or security secrets in logs, URLs, HTML, client JavaScript or analytics.
+### Browser controls required for either approach
+
+- CSRF protection for every state-changing browser request, with origin checks and a synchronizer token or equally robust design. Access authentication does not eliminate CSRF because the browser attaches authentication cookies automatically.
+- No state-changing GET requests.
+- Fail closed if the signed assertion or required configuration cannot be verified.
+- Do not expose session tokens, password material, raw JWTs or security secrets in logs, URLs, HTML, client JavaScript or analytics.
 - Set and test appropriate security headers and a restrictive Content Security Policy.
 - Keep admin pages and responses out of public caches and search indexing.
 
@@ -122,18 +129,24 @@ Create an append-only audit trail for security-relevant events. At minimum:
 
 Each event should capture actor, action, target record, timestamp and a minimal redacted change summary. Never log passwords, raw session tokens, API keys, private evidence content or unnecessary personal data. Restrict audit reads to authorised roles. Document retention and privacy handling before real operations.
 
-## 8. Login abuse and recovery
+## 8. Authentication abuse, recovery and revocation
 
-- Apply rate limiting or equivalent abuse controls to any app-managed login and recovery endpoints.
-- Use generic authentication failure responses that do not disclose whether an account exists.
-- Add safe delay/lockout controls without creating an easy denial-of-service path against the owner.
-- Keep recovery manual and documented for the initial owner-only system unless a secure, free and maintainable recovery channel is verified.
+For the selected Access-managed approach:
+- Verify the Access policy, explicitly allowed identities, session duration and emergency revocation procedure before real use.
+- Document how the owner regains access if the Access policy or identity-provider connection is misconfigured, without weakening the gate or silently adding a password backdoor.
+- Document provider-session logout/revocation separately from local admin deactivation. A disabled local account is denied by application authorisation; provider-session revocation is handled through Access.
 - Record security events without retaining unnecessary IP or device data.
-- Never place reset tokens in logs or public repository files.
 
-If Access handles login, verify the Access policy, allowed identities, session duration and emergency revocation procedure instead of duplicating password recovery inside the app.
+Only if application-managed login is separately selected, add rate limiting, generic failure responses, safe recovery and anti-abuse controls for its login/recovery endpoints. Never place reset tokens in logs or public repository files.
 
 ## 9. Implementation sequence
+
+### 4A — Security documentation and design reconciliation
+- [x] Align the threat model trust boundary with signed Access JWT verification for the Static Assets Worker model; explicitly reject `ctx.access` as the production contract and reject the unsigned email header.
+- [x] Distinguish provider identity verification from local active-account mapping and role authorisation.
+- [x] Clarify that Access manages the intended outer session; application-managed passwords/sessions remain an unselected fallback.
+- [x] Retain CSRF, audit, cache, indexing, revocation and human-approval requirements for later implementation.
+- [x] Preserve all deployment, Access account configuration, remote D1 and paid-service approval gates.
 
 ### 4.1 — Threat model and design decisions
 - [x] Draft the initial assets, trust boundaries, threats and abuse cases in [ADMIN_THREAT_MODEL.md](ADMIN_THREAT_MODEL.md).
