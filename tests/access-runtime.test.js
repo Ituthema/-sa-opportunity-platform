@@ -79,12 +79,16 @@ test("Astro Cloudflare Access context feasibility", async (t) => {
     });
   });
 
-  await t.test("Access simulation with Static Assets", async () => {
+  await t.test("local Access simulation with Static Assets does not reproduce the production ctx.access limitation", async () => {
     await withWorker("wrangler.access-runtime-assets.jsonc", 8792, async (body) => {
-      // Cloudflare documents that the Static Assets router does not pass
-      // ctx.access to the application Worker.
-      assert.equal(body.accessAvailable, false);
-      assert.equal(body.identityEmail, null);
+      // This records LOCAL behaviour only. Cloudflare documents that in
+      // production the Static Assets router does not pass ctx.access to the
+      // application Worker, but the local Wrangler simulation still supplies
+      // it. Do not treat this result as evidence that ctx.access will be
+      // available in a deployed Worker with Static Assets. If this fails after
+      // a Wrangler upgrade, re-check the local behaviour.
+      assert.equal(body.accessAvailable, true);
+      assert.equal(body.identityEmail, "access-test@example.invalid");
     });
   });
 
