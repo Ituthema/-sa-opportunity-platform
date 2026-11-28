@@ -30,9 +30,10 @@ Date: 2026-11-16.
 
 ## 3. Trust boundaries
 
-- Browser to Cloudflare Access: all requests are untrusted until policy evaluation.
-- Access to Worker: trust only the verified runtime identity context for a request that passed the intended Access application.
-- Worker to application authorisation: provider identity is not permission; map it to an active local administrator.
+- Browser to Cloudflare Access: requests are untrusted until the configured Access application evaluates its policy.
+- Access to Worker: for the selected Static Assets deployment model, the application must independently verify the signed `Cf-Access-Jwt-Assertion` request header. Do not depend on `ctx.access`; its availability in Wrangler's local simulation does not establish production availability.
+- Header trust: never treat `Cf-Access-Authenticated-User-Email`, client-supplied identity fields or role headers as proof of identity. The unsigned email header is not an authentication fallback.
+- Worker to application authorisation: a valid JWT proves a provider identity only. Map the verified issuer and stable `sub` to an explicitly provisioned, active local administrator, then enforce the locally assigned role on every protected server-side operation. Email is display/contact metadata, not the permanent identity key.
 - Application to D1: server-controlled parameterised operations; never expose admin bindings to client code.
 - Public response: return approved published fields and records only.
 - Public GitHub repository: never commit secrets, real admin identities, private evidence, production data or backups.
@@ -44,7 +45,7 @@ Date: 2026-11-16.
 |---|---|
 | Unauthenticated direct access | Gate /admin and nested paths; test direct requests |
 | Unprotected admin API | Enumerate and protect every /api/admin endpoint; call directly in tests |
-| Identity-header spoofing | Use trusted runtime context; forged headers alone must not authenticate |
+| Identity-header spoofing | Verify the signed `Cf-Access-Jwt-Assertion` with the configured issuer, audience and published JWKS; never trust unsigned email or client-supplied role headers |
 | Unmapped identity | Require explicit local mapping; deny by default |
 | Disabled administrator | Check local active state on every request; deny immediately after disable |
 | Privilege escalation | Server-side permission checks per operation; negative role tests |
@@ -108,8 +109,8 @@ Owner approval is required for the final permission matrix. Even a single-owner 
 - Inactive local account is denied.
 - Editor cannot call reviewer/owner actions directly.
 - Reviewer cannot manage owner accounts or security configuration.
-- Forged identity and role headers do not grant access.
-- Missing or malformed Access context fails closed.
+- Forged JWTs, unsigned identity headers and client-supplied role headers do not grant access.
+- Missing, malformed or unverifiable signed Access assertions fail closed.
 - Public pages remain reachable without Access and return published records only.
 - Admin pages and APIs emit non-cacheable headers and are excluded from indexing.
 - CSRF and cross-origin state changes are rejected.
