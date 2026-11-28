@@ -65,14 +65,17 @@ The future hosting/database choice is deliberately undecided. Potential future o
 ## 6. Security boundaries
 
 - Keep secrets out of source control and browser bundles.
-- Use server-side admin sessions and role checks.
-- Use modern password hashing; never store plaintext passwords.
-- Use secure, HTTP-only, appropriately SameSite cookies and HTTPS.
-- Protect state-changing requests against CSRF.
-- Rate-limit authentication attempts and protect account recovery.
+- The selected Stage 4 direction uses Cloudflare Access as the proposed outer identity gate and verifies the signed `Cf-Access-Jwt-Assertion` inside the application for the Static Assets Worker model. Do not depend on `ctx.access` for production authentication in this configuration, and never trust the unsigned `Cf-Access-Authenticated-User-Email` header.
+- A valid Access JWT establishes provider identity only. The application must map the verified issuer plus stable subject to a manually provisioned, active local admin identity and enforce provider-neutral roles on every protected server-side operation. Email is metadata, not the permanent identity key.
+- The current verifier is isolated and not wired to routes. No complete authentication, local identity mapping, roles, sessions, CSRF controls or audit implementation exists yet. This architecture direction is not a claim that admin access is currently protected.
+- The intended initial approach relies on the Access-managed outer login/session; do not add application-managed passwords or a duplicate app session layer unless a separate decision selects that fallback. Access logout, expiry and emergency revocation must be documented and tested. Local account deactivation must be checked on every protected request.
+- Protect all state-changing browser requests against CSRF using origin validation and a robust token or equivalent design. External authentication does not remove CSRF risk.
+- Use secure transport and appropriate response/cookie headers where applicable; keep admin responses out of shared caches and exclude admin routes from indexing and public sitemaps.
 - Validate input on the server and use parameterised database queries.
-- Record security-relevant admin actions without logging passwords, tokens or unnecessary personal data.
+- Record security-relevant admin actions without logging credentials, raw tokens or unnecessary personal data.
 - Keep public queries restricted to published records and approved public fields.
+
+If Access proves unavailable or unsuitable, evaluate application-managed authentication as a separate architecture decision. That fallback requires maintained password hashing, secure server-side sessions, expiry/revocation, safe recovery and abuse controls; never use plaintext passwords or weaken cryptographic parameters.
 
 Security implementation must be tested before real editorial records or credentials are entered.
 
