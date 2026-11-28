@@ -106,6 +106,34 @@ test("rejects a token with the wrong audience", async () => {
   assert.deepEqual(result, { ok: false, reason: "invalid-token" });
 });
 
+
+test("rejects algorithms other than RS256", async () => {
+  const token = await new SignJWT({
+    sub: "local-test-subject-001",
+    email: "admin@example.invalid",
+    exp: Math.floor(Date.now() / 1000) + 300,
+  })
+    .setProtectedHeader({ alg: "HS256", kid: "local-test-key" })
+    .setIssuer(issuer)
+    .setAudience(audience)
+    .sign(new TextEncoder().encode("local-only-test-secret"));
+
+  const result = await verifyCloudflareAccessRequest(requestWithToken(token), config, { keySet });
+  assert.deepEqual(result, { ok: false, reason: "invalid-token" });
+});
+
+test("rejects missing subject, missing email and missing expiry claims", async () => {
+  for (const claims of [
+    { sub: "", email: "admin@example.invalid" },
+    { sub: "local-test-subject-001", email: "" },
+    { sub: "local-test-subject-001", email: "admin@example.invalid", exp: undefined },
+  ]) {
+    const token = await createToken(claims);
+    const result = await verifyCloudflareAccessRequest(requestWithToken(token), config, { keySet });
+    assert.deepEqual(result, { ok: false, reason: "invalid-token" });
+  }
+});
+
 test("rejects an expired token", async () => {
   const token = await createToken({ exp: Math.floor(Date.now() / 1000) - 60 });
   const result = await verifyCloudflareAccessRequest(requestWithToken(token), config, { keySet });
