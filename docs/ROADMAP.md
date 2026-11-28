@@ -60,11 +60,12 @@ The detailed plan is in [Stage 4 Secure Admin Foundation Plan](STAGE_4_SECURE_AD
 - [x] Define stable identity mapping using verified issuer plus subject; treat email as metadata.
 - [x] Specify account activation/deactivation, role constraints, referential integrity, audit transaction requirements and retention considerations.
 - [x] Keep the proposed initial design aligned with Access-managed outer sessions; no application session table is proposed.
-- [ ] Obtain Owner approval for the role/permission matrix, initial owner bootstrap, separation-of-duties rule and audit retention.
-- [ ] Reconcile the logical model with the actual migration chain before preparing any SQL proposal.
-- [ ] Obtain separate explicit approval before implementation, migrations or any D1 operation.
+- [ ] Obtain Owner approval for the role/permission matrix, initial owner bootstrap and separation-of-duties rule.
+- [x] Owner approved indefinite audit retention during initial development/testing, with no automatic deletion (2026-11-28); formal production retention and private backup policy remain open.
+- [x] Reconcile the logical model with the actual migration chain (one existing migration, `0001_initial_opportunities.sql`) and prepare a separate schema implementation proposal.
+- [ ] Obtain separate explicit approval before writing/applying executable migrations or performing any D1 operation.
 
-**Stage 4B boundary:** This is a documentation-only proposal. No admin tables, SQL, routes, D1 writes, Access configuration or deployment are authorised or implemented.
+**Stage 4B boundary:** The logical model and a separate admin schema implementation proposal are documentation-only. No executable admin migration, admin tables, routes, D1 writes, Access configuration or deployment are authorised or implemented. See [Stage 4B admin schema implementation proposal](STAGE_4B_ADMIN_SCHEMA_IMPLEMENTATION_PROPOSAL.md).
 
 ### 4.1 — Threat model and design decisions
 - [x] Draft assets, trust boundaries and abuse cases in `ADMIN_THREAT_MODEL.md`.
