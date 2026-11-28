@@ -1,6 +1,6 @@
 # Stage 4 — Secure Admin Foundation Plan
 
-**Status: Design and official-documentation review prepared; implementation not started. No authentication code, secrets, Cloudflare Access application, database migration, deployment or account configuration has been created.**
+**Status: Isolated Cloudflare Access JWT verifier and local cryptographic tests added on branch stage-4/access-jwt-verification. Tests have not yet been run in the project Codespace. No admin routes, local identity mapping, roles, database migration, Cloudflare Access application, deployment or account configuration has been created.**
 
 Design artefacts: [Admin threat model](ADMIN_THREAT_MODEL.md) · [ADR-0001: Conditional Cloudflare Access recommendation](adr/0001-cloudflare-access-admin-auth.md). The ADR is conditional and requires owner review plus account-specific and local-runtime checks before implementation.
 
