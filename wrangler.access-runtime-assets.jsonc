@@ -1,11 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "saop-access-runtime-assets",
-  "main": "./tests/fixtures/access-runtime/dist/_worker.js/index.js",
+  "main": "./tests/fixtures/access-runtime/dist/server/entry.mjs",
   "compatibility_date": "2026-11-14",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
-    "directory": "./tests/fixtures/access-runtime/dist",
+    "directory": "./tests/fixtures/access-runtime/dist/client",
     "binding": "ASSETS"
   },
   "workers_dev": false,

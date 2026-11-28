@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "saop-access-runtime-no-assets",
-  "main": "./tests/fixtures/access-runtime/dist/_worker.js/index.js",
+  "main": "./tests/fixtures/access-runtime/dist/server/entry.mjs",
   "compatibility_date": "2026-11-14",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
