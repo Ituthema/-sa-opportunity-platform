@@ -141,7 +141,7 @@ Audit integrity rules:
 - Record both successful and denied sensitive actions where useful, but avoid creating an attacker-controlled logging/DoS path; validate and bound all event fields.
 - Never log JWTs, cookies, authorization headers, passwords, secrets, full evidence contents or unnecessary personal data.
 - Application-level append-only behaviour is not tamper-proof against a database owner or compromised database credentials. Do not describe this table as cryptographically immutable.
-- Define a retention period and private export/backup process before production admin data is used. Do not automatically delete audit history until the retention policy and legal obligations are reviewed.
+- **Initial development/testing retention (Owner-approved 2026-11-28):** retain audit records indefinitely; do not implement automatic deletion or expiry. Before production use, approve a formal retention period, privacy/legal basis, private export/backup process and secure disposal procedure.
 
 ## 4. Authentication-to-authorisation flow
 
@@ -175,7 +175,7 @@ No `admin_sessions` table is proposed for the initial Access-managed design.
 - Foreign keys use restrictive deletion behaviour for administrators referenced by provisioning or audit history.
 - Audit events are append-only through application behaviour; no ordinary update/delete operation is provided.
 - Account email may be updated from a newly verified claim under a controlled, audited operation; identity issuer/subject must not be automatically changed.
-- Retention periods for admin account metadata and audit events remain an explicit pre-production decision.
+- **Audit retention decision (Owner-approved 2026-11-28):** retain audit events indefinitely during initial development and testing, with no automatic deletion. A formal retention period and private backup/export policy remain mandatory pre-production decisions.
 - Backups containing admin metadata or audit history are private operational data and must never be committed to this public repository.
 - Store no applicant information or uploaded evidence in this admin schema.
 
@@ -202,7 +202,7 @@ No SQL should be copied from this logical design into a migration until the Owne
 | Separation of duties | A reviewer should not approve their own draft where practical | Confirm rule and any single-owner exception |
 | New account activation | Provision disabled, then Owner activates | Approve |
 | Identity changes | Never auto-match by email; controlled reassignment with audit | Approve |
-| Audit retention | Define before production; private backups | Set retention period after privacy/legal review |
+| Audit retention | Indefinite retention during initial development/testing; no automatic deletion | Approved for initial development on 2026-11-28; formal production retention and private backup policy remain open |
 | Audit event scope | Account/security actions now; editorial events when editorial workflow exists | Confirm required event catalogue |
 | Session model | Access-managed outer session; no app session table | Confirm after Access Free eligibility and runtime testing |
 | Email changes | Update metadata from verified claim through controlled operation | Approve |
