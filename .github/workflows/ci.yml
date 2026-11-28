@@ -78,5 +78,40 @@ jobs:
             echo "Actual generated files under dist are listed above; no replacement path is assumed."
           fi
 
+      - name: Diagnose Astro-generated Wrangler configuration
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const fixture = "tests/fixtures/access-runtime";
+          const pointer = path.join(fixture, ".wrangler/deploy/config.json");
+
+          if (!fs.existsSync(pointer)) {
+            console.log(`NOT FOUND: ${pointer}`);
+            process.exit(0);
+          }
+
+          const { configPath } = JSON.parse(fs.readFileSync(pointer, "utf8"));
+          const generated = path.join(path.dirname(pointer), configPath);
+          console.log(`${pointer} -> configPath: ${configPath}`);
+
+          if (!fs.existsSync(generated)) {
+            console.log(`NOT FOUND: ${generated}`);
+            process.exit(0);
+          }
+
+          // Print selected fields only; never dump vars or bindings wholesale.
+          const config = JSON.parse(fs.readFileSync(generated, "utf8"));
+          const { main, no_bundle, rules, assets, compatibility_date, compatibility_flags } = config;
+          console.log(`=== Selected fields of ${generated} ===`);
+          console.log(JSON.stringify({ main, no_bundle, rules, assets, compatibility_date, compatibility_flags }, null, 2));
+
+          if (main) {
+            const entry = path.join(path.dirname(generated), main);
+            console.log(`${fs.existsSync(entry) ? "FOUND" : "NOT FOUND"}: generated main resolves to ${entry}`);
+          }
+          NODE
+
       - name: Run application and database validation
         run: npm run validate
