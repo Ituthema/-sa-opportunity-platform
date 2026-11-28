@@ -1,7 +1,7 @@
-# ADR-0001: Conditional recommendation to evaluate Cloudflare Access
+# ADR-0001: Cloudflare Access JWT verification for admin authentication
 
-- Status: Proposed; not approved for account configuration or deployment
-- Date: 2026-11-16
+- Status: Accepted for isolated implementation and local tests only; account configuration and deployment remain unapproved
+- Date: 2026-11-28
 - Stage: 4.1 — Secure admin threat model and design decision
 
 ## Context
@@ -89,3 +89,13 @@ Not verified: account-specific Access Free eligibility, billing implications, id
 ## Consequences
 
 If Access is adopted, the application avoids owning password storage and reset, but still requires local identity mapping, role enforcement, CSRF review and audit history. Access is a Cloudflare dependency at the outer boundary; keep internal authorisation provider-neutral. Production readiness remains a separate approval gate.
+
+## Decision update — 2026-11-28
+
+The repository owner approved an isolated implementation of signed Access JWT verification and local tests only. This supersedes the earlier conditional preference to depend on ctx.access.
+
+The application-side verifier reads Cf-Access-Jwt-Assertion only, resolves signing keys from the configured team's Cloudflare JWKS endpoint, permits RS256 only, and verifies signature, issuer, audience, expiry and not-before. It requires a stable subject, a human email claim and numeric expiry. The unsigned Cf-Access-Authenticated-User-Email header is not accepted as identity proof. A valid token authenticates a provider identity only; local admin mapping, active status and role checks remain separate and are not implemented.
+
+The isolated helper is src/lib/auth/cloudflare-access-jwt.js. Tests use ephemeral RSA key pairs and an injected local JWKS. They do not use Cloudflare credentials, real identities, remote D1 or a deployed Worker. The helper is not wired into any route.
+
+The production Static Assets runtime must still be verified on a separately approved staging deployment before this mechanism is relied upon. No Cloudflare account configuration, deployment, remote D1 operation or paid service is authorised by this decision.
