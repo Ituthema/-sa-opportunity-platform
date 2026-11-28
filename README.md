@@ -8,9 +8,9 @@ An independent South African careers, education and skills-development opportuni
 
 **Phase 1 foundation is merged into `main` and its GitHub Actions validation has passed.** The repository contains a minimal Astro/Cloudflare Workers application, an initial portable D1 schema migration, a provider-isolated published-record read layer, a database health route, and automated checks.
 
-**Stage 4 secure-admin planning is recorded; implementation has not started.** The plan evaluates Cloudflare Access as a possible external authentication gate for admin paths, with application-owned roles and audit history. No Access application has been configured, no authentication code or admin migration has been added, and no deployment has been performed.
+**Stage 4 secure-admin work has started with an isolated component only.** A Cloudflare Access JWT verifier (`src/lib/auth/cloudflare-access-jwt.js`) and its local tests are merged into `main`. The verifier is not connected to any route, so it does not yet protect anything. [ADR-0001](docs/adr/0001-cloudflare-access-admin-auth.md) is accepted for isolated implementation and local tests only. No Access application has been configured, no admin route or admin migration has been added, and no deployment has been performed.
 
-This is a technical foundation, not a launch-ready platform. Authentication, roles, private editorial screens, opportunity-entry and verification workflows, public listing/search pages, production database connectivity and deployment have **not** been implemented or approved.
+This is a technical foundation, not a launch-ready platform. A complete authentication flow, roles, private editorial screens, opportunity-entry and verification workflows, public listing/search pages, production database connectivity and deployment have **not** been implemented or approved.
 
 - Initial development budget: **R0.00**.
 - Initial repository: GitHub.
