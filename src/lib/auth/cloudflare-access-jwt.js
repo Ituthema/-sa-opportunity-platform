@@ -9,6 +9,7 @@ function normaliseTeamDomain(value) {
     const url = new URL(value);
     if (
       url.protocol !== "https:" ||
+      url.port !== "" ||
       !url.hostname.endsWith(".cloudflareaccess.com") ||
       url.hostname === "cloudflareaccess.com" ||
       url.username !== "" ||
