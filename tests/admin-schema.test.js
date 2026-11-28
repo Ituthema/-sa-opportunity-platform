@@ -109,7 +109,8 @@ test("accepts a synthetic admin and defaults new accounts to disabled", async ()
     const row = db.prepare(
       "SELECT status, role FROM admin_users WHERE id = ?",
     ).get("admin-1");
-    assert.deepEqual(row, { status: "disabled", role: "owner" });
+    assert.equal(row.status, "disabled");
+    assert.equal(row.role, "owner");
   } finally {
     db.close();
   }
