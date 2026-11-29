@@ -1,7 +1,7 @@
 # Shared Development Task Register
 
 - Last reconciled: 2026-11-29.
-- Verified target branch: `main@118338f2e17bcecddab028f7783fb652de6645e6`.
+- Verified target branch: `main@71059ddf509cad1ba88fac2ca3c9d188095ae710`.
 - Authority: current GitHub state and merged repository documentation.
 - Update this register whenever a task is assigned, changes status, is blocked, enters review or merges.
 
@@ -17,6 +17,7 @@
 | Changes required | Reviewer identified findings that must be addressed. |
 | Approved | Independent review and required checks passed; awaiting Owner merge decision. |
 | Merged | Verified as merged into the target branch. |
+| Merged, review pending | Merged without recorded independent review; a post-merge review and any corrective follow-up remain outstanding. |
 | Deferred | Owner/coordinator deliberately postponed the task. |
 | Rejected | Owner rejected the proposed task or implementation. |
 
@@ -24,7 +25,7 @@
 
 | Task ID | Description | Implementer | Reviewer | Base / branch / PR | Dependencies | Acceptance criteria / evidence | Status |
 |---|---|---|---|---|---|---|---|
-| STAGE4B-OPTION-E-ADR-RECONCILIATION | Amend ADR-0002 to record the Owner-selected hardened Option E guard, reconcile the Stage 4B roadmap and update the Issue #25 prerequisite specification. Documentation only: `docs/adr/0002-first-owner-bootstrap-decisions.md`, `docs/STAGE_4B_BOOTSTRAP_GUARD_FEASIBILITY.md`, `docs/ROADMAP.md`, `docs/development/TASK-REGISTER.md`. | ChatGPT | Claude | Base `main@118338f2e17bcecddab028f7783fb652de6645e6`; branch `docs/stage4b-option-e-adr-reconciliation`; [PR #28](https://github.com/Ituthema/-sa-opportunity-platform/pull/28). | Owner selected Option E on 2026-11-29; PR #24 review identified missing completion-event protections. | ADR defines separate singleton guard, atomic Owner/guard/event batch, completion-event insert/UPDATE/DELETE/REPLACE protection, denied-attempt handling and exact local-D1 acceptance tests; roadmap and issue #25 aligned; no SQL/application/remote changes. | Review required |
+| STAGE4B-OPTION-E-ADR-RECONCILIATION | Amend ADR-0002 and reconcile Stage 4B documentation for the Owner-selected hardened Option E guard. Documentation only; four Markdown files. | ChatGPT | Claude | Base `main@118338f2e17bcecddab028f7783fb652de6645e6`; branch `docs/stage4b-option-e-adr-reconciliation`; [PR #28](https://github.com/Ituthema/-sa-opportunity-platform/pull/28), merged as `71059ddf509cad1ba88fac2ca3c9d188095ae710`. | Owner selected Option E on 2026-11-29; PR #24 review identified missing completion-event protections. | ADR, feasibility report and roadmap aligned; Issue #25 remains blocked; no SQL/application/remote changes. PR #28 has no submitted review; post-merge independent review remains outstanding. | Merged, review pending |
 | STAGE4B-SECURITY-READINESS-REVIEW | Inspect the Stage 4B verifier, admin schema, bootstrap design and security boundaries; record findings without implementation. | ChatGPT | Claude | Base `main@118338f2e17bcecddab028f7783fb652de6645e6`; branch `docs/stage4b-security-readiness-review`; [PR #21](https://github.com/Ituthema/-sa-opportunity-platform/pull/21). | Repository source and design review; no Owner decision required for read-only analysis. | Findings by severity, evidence, impact, recommendations and explicit approval boundaries; no code/SQL/infrastructure changes. | Merged |
 | COORD-002-BASELINE-RECONCILIATION | Reconcile coordination documentation with PR #20 merge and current open PR/task states. | ChatGPT | Claude | Base `main@118338f2e17bcecddab028f7783fb652de6645e6`; branch `docs/reconcile-main-after-pr20`; [PR #22](https://github.com/Ituthema/-sa-opportunity-platform/pull/22). | Live GitHub state check; no product or infrastructure dependency. | Four coordination records reconcile PR #20 and the then-current baseline; historical handover SHAs remain preserved for traceability. | Merged |
 | STAGE4B-BOOTSTRAP-DECISIONS | Record Owner decisions on exact-subject allowlisting, database guard, audit actor attribution and route shutdown/removal. | ChatGPT | Claude | PR #23 merged as `81ad5cc599266efdbd985795577e903e44177767`; amended by `STAGE4B-OPTION-E-ADR-RECONCILIATION`. | Owner decisions recorded; no implementation authority. | ADR-0002 records the decisions; subsequent Option E amendment is tracked separately. | Merged |
