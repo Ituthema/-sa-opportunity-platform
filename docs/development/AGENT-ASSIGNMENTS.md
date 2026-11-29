@@ -10,7 +10,7 @@
 | Task ID | Implementer | Reviewer | Branch / PR | Scope boundary | Status |
 |---|---|---|---|---|---|
 | STAGE4B-SECURITY-READINESS-REVIEW | ChatGPT | Claude (when available) | `docs/stage4b-security-readiness-review` / [PR #21](https://github.com/Ituthema/-sa-opportunity-platform/pull/21) | Read-only Stage 4B source/schema/security assessment; one new Markdown report only. | Review required |
-| COORD-002-BASELINE-RECONCILIATION | ChatGPT | Claude (when available) | `docs/reconcile-main-after-pr20` / PR pending | Four coordination Markdown files only; no product, SQL, tests, infrastructure or account changes. | In progress |
+| COORD-002-BASELINE-RECONCILIATION | ChatGPT | Claude (when available) | `docs/reconcile-main-after-pr20` / [PR #22](https://github.com/Ituthema/-sa-opportunity-platform/pull/22) | Four coordination Markdown files only; no product, SQL, tests, infrastructure or account changes. | Review required |
 
 These branches have non-overlapping file scopes. Claude is not required to implement either task; independent review can be completed after its usage is available again.
 
