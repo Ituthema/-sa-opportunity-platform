@@ -2,25 +2,32 @@
 
 - Last reconciled: 2026-11-29.
 - Repository: `Ituthema/-sa-opportunity-platform`.
+- Verified target: `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`.
 - This ledger supplements, and does not override, the task register or live GitHub state.
 
 ## Current assignments
 
-There are currently no active implementation assignments recorded in GitHub.
+| Task ID | Implementer | Reviewer | Branch / PR | Scope boundary | Status |
+|---|---|---|---|---|---|
+| STAGE4B-SECURITY-READINESS-REVIEW | ChatGPT | Claude (when available) | `docs/stage4b-security-readiness-review` / [PR #21](https://github.com/Ituthema/-sa-opportunity-platform/pull/21) | Read-only Stage 4B source/schema/security assessment; one new Markdown report only. | Review required |
+| COORD-002-BASELINE-RECONCILIATION | ChatGPT | Claude (when available) | `docs/reconcile-main-after-pr20` / [PR #22](https://github.com/Ituthema/-sa-opportunity-platform/pull/22) | Four coordination Markdown files only; no product, SQL, tests, infrastructure or account changes. | Review required |
+
+These branches have non-overlapping file scopes. Claude is not required to implement either task; independent review can be completed after its usage is available again.
 
 ## Completed assignments
 
 | Task ID | Implementer | Reviewer | Branch / PR | Outcome |
 |---|---|---|---|---|
 | COORD-001 | ChatGPT | Claude | `docs/ai-agent-coordination` / [PR #19](https://github.com/Ituthema/-sa-opportunity-platform/pull/19) | Merged to `main`. CI passed. GitHub has no submitted Claude review record; independent review remains unverified and is tracked separately. |
+| COORD-001 status reconciliation | ChatGPT | Claude | `docs/reconcile-agent-coordination-status` / [PR #20](https://github.com/Ituthema/-sa-opportunity-platform/pull/20) | Merged to `main`; CI run #46234064162 succeeded. |
 
 ## Proposed / unassigned work
 
 | Task ID | Current position | Why no implementer is assigned |
 |---|---|---|
-| STAGE4B-BOOTSTRAP-DECISIONS | Proposed | Remaining Owner decisions in the merged bootstrap design must be resolved before implementation planning is authorised. |
+| STAGE4B-BOOTSTRAP-DECISIONS | Proposed | Owner decisions in the merged bootstrap design remain open. The Stage 4B security readiness review is available in PR #21; implementation remains unauthorised. |
 | STAGE4B-ADMIN-APPLICATION-LAYER | Blocked | Depends on bootstrap/design decisions, route inventory and security/runtime feasibility gates. |
-| COORD-POSTMERGE-REVIEW | Proposed | Claude's post-merge independent review must be requested and returned before the task can be marked reviewed. |
+| COORD-POSTMERGE-REVIEW | Proposed | Claude's post-merge independent review of PR #19 must be requested and returned before the task can be marked reviewed. |
 
 ## Ownership protocol
 
