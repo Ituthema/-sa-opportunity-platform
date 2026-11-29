@@ -15,7 +15,7 @@
 | Did any candidate pass all 9 scenarios in the original probe? | Yes: variant E; however, independent review found uncovered completion-event insert/UPDATE/DELETE cases | Section 3 and ADR-0002 |
 | Can the "re-check, then insert" steps run inside one D1 transaction as written? | No. SQL `BEGIN` is rejected; enforcement must come from constraints or triggers inside `db.batch()` | Section 4 |
 | Does the current JWT verifier limit token age? | No | Section 4 |
-| Is the single-Owner separation-of-duties exception designed? | Not before this document; options in section 6 | Approved matrix |
+| Is the single-Owner separation-of-duties exception designed? | No; options remain proposals | Section 6; exception remains open |
 
 ## 2. Method
 
@@ -88,7 +88,7 @@ The Owner selected Option E as the architectural direction on 2026-11-29. The or
 
 | Consideration | Variant E |
 |---|---|
-| One-time behaviour | Passed all 9 local scenarios |
+| Original probe scenarios | Passed all 9 scenarios listed in that probe; expanded completion-event cases were not covered |
 | Independence from audit retention | Guard is a separate table |
 | Schema change | New ordered migration (next number after the live chain): one table and three triggers |
 | Portability | Trigger syntax is SQLite-specific and would need rewriting for PostgreSQL |
