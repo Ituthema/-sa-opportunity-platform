@@ -1,6 +1,7 @@
 # Shared Development Task Register
 
 - Last reconciled: 2026-11-29.
+- Verified target branch: `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`.
 - Authority: current GitHub state and merged repository documentation.
 - Update this register whenever a task is assigned, changes status, is blocked, enters review or merges.
 
@@ -23,16 +24,19 @@
 
 | Task ID | Description | Owner | Reviewer | Base / branch / PR | Dependencies | Acceptance criteria | Status |
 |---|---|---|---|---|---|---|---|
-| STAGE4B-BOOTSTRAP-DECISIONS | Review and decide the remaining first-Owner bootstrap design choices before implementation is specified. | Unassigned | ChatGPT (technical review) | Current baseline `main@bd3919f3ca3e54305f2333ba19410592ce4c7bef`; design: `docs/STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md`. | Owner decisions on the recommended approach, database-enforced one-time guard, audit actor attribution and route shutdown/removal. | Decisions are explicitly recorded in a reviewed ADR/design update; no implementation begins before the decisions and required approval gates are satisfied. | Proposed |
+| STAGE4B-SECURITY-READINESS-REVIEW | Inspect the Stage 4B verifier, admin schema, bootstrap design and security boundaries; record findings without implementation. | ChatGPT | Claude (when available) | Base `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`; branch `docs/stage4b-security-readiness-review`; [PR #21](https://github.com/Ituthema/-sa-opportunity-platform/pull/21). | Repository source and design review; no Owner decision required for read-only analysis. | Findings by severity, evidence, impact, recommendations and explicit approval boundaries; no code/SQL/infrastructure changes. | Review required |
+| COORD-002-BASELINE-RECONCILIATION | Reconcile coordination documentation with PR #20 merge and current open PR/task states. | ChatGPT | Claude (when available) | Base `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`; branch `docs/reconcile-main-after-pr20`; PR pending creation. | Live GitHub state check; no product or infrastructure dependency. | All four coordination records identify the correct main SHA, PR #20 merge/CI evidence, PR #21 review task and current Stage 4B status; no stale PR #19 baseline remains. | In progress |
+| STAGE4B-BOOTSTRAP-DECISIONS | Review and decide the remaining first-Owner bootstrap design choices before implementation is specified. | Unassigned | ChatGPT (technical review) | Current baseline `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`; design: `docs/STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md`; readiness report: PR #21. | Owner decisions on temporary Access-protected exact-subject allowlisting, database one-time guard, audit actor attribution and route shutdown/removal. | Decisions are explicitly recorded in a reviewed ADR/design update; no implementation begins before decisions and required approval gates are satisfied. | Proposed |
 | STAGE4B-ADMIN-APPLICATION-LAYER | Plan the future admin data-access, identity mapping and server-side role enforcement work after bootstrap/design dependencies are resolved. | Unassigned | ChatGPT | Main baseline must be rechecked when assigned. | Bootstrap design decisions; route inventory; Access/runtime feasibility and explicit Owner approvals where required. | A separate task specification exists; server-side deny-by-default authorisation and tests are defined; no premature route or production implementation. | Blocked |
-| COORD-POSTMERGE-REVIEW | Obtain and record an independent post-merge review of PR #19 because GitHub currently has no submitted review record. | Unassigned | ChatGPT | PR #19 merged as `bd3919f3ca3e54305f2333ba19410592ce4c7bef`. | Claude reviews the merged PR diff and supplies a written report; ChatGPT reconciles findings. | Actual diff inspected; findings and recommendation documented; any material correction handled in a separate task/PR. | Proposed |
+| COORD-POSTMERGE-REVIEW | Obtain and record an independent post-merge review of PR #19 because GitHub has no submitted review record in the endpoint checked. | Unassigned | ChatGPT | PR #19 merged as `bd3919f3ca3e54305f2333ba19410592ce4c7bef`. | Claude reviews the merged PR diff and supplies a written report; ChatGPT reconciles findings. | Actual diff inspected; findings and recommendation documented; any material correction handled in a separate task/PR. | Proposed |
 
 ## Recently completed repository work
 
 | Task / PR | Description | Evidence | Status |
 |---|---|---|---|
-| COORD-001 / PR #19 | Shared ChatGPT–Claude coordination workflow and task documentation. | Merged commit `bd3919f3ca3e54305f2333ba19410592ce4c7bef`; final head `f193935da9472e2559008829633339941bb1ae4a`; CI run #46233531136 succeeded. GitHub review endpoint returned no submitted review; independent review is not evidenced. | Merged |
-| PR #16 | Admin identity and audit schema migration. | Merged to `main`; migration `0002_admin_users_and_audit_events.sql`; tests use local/in-memory SQLite/D1-compatible test setup as described in PR. No remote D1 operation. | Merged |
+| COORD-001 / PR #19 | Shared ChatGPT–Claude coordination workflow and task documentation. | Merged commit `bd3919f3ca3e54305f2333ba19410592ce4c7bef`; final head `f193935da9472e2559008829633339941bb1ae4a`; CI run #46233531136 succeeded. Independent review is not evidenced in GitHub. | Merged |
+| COORD-001 status reconciliation / PR #20 | Updated coordination records after PR #19 merged. | Merged commit `b00ec13ccc8ef23bd91db8526c90130cf3ad3493`; final PR head `146ae8301a0e0e727632cea3564ca2f6c792fb05`; CI run #46234064162 succeeded. | Merged |
+| PR #16 | Admin identity and audit schema migration. | Merged to `main`; migration `0002_admin_users_and_audit_events.sql`; local-only tests; no remote D1 operation. | Merged |
 | PR #17 | First-Owner bootstrap design proposal. | Merged documentation-only design; implementation decisions remain open. | Merged |
 | PR #18 | Record Stage 4B Owner approvals and migration status. | Merged to `main`; predecessor of PR #19. | Merged |
 
