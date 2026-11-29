@@ -19,21 +19,22 @@
 | Deferred | Owner/coordinator deliberately postponed the task. |
 | Rejected | Owner rejected the proposed task or implementation. |
 
-## Active coordination tasks
+## Active / proposed tasks
 
 | Task ID | Description | Owner | Reviewer | Base / branch / PR | Dependencies | Acceptance criteria | Status |
 |---|---|---|---|---|---|---|---|
-| COORD-001 | Establish the shared two-agent workflow, ownership rules, handover and task tracking documentation. | ChatGPT | Claude | Base `main@8403c11a6a8136639f9097d24eb30ec0f5be7743`; branch `docs/ai-agent-coordination`; [PR #19](https://github.com/Ituthema/-sa-opportunity-platform/pull/19). | Live repository audit. | Shared rules are documented; existing `AGENTS.md` is extended rather than duplicated; task register, assignments and handover log exist; docs-only diff; no application, SQL, infrastructure or account changes. | Review required |
-| STAGE4B-BOOTSTRAP-DECISIONS | Review and decide the remaining first-Owner bootstrap design choices before implementation is specified. | Unassigned | ChatGPT (technical review) | Existing design: `docs/STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md`; merged PR #17. | Owner decisions on the recommended approach, database-enforced one-time guard, audit actor attribution and route shutdown/removal. | Decisions are explicitly recorded in a reviewed ADR/design update; no implementation begins before the decisions and required approval gates are satisfied. | Proposed |
+| STAGE4B-BOOTSTRAP-DECISIONS | Review and decide the remaining first-Owner bootstrap design choices before implementation is specified. | Unassigned | ChatGPT (technical review) | Current baseline `main@bd3919f3ca3e54305f2333ba19410592ce4c7bef`; design: `docs/STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md`. | Owner decisions on the recommended approach, database-enforced one-time guard, audit actor attribution and route shutdown/removal. | Decisions are explicitly recorded in a reviewed ADR/design update; no implementation begins before the decisions and required approval gates are satisfied. | Proposed |
 | STAGE4B-ADMIN-APPLICATION-LAYER | Plan the future admin data-access, identity mapping and server-side role enforcement work after bootstrap/design dependencies are resolved. | Unassigned | ChatGPT | Main baseline must be rechecked when assigned. | Bootstrap design decisions; route inventory; Access/runtime feasibility and explicit Owner approvals where required. | A separate task specification exists; server-side deny-by-default authorisation and tests are defined; no premature route or production implementation. | Blocked |
+| COORD-POSTMERGE-REVIEW | Obtain and record an independent post-merge review of PR #19 because GitHub currently has no submitted review record. | Unassigned | ChatGPT | PR #19 merged as `bd3919f3ca3e54305f2333ba19410592ce4c7bef`. | Claude reviews the merged PR diff and supplies a written report; ChatGPT reconciles findings. | Actual diff inspected; findings and recommendation documented; any material correction handled in a separate task/PR. | Proposed |
 
-## Recently completed repository work (historical record)
+## Recently completed repository work
 
 | Task / PR | Description | Evidence | Status |
 |---|---|---|---|
-| PR #16 | Admin identity and audit schema migration | Merged to `main`; migration `0002_admin_users_and_audit_events.sql`; tests use local/in-memory SQLite/D1-compatible test setup as described in PR. No remote D1 operation. | Merged |
-| PR #17 | First-Owner bootstrap design proposal | Merged documentation-only design; implementation decisions remain open. | Merged |
-| PR #18 | Record Stage 4B Owner approvals and migration status | Merged to `main` as `8403c11a6a8136639f9097d24eb30ec0f5be7743`. | Merged |
+| COORD-001 / PR #19 | Shared ChatGPT–Claude coordination workflow and task documentation. | Merged commit `bd3919f3ca3e54305f2333ba19410592ce4c7bef`; final head `f193935da9472e2559008829633339941bb1ae4a`; CI run #46233531136 succeeded. GitHub review endpoint returned no submitted review; independent review is not evidenced. | Merged |
+| PR #16 | Admin identity and audit schema migration. | Merged to `main`; migration `0002_admin_users_and_audit_events.sql`; tests use local/in-memory SQLite/D1-compatible test setup as described in PR. No remote D1 operation. | Merged |
+| PR #17 | First-Owner bootstrap design proposal. | Merged documentation-only design; implementation decisions remain open. | Merged |
+| PR #18 | Record Stage 4B Owner approvals and migration status. | Merged to `main`; predecessor of PR #19. | Merged |
 
 ## Assignment rules
 
