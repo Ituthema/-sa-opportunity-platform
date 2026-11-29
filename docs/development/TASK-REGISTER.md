@@ -1,7 +1,7 @@
 # Shared Development Task Register
 
 - Last reconciled: 2026-11-29.
-- Verified target branch: `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`.
+- Verified target branch: `main@118338f2e17bcecddab028f7783fb652de6645e6`.
 - Authority: current GitHub state and merged repository documentation.
 - Update this register whenever a task is assigned, changes status, is blocked, enters review or merges.
 
@@ -22,7 +22,8 @@
 
 ## Active / proposed tasks
 
-| Task ID | Description | Owner | Reviewer | Base / branch / PR | Dependencies | Acceptance criteria | Status |
+| STAGE4B-OPTION-E-ADR-RECONCILIATION | Amend ADR-0002 to record the Owner-selected hardened Option E guard, reconcile the Stage 4B roadmap and update the Issue #25 prerequisite specification. Documentation only: `docs/adr/0002-first-owner-bootstrap-decisions.md`, `docs/ROADMAP.md`, `docs/development/TASK-REGISTER.md`. | ChatGPT | Claude | Base `main@118338f2e17bcecddab028f7783fb652de6645e6`; branch `docs/stage4b-option-e-adr-reconciliation`; PR pending. | Owner selected Option E on 2026-11-29; PR #24 review identified missing completion-event protections. | ADR defines separate singleton guard, atomic Owner/guard/event batch, completion-event insert/UPDATE/DELETE/REPLACE protection, denied-attempt handling and exact local-D1 acceptance tests; roadmap and issue #25 aligned; no SQL/application/remote changes. | In progress |
+| Task ID | Description | Implementer | Reviewer | Base / branch / PR | Dependencies | Acceptance criteria / evidence | Status |
 |---|---|---|---|---|---|---|---|
 | STAGE4B-SECURITY-READINESS-REVIEW | Inspect the Stage 4B verifier, admin schema, bootstrap design and security boundaries; record findings without implementation. | ChatGPT | Claude (when available) | Base `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`; branch `docs/stage4b-security-readiness-review`; [PR #21](https://github.com/Ituthema/-sa-opportunity-platform/pull/21). | Repository source and design review; no Owner decision required for read-only analysis. | Findings by severity, evidence, impact, recommendations and explicit approval boundaries; no code/SQL/infrastructure changes. | Review required |
 | COORD-002-BASELINE-RECONCILIATION | Reconcile coordination documentation with PR #20 merge and current open PR/task states. | ChatGPT | Claude (when available) | Base `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`; branch `docs/reconcile-main-after-pr20`; [PR #22](https://github.com/Ituthema/-sa-opportunity-platform/pull/22). | Live GitHub state check; no product or infrastructure dependency. | All four coordination records identify the correct main SHA, PR #20 merge/CI evidence, PR #21 review task and current Stage 4B status; the active baseline fields identify PR #20's merge; historical handover SHAs remain preserved for traceability. | Review required |
