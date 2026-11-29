@@ -1,12 +1,12 @@
 # ADR-0002: First-Owner Bootstrap Security and Lifecycle Decisions
 
-- **Status:** Owner-approved design direction; implementation remains gated by successful local D1 tests and separate task review.
+- **Status:** Owner-selected hardened Option E direction; implementation remains blocked pending amended local D1 proof and independent review.
 - **Decision date:** 2026-11-29
-- **Task ID:** `STAGE4B-BOOTSTRAP-DECISIONS`
+- **Task ID:** `STAGE4B-OPTION-E-ADR-RECONCILIATION`
 - **Decision authority:** Repository Owner
 - **Recorded by:** ChatGPT, Lead Technical Coordinator
-- **Reviewer:** Claude (independent review when available)
-- **Verified base:** `main@a77b11724e3d343b1d463b975b44f1ea86ff18ed`
+- **Reviewer:** Claude (independent review required before merge)
+- **Verified base:** `main@118338f2e17bcecddab028f7783fb652de6645e6`
 - **Related design:** `docs/STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md`
 - **Related security review:** PR #21, merged into `main`
 - **Related coordination reconciliation:** PR #22, merged into `main`
