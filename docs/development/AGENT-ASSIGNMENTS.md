@@ -6,16 +6,21 @@
 
 ## Current assignments
 
-| Task ID | Implementer | Reviewer | Branch | State |
+There are currently no active implementation assignments recorded in GitHub.
+
+## Completed assignments
+
+| Task ID | Implementer | Reviewer | Branch / PR | Outcome |
 |---|---|---|---|---|
-| COORD-001 | ChatGPT | Claude | `docs/ai-agent-coordination` | Review required; [PR #19](https://github.com/Ituthema/-sa-opportunity-platform/pull/19) is open. |
+| COORD-001 | ChatGPT | Claude | `docs/ai-agent-coordination` / [PR #19](https://github.com/Ituthema/-sa-opportunity-platform/pull/19) | Merged to `main`. CI passed. GitHub has no submitted Claude review record; independent review remains unverified and is tracked separately. |
 
-## Unassigned / not authorised
+## Proposed / unassigned work
 
-| Work item | Current position | Why no implementer is assigned |
+| Task ID | Current position | Why no implementer is assigned |
 |---|---|---|
 | STAGE4B-BOOTSTRAP-DECISIONS | Proposed | Remaining Owner decisions in the merged bootstrap design must be resolved before implementation planning is authorised. |
 | STAGE4B-ADMIN-APPLICATION-LAYER | Blocked | Depends on bootstrap/design decisions, route inventory and security/runtime feasibility gates. |
+| COORD-POSTMERGE-REVIEW | Proposed | Claude's post-merge independent review must be requested and returned before the task can be marked reviewed. |
 
 ## Ownership protocol
 
