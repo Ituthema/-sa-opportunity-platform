@@ -1,6 +1,6 @@
 # Stage 4 — Secure Admin Foundation Plan
 
-**Status: Isolated Cloudflare Access JWT verifier and local cryptographic tests merged into `main` (PR #11). They pass in GitHub Actions; a project Codespace run is not recorded. No admin routes, local identity mapping, roles, database migration, Cloudflare Access application, deployment or account configuration has been created.**
+**Status: Isolated Cloudflare Access JWT verifier and local cryptographic tests merged into `main` (PR #11). They pass in GitHub Actions; a project Codespace run is not recorded. The admin schema migration (`0002`) is merged and tested on local D1 only (PR #16). No admin routes, identity-mapping code, role enforcement, Cloudflare Access application, remote D1 migration, deployment or account configuration has been created.**
 
 Design artefacts: [Admin threat model](ADMIN_THREAT_MODEL.md) · [ADR-0001: Cloudflare Access JWT verification](adr/0001-cloudflare-access-admin-auth.md). The ADR is accepted for isolated implementation and local tests only; account configuration and deployment remain unapproved.
 

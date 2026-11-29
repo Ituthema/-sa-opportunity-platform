@@ -1,6 +1,6 @@
 # Stage 4B — Admin Schema Implementation Proposal
 
-- Status: Proposed for owner review; documentation-only; no executable SQL or database operation is authorised.
+- Status: Schema implemented in `migrations/0002_admin_users_and_audit_events.sql` with local D1 tests (PR #16, merged 2026-11-29). The text below is the proposal as reviewed; where it differs from the migration, the migration is current. No remote D1 operation is authorised.
 - Date: 2026-11-28
 - Branch: `stage-4b/admin-schema-implementation-proposal`
 - Depends on: Stage 4A security reconciliation, ADR-0001, and the approved logical model in [STAGE_4B_ADMIN_DATA_DESIGN.md](STAGE_4B_ADMIN_DATA_DESIGN.md).
@@ -152,16 +152,16 @@ All tests must use a disposable local D1 database and synthetic values only. No 
 
 The future implementation stage must also add application-level tests for owner-only provisioning, disabled-account denial, current-role lookup, unknown-role/action denial and the verified issuer/subject mapping. Database tests alone cannot prove these authorisation rules.
 
-## 8. Decisions still required before executable SQL
+## 8. Decision status
 
-The retention decision is now recorded as accepted for initial development. The following decisions remain open and must not be silently treated as approved by this proposal:
+The retention decision is recorded as accepted for initial development. Status of the other decisions:
 
-1. **Permission matrix:** approve or amend each capability in the provisional Owner / Editor / Reviewer matrix in the logical design.
-2. **Separation of duties:** confirm whether the author of a draft may approve it, and define the single-Owner exception. The threat model requires verification and editorial approval to remain separately recorded decisions even in a single-owner launch.
-3. **First Owner bootstrap:** select a safe, operator-controlled mechanism that binds a freshly verified issuer/subject and writes an audit event atomically. No public bootstrap endpoint, automatic first-login registration, hard-coded identity or real identity in a migration.
-4. **Audit event catalogue:** confirm the initial security/account events; editorial events can be added with the later editorial workflow.
-5. **Identity changes and email updates:** confirm the controlled, audited process for a changed provider subject or verified email.
-6. **Access Free eligibility, session duration, logout and emergency revocation:** verify account-specific feasibility before any real admin use. No Access configuration or staging deployment is authorised here.
+1. **Permission matrix:** approved 2026-11-29 as written in section 3.2 of the logical design.
+2. **Separation of duties:** rule approved 2026-11-29: an account should not approve its own draft where the workflow requires separation of duties. The single-Owner exception is **open**. The threat model requires verification and editorial approval to remain separately recorded decisions even in a single-owner launch.
+3. **First Owner bootstrap:** requirements approved 2026-11-29: a safe, operator-controlled process that binds a freshly verified issuer/subject and writes an audit event atomically, with no public bootstrap endpoint, automatic first-login registration, hard-coded identity or real identity in a migration. Selecting the mechanism is **open**.
+4. **Audit event catalogue (open):** confirm the initial security/account events; editorial events can be added with the later editorial workflow.
+5. **Identity changes and email updates (open):** confirm the controlled, audited process for a changed provider subject or verified email.
+6. **Access Free eligibility, session duration, logout and emergency revocation (open):** verify account-specific feasibility before any real admin use. No Access configuration or staging deployment is authorised here.
 
 The account activation proposal remains: later accounts are provisioned disabled and explicitly activated by an Owner. The first Owner remains a separately controlled bootstrap exception.
 
@@ -181,4 +181,4 @@ Even after migration implementation is approved, the scope is local-only. Remote
 
 ## 10. Explicit safety boundary
 
-This proposal creates no SQL file, migration, application code, admin route, account, role assignment, audit record or Cloudflare configuration. No local or remote D1 operation has been performed. It does not authorise a production or staging deployment, remote database access, paid service, billing change or use of real identities.
+This proposal document itself creates no SQL file, migration, application code, admin route, account, role assignment, audit record or Cloudflare configuration. Writing it performed no local or remote D1 operation. It does not authorise a production or staging deployment, remote database access, paid service, billing change or use of real identities.

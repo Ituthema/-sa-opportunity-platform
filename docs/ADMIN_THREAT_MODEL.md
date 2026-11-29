@@ -76,7 +76,7 @@ Date: 2026-11-16.
 
 No admin routes are implemented yet. Before implementation, enumerate every route and test policy matching for nested paths, encoded characters, trailing slashes and methods.
 
-## 6. Provisional permission matrix
+## 6. Permission matrix
 
 | Action | Owner | Editor | Reviewer |
 |---|---:|---:|---:|
@@ -90,7 +90,7 @@ No admin routes are implemented yet. Before implementation, enumerate every rout
 | Manage admin identities/roles | Yes | No | No |
 | Change security configuration | Yes | No | No |
 
-Owner approval is required for the final permission matrix. Even a single-owner workflow records verification and editorial approval as distinct decisions.
+The Owner approved this matrix on 2026-11-29, as recorded in [the Stage 4B design](STAGE_4B_ADMIN_DATA_DESIGN.md), section 3.2. It is not yet enforced. Even a single-owner workflow records verification and editorial approval as distinct decisions.
 
 ## 7. Data and logging restrictions
 
