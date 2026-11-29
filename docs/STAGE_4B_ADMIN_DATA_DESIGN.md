@@ -1,6 +1,7 @@
 # Stage 4B — Admin Data Model and Database Design
 
-- Status: Proposed design for owner review; design-only. No schema or migration is authorised by this document.
+- Status: Partly approved. On 2026-11-29 the Owner approved the role matrix, the bootstrap requirements and the separation-of-duties rule (section 8). Other decisions remain open.
+- Implementation: `migrations/0002_admin_users_and_audit_events.sql` and local D1 tests were merged in PR #16. No remote D1 operation is authorised by this document.
 - Date: 2026-11-28
 - Branch: `stage-4b/admin-data-design`
 - Depends on: Stage 4A security documentation reconciliation and ADR-0001.
@@ -71,7 +72,7 @@ Required constraints:
 Account lifecycle:
 
 - After the first Owner exists, provision additional accounts through a future protected Owner-only operation.
-- The first Owner is a bootstrap exception because no active Owner exists to approve activation. The bootstrap mechanism must be separately designed and approved; it must bind only to a freshly verified issuer/subject, require an explicit operator-controlled action, create the initial Owner as active, and write an audit event in the same transaction. It must not be an open public endpoint, automatic first-login registration, hard-coded identity or migration containing a real identity.
+- **Bootstrap requirements (Owner-approved 2026-11-29; the mechanism is not yet selected).** The first Owner is a bootstrap exception because no active Owner exists to approve activation. The bootstrap mechanism must be separately designed and approved; it must bind only to a freshly verified issuer/subject, require an explicit operator-controlled action, create the initial Owner as active, and write an audit event in the same transaction. It must not be an open public endpoint, automatic first-login registration, hard-coded identity or migration containing a real identity.
 - Every subsequently provisioned account starts disabled; an active Owner explicitly activates it after confirming the intended issuer, subject, email and role.
 - Role changes and activation/deactivation require an Owner permission check and an audit event in the same transaction.
 - Deactivation takes effect on the next protected request because account status is checked on every request.
@@ -83,7 +84,7 @@ Account lifecycle:
 
 For the initial release, roles are a fixed application-level enum, not rows in a user-editable permissions table. Keep the permission map in reviewed server-side code, with deny-by-default behaviour for unknown actions and roles.
 
-The following matrix carries forward the provisional Stage 4 threat-model proposal. It is not final until the Owner explicitly approves it.
+**Owner-approved 2026-11-29.** The following matrix carries forward the Stage 4 threat-model proposal. It is not yet enforced by any application code.
 
 | Capability | Owner | Editor | Reviewer |
 |---|---:|---:|---:|
@@ -101,7 +102,7 @@ Additional authorisation rules proposed:
 
 - Every protected operation maps to a named permission; route visibility alone is insufficient.
 - Reviewer approval is a human editorial decision and must be distinct from technical validation.
-- The application should prevent an account from approving its own draft where the workflow requires separation of duties. The exact rule and any single-owner exception must be agreed before the editorial workflow is implemented.
+- **Separation of duties (Owner-approved 2026-11-29):** the application should prevent an account from approving its own draft where the workflow requires separation of duties. The single-Owner exception, and exactly when the rule applies, must still be agreed before the editorial workflow is implemented.
 - Owner-only account and security actions must be enforced server-side, including direct API requests.
 - No user may grant themselves a higher role.
 - Unknown role, permission or action values are denied.
@@ -179,9 +180,9 @@ No `admin_sessions` table is proposed for the initial Access-managed design.
 - Backups containing admin metadata or audit history are private operational data and must never be committed to this public repository.
 - Store no applicant information or uploaded evidence in this admin schema.
 
-## 7. Migration and implementation sequence (not authorised yet)
+## 7. Migration and implementation sequence
 
-After the design and open decisions are approved, a separate implementation stage may:
+Progress: steps 1, 2 and the database-level tests in step 4 were delivered by PR #16. The data-access layer, application-level tests and later steps are not implemented. The planned sequence was:
 
 1. Inspect the current migration chain and D1 data-access conventions in the active repository.
 2. Write a new ordered, reversible-where-practical SQLite-compatible migration for the agreed tables and indexes.
@@ -191,15 +192,15 @@ After the design and open decisions are approved, a separate implementation stag
 6. Run the complete project validation in Codespaces and CI.
 7. Review the migration diff and test evidence before any merge.
 
-No SQL should be copied from this logical design into a migration until the Owner approves the decisions below. Any migration must use the repository's actual current migration numbering and conventions, not an assumed filename or schema state.
+This design originally required the decisions below before any SQL was written. PR #16 was merged while some remain open. Later schema changes should use a new ordered migration that follows the repository's actual numbering and conventions.
 
-## 8. Open decisions requiring Owner approval
+## 8. Owner decisions
 
-| Decision | Current proposal | Owner decision required |
+| Decision | Current proposal | Owner decision status |
 |---|---|---|
-| Initial owner provisioning | One controlled bootstrap process; no real identity in public docs or migrations | Select and review the safe bootstrap mechanism before implementation |
-| Role matrix | Use the provisional Owner / Editor / Reviewer matrix in section 3.2 | Approve, amend or reject each capability |
-| Separation of duties | A reviewer should not approve their own draft where practical | Confirm rule and any single-owner exception |
+| Initial owner provisioning | One controlled bootstrap process; no real identity in public docs or migrations | Requirements in section 3.1 approved 2026-11-29; select and review the mechanism before implementation |
+| Role matrix | Use the Owner / Editor / Reviewer matrix in section 3.2 | Approved as written 2026-11-29 |
+| Separation of duties | A reviewer should not approve their own draft where practical | Rule approved 2026-11-29; single-Owner exception not yet defined |
 | New account activation | Provision disabled, then Owner activates | Approve |
 | Identity changes | Never auto-match by email; controlled reassignment with audit | Approve |
 | Audit retention | Indefinite retention during initial development/testing; no automatic deletion | Approved for initial development on 2026-11-28; formal production retention and private backup policy remain open |
@@ -212,8 +213,8 @@ No actual owner email, provider subject, Access team domain, audience identifier
 ## 9. Acceptance criteria for Stage 4B design
 
 - [ ] Owner has reviewed and approved the identity key and account lifecycle.
-- [ ] Owner has approved or amended the fixed role set and complete permission matrix.
-- [ ] Owner has decided the initial owner bootstrap mechanism.
+- [x] Owner has approved or amended the fixed role set and complete permission matrix (2026-11-29).
+- [ ] Owner has decided the initial owner bootstrap mechanism (requirements approved 2026-11-29; mechanism not selected).
 - [ ] Owner has approved audit scope, append-only application behaviour and retention decision.
 - [ ] Session/revocation responsibilities are documented consistently with ADR-0001.
 - [ ] The final logical model has been checked against the actual current migration chain before SQL work is proposed.

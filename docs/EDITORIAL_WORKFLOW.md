@@ -35,6 +35,8 @@ Use explicit labels such as "Not stated in the advert" or "Not confirmed" rather
 
 One person may perform both roles in an initial single-editor operation, but the system must record the two decisions distinctly. A future multi-editor workflow may require a second reviewer.
 
+Owner-approved 2026-11-29: an account should not approve its own draft where the workflow requires separation of duties. The single-editor exception still needs to be defined before this workflow is implemented.
+
 ## 4. State transitions
 
 Recommended sequence:

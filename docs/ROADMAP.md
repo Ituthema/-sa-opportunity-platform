@@ -55,17 +55,19 @@ The detailed plan is in [Stage 4 Secure Admin Foundation Plan](STAGE_4_SECURE_AD
 - [x] Clarify the intended Access-managed outer session and retain application-managed authentication only as an unselected fallback.
 - [x] Preserve CSRF, audit, revocation, public-route and deployment approval requirements.
 
-### 4B — Admin data model and database design (design-only)
+### 4B — Admin data model and database design
 - [x] Draft a provider-neutral logical model for manually provisioned admin identities, fixed roles and audit events in `docs/STAGE_4B_ADMIN_DATA_DESIGN.md`.
 - [x] Define stable identity mapping using verified issuer plus subject; treat email as metadata.
 - [x] Specify account activation/deactivation, role constraints, referential integrity, audit transaction requirements and retention considerations.
 - [x] Keep the proposed initial design aligned with Access-managed outer sessions; no application session table is proposed.
-- [ ] Obtain Owner approval for the role/permission matrix, initial owner bootstrap and separation-of-duties rule.
+- [x] Owner approved the role/permission matrix, initial owner bootstrap requirements and separation-of-duties rule (2026-11-29).
+- [ ] Select the first-Owner bootstrap mechanism and define the single-Owner separation-of-duties exception.
 - [x] Owner approved indefinite audit retention during initial development/testing, with no automatic deletion (2026-11-28); formal production retention and private backup policy remain open.
 - [x] Reconcile the logical model with the actual migration chain (one existing migration, `0001_initial_opportunities.sql`) and prepare a separate schema implementation proposal.
-- [ ] Obtain separate explicit approval before writing/applying executable migrations or performing any D1 operation.
+- [x] Merge the admin identity and audit migration (`0002`) with local D1 tests (PR #16, 2026-11-29).
+- [ ] Obtain separate explicit approval before any remote D1 migration or operation.
 
-**Stage 4B boundary:** The logical model and a separate admin schema implementation proposal are documentation-only. No executable admin migration, admin tables, routes, D1 writes, Access configuration or deployment are authorised or implemented. See [Stage 4B admin schema implementation proposal](STAGE_4B_ADMIN_SCHEMA_IMPLEMENTATION_PROPOSAL.md).
+**Stage 4B boundary:** The admin tables are defined by migration `0002` and tested on local D1 only. No data-access layer, admin routes, role enforcement, remote D1 migration, Access configuration or deployment is implemented or authorised. See [Stage 4B admin schema implementation proposal](STAGE_4B_ADMIN_SCHEMA_IMPLEMENTATION_PROPOSAL.md).
 
 ### 4.1 — Threat model and design decisions
 - [x] Draft assets, trust boundaries and abuse cases in `ADMIN_THREAT_MODEL.md`.
@@ -107,7 +109,7 @@ The detailed plan is in [Stage 4 Secure Admin Foundation Plan](STAGE_4_SECURE_AD
 - [ ] Keep production credentials and real editorial records out until security acceptance.
 - [ ] Obtain separate approval before deployment, Access account configuration, remote D1 migration or paid-service activation.
 
-**Stage 4 status:** An isolated Access JWT verifier and local tests are merged into `main`. The verifier is not connected to any route. No account configuration, admin migration or deployment has been performed. The recorded approach is to verify the signed Access JWT inside the application, with Cloudflare Access as the proposed outer gate and application-owned roles and audit history. Real use remains conditional on Free eligibility, account setup, path coverage and a separately approved staging test.
+**Stage 4 status:** An isolated Access JWT verifier and local tests are merged into `main`. The verifier is not connected to any route. An admin schema migration (`0002`) is merged and tested on local D1 only. No account configuration, remote D1 migration or deployment has been performed. The recorded approach is to verify the signed Access JWT inside the application, with Cloudflare Access as the proposed outer gate and application-owned roles and audit history. Real use remains conditional on Free eligibility, account setup, path coverage and a separately approved staging test.
 
 ## Stage 5 — Editorial and listing management
 
