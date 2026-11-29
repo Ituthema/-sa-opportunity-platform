@@ -121,11 +121,12 @@ Documentation-only reconciliation. PR #20 updated the records to reflect PR #19'
 **Task:** COORD-002-BASELINE-RECONCILIATION  
 **Implementer:** ChatGPT  
 **Assigned reviewer:** Claude (when usage is available)  
-**Status:** In progress  
+**Status:** Review required  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main` / `b00ec13ccc8ef23bd91db8526c90130cf3ad3493`  
 **Implementation branch:** `docs/reconcile-main-after-pr20`  
-**Pull Request:** Pending creation
+**Pull Request:** [#22 — reconcile records with PR #20 merge](https://github.com/Ituthema/-sa-opportunity-platform/pull/22)  
+**PR creation head SHA:** `139df5f99ed53526b50f71c3c4c95722d1189a35`
 
 ### Permitted files
 
