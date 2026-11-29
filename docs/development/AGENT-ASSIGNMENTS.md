@@ -8,7 +8,7 @@
 
 | Task ID | Implementer | Reviewer | Branch | State |
 |---|---|---|---|---|
-| COORD-001 | ChatGPT | Claude | `docs/ai-agent-coordination` | In progress; documentation-only coordination change. |
+| COORD-001 | ChatGPT | Claude | `docs/ai-agent-coordination` | Review required; [PR #19](https://github.com/Ituthema/-sa-opportunity-platform/pull/19) is open. |
 
 ## Unassigned / not authorised
 
