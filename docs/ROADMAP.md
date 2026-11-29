@@ -61,7 +61,8 @@ The detailed plan is in [Stage 4 Secure Admin Foundation Plan](STAGE_4_SECURE_AD
 - [x] Specify account activation/deactivation, role constraints, referential integrity, audit transaction requirements and retention considerations.
 - [x] Keep the proposed initial design aligned with Access-managed outer sessions; no application session table is proposed.
 - [x] Owner approved the role/permission matrix, initial owner bootstrap requirements and separation-of-duties rule (2026-11-29).
-- [ ] Select the first-Owner bootstrap mechanism and define the single-Owner separation-of-duties exception. Proposed [bootstrap design](STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md) and [guard evidence and exception options](STAGE_4B_BOOTSTRAP_GUARD_FEASIBILITY.md) await Owner decisions.
+- [x] Select the first-Owner bootstrap mechanism: the Owner selected the separate singleton guard-table approach (Option E), subject to the hardened completion-event controls and successful local D1 verification recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md).
+- [ ] Define the single-Owner separation-of-duties exception. The options in [guard evidence and exception options](STAGE_4B_BOOTSTRAP_GUARD_FEASIBILITY.md) remain proposals; no option has been selected.
 - [x] Owner approved indefinite audit retention during initial development/testing, with no automatic deletion (2026-11-28); formal production retention and private backup policy remain open.
 - [x] Reconcile the logical model with the actual migration chain (one existing migration, `0001_initial_opportunities.sql`) and prepare a separate schema implementation proposal.
 - [x] Merge the admin identity and audit migration (`0002`) with local D1 tests (PR #16, 2026-11-29).

@@ -1,6 +1,6 @@
 # Stage 4B — Bootstrap Guard Feasibility and Single-Owner Exception Options
 
-- Status: Evidence and proposals for Owner review. Nothing here is approved.
+- Status: Historical feasibility evidence. The Owner selected the separate guard-table approach (Option E) on 2026-11-29; the original probe is not sufficient acceptance evidence for the hardened design in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md).
 - Date: 2026-11-29
 - Base: `main` at `8403c11`
 - Supplements: [First Owner Bootstrap Design](STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md) (PR #17). That document is not changed here.
@@ -12,10 +12,10 @@
 |---|---|---|
 | Does the proposed unique index on the completion event stop a plain or concurrent second bootstrap? | Yes, locally | Probe, variant A |
 | Is it a permanent one-time guard? | **No.** It failed 5 of 9 scenarios | Section 3 |
-| Did any candidate pass all 9 scenarios? | Yes: a singleton table with three triggers (variant E) | Section 3 |
+| Did any candidate pass all 9 scenarios in the original probe? | Yes: variant E; however, independent review found uncovered completion-event insert/UPDATE/DELETE cases | Section 3 and ADR-0002 |
 | Can the "re-check, then insert" steps run inside one D1 transaction as written? | No. SQL `BEGIN` is rejected; enforcement must come from constraints or triggers inside `db.batch()` | Section 4 |
 | Does the current JWT verifier limit token age? | No | Section 4 |
-| Is the single-Owner separation-of-duties exception designed? | Not before this document; options in section 6 | Approved matrix |
+| Is the single-Owner separation-of-duties exception designed? | No; options remain proposals | Section 6; exception remains open |
 
 ## 2. Method
 
@@ -82,11 +82,13 @@ Finding 5 concerns token issue time only. It does not show when the person last 
 
 ## 5. Guard recommendation
 
-**Recommended for approval: variant E.**
+**Historical candidate: variant E. Owner decision: select the separate guard-table concept, with completion-event hardening.**
+
+The Owner selected Option E as the architectural direction on 2026-11-29. The original probe tested the singleton guard table and its three triggers, but did not test whether the completion audit event itself could be inserted independently, updated or deleted. The independent review reported that these cases were not protected. Therefore, the original Option E implementation is not approved unchanged and its nine-scenario result is not proof of the hardened invariant. The required design and expanded acceptance tests are recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md). No migration or implementation is authorised by this feasibility report.
 
 | Consideration | Variant E |
 |---|---|
-| One-time behaviour | Passed all 9 local scenarios |
+| Original probe scenarios | Passed all 9 scenarios listed in that probe; expanded completion-event cases were not covered |
 | Independence from audit retention | Guard is a separate table |
 | Schema change | New ordered migration (next number after the live chain): one table and three triggers |
 | Portability | Trigger syntax is SQLite-specific and would need rewriting for PostgreSQL |
@@ -128,22 +130,19 @@ With one Owner and no Reviewer, a rule with no exception means nothing the Owner
 
 The role matrix does not change. Enforcement depends on editorial tables that do not exist yet.
 
-## 7. Decisions requested
+## 7. Decision status
 
-| # | Decision | Recommendation |
-|---:|---|---|
-| 1 | Bootstrap direction (temporary Access-protected action with an exact identity allowlist) | Approve as designed in PR #17 |
-| 2 | One-time guard | Variant E, replacing the audit-index candidate |
-| 3 | Maximum token age for bootstrap | Require `iat`; 10 minutes |
-| 4 | Actor of `admin.bootstrap_completed` | The new Owner; the action name marks it as bootstrap |
-| 5 | Temporary route after success | Remove it in a later reviewed change |
-| 6 | Single-Owner exception | Option 2 |
+The Owner decisions on bootstrap direction, guard approach, token-age requirement, audit actor and temporary-route shutdown are recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md). In particular:
 
-Approving these would not authorise a migration, application code, Access configuration, secrets, remote D1 or deployment.
+- The Owner selected Option E's separate singleton guard-table approach. The completion-event protections and expanded local-D1 proof in ADR-0002 are mandatory; the original variant E probe is not sufficient on its own.
+- The single-Owner separation-of-duties exception remains undecided. Option 2 in section 6 is a recommendation only and has not been selected.
+
+This historical feasibility report does not authorise a migration, application code, Access configuration, secrets, remote D1 or deployment.
 
 ## 8. Limitations
 
 - Results come from local D1 only. Remote D1 behaviour, including applying a migration with triggers, was not tested.
 - The concurrency scenario sends 20 requests to one local database instance. It is not a production load test.
-- The script covers the listed scenarios only. It does not cover dropping schema objects, restoring from backup or direct administrator access.
+- The script covers the original listed scenarios only. It does not test standalone completion-event insertion, completion-event UPDATE/DELETE, exact-error assertions, dropping schema objects, restoring from backup or direct administrator access.
+- The original Option E probe is not a complete test of the hardened design now required by ADR-0002; new local-D1 tests must cover the expanded acceptance criteria.
 - Request gating, CSRF, allowlist handling and shutdown steps in the PR #17 design were not tested.
