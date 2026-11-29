@@ -8,7 +8,7 @@ An independent South African careers, education and skills-development opportuni
 
 **Phase 1 foundation is merged into `main` and its GitHub Actions validation has passed.** The repository contains a minimal Astro/Cloudflare Workers application, an initial portable D1 schema migration, a provider-isolated published-record read layer, a database health route, and automated checks.
 
-**Stage 4 secure-admin work has started with an isolated component only.** A Cloudflare Access JWT verifier (`src/lib/auth/cloudflare-access-jwt.js`) and its local tests are merged into `main`. The verifier is not connected to any route, so it does not yet protect anything. [ADR-0001](docs/adr/0001-cloudflare-access-admin-auth.md) is accepted for isolated implementation and local tests only. An admin identity and audit schema migration is also merged and tested on local D1 only; the role matrix is approved but not enforced. No Access application has been configured, no admin route has been added, no remote D1 migration has been run, and no deployment has been performed.
+**Stage 4 secure-admin work has started with isolated components only.** A Cloudflare Access JWT verifier (`src/lib/auth/cloudflare-access-jwt.js`) and its local tests are merged into `main`. The verifier is not connected to any route, so it does not yet protect anything. [ADR-0001](docs/adr/0001-cloudflare-access-admin-auth.md) is accepted for isolated implementation and local tests only. An admin identity and audit schema migration is also merged and tested on local D1 only; the role matrix is approved but not enforced. No Access application has been configured, no admin route has been added, no remote D1 migration has been run, and no deployment has been performed.
 
 This is a technical foundation, not a launch-ready platform. A complete authentication flow, role enforcement, private editorial screens, opportunity-entry and verification workflows, public listing/search pages, production database connectivity and deployment have **not** been implemented or approved.
 
@@ -21,6 +21,10 @@ This is a technical foundation, not a launch-ready platform. A complete authenti
 - No paid services, subscriptions, domains or billable features without explicit approval.
 
 See [Phase 1 technical acceptance specification](docs/PHASE_1_TECHNICAL_ACCEPTANCE_SPEC.md), [Phase 1 implementation](docs/PHASE_1_IMPLEMENTATION.md), [Stage 4 secure admin plan](docs/STAGE_4_SECURE_ADMIN_PLAN.md), [Project charter](docs/PROJECT_CHARTER.md), [Architecture](docs/ARCHITECTURE.md), [Platform feasibility review](docs/PLATFORM_FEASIBILITY_2026-11-09.md), [Editorial workflow](docs/EDITORIAL_WORKFLOW.md), [Security and privacy](docs/SECURITY_AND_PRIVACY.md), [Data portability and backups](docs/DATA_PORTABILITY_AND_BACKUPS.md), and [Roadmap](docs/ROADMAP.md).
+
+## Development coordination
+
+ChatGPT and Claude follow the shared [AI agent coordination protocol](docs/AI_AGENT_COORDINATION.md). The [task register](docs/development/TASK-REGISTER.md), [agent assignment ledger](docs/development/AGENT-ASSIGNMENTS.md) and [handover log](docs/development/HANDOVER-LOG.md) help prevent duplicate implementation and preserve verifiable handovers. GitHub remains the authoritative project record; always recheck live branches, Pull Requests and CI before relying on a recorded status.
 
 ## Independence
 
