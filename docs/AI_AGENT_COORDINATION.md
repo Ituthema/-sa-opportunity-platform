@@ -4,7 +4,8 @@
 - Last reconciled: 2026-11-29.
 - Repository: `Ituthema/-sa-opportunity-platform`.
 - Current baseline branch: `main`.
-- Current baseline commit: `bd3919f3ca3e54305f2333ba19410592ce4c7bef` (merge commit for PR #19).
+- Current baseline commit: `b00ec13ccc8ef23bd91db8526c90130cf3ad3493` (merge commit for PR #20).
+- Current open review: [PR #21 — Stage 4B security readiness review](https://github.com/Ituthema/-sa-opportunity-platform/pull/21), documentation-only.
 - Scope: development coordination only. This document does not authorise application, database, Cloudflare account, deployment, billing or production changes.
 
 ## 1. Purpose
@@ -126,15 +127,17 @@ Findings must identify severity, affected file/area, evidence, impact and requir
 
 As of 2026-11-29:
 
-- `main` points to merge commit `bd3919f3ca3e54305f2333ba19410592ce4c7bef`, which merged PR #19.
-- PR #19 merged the seven-file documentation-only coordination workflow. Its final head was `f193935da9472e2559008829633339941bb1ae4a`.
-- GitHub Actions CI run [#46233531136](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46233531136) completed successfully for that final head.
-- The GitHub PR review endpoint returned no submitted reviews and the issue-comment endpoint returned no comments. Therefore, a Claude independent review is **not evidenced in GitHub**; do not claim that it occurred. A post-merge review can still be requested and recorded separately.
-- PR #16 merged migration `0002_admin_users_and_audit_events.sql`; it was tested on local D1 only.
+- `main` points to merge commit `b00ec13ccc8ef23bd91db8526c90130cf3ad3493`, which merged PR #20.
+- PR #19 merged the seven-file documentation-only coordination workflow. Its final head was `f193935da9472e2559008829633339941bb1ae4a`; merge commit `bd3919f3ca3e54305f2333ba19410592ce4c7bef`.
+- GitHub Actions CI run [#46233531136](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46233531136) completed successfully for PR #19.
+- PR #20 reconciled the task and agent coordination records after PR #19. It merged as `b00ec13ccc8ef23bd91db8526c90130cf3ad3493`; GitHub Actions CI run [#46234064162](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46234064162) completed successfully.
+- GitHub has no submitted independent Claude review record for PR #19 in the review endpoint checked during reconciliation. A post-merge review remains tracked separately; do not claim that it occurred.
+- PR #21 is currently open and adds the read-only Stage 4B security readiness report. It does not implement code or SQL. Its CI/review state must be rechecked before relying on it.
+- PR #16 merged migration `0002_admin_users_and_audit_events.sql`; validation was local-only. No remote D1 operation was performed.
 - PR #17 merged the documentation-only first-Owner bootstrap design.
 - PR #18 recorded Owner approval of the role matrix, bootstrap requirements and separation-of-duties rule.
-- The bootstrap mechanism, database guard/actor-attribution details and single-Owner separation-of-duties exception remain open decisions.
-- No admin data-access layer, admin routes, role enforcement, remote D1 migration, Cloudflare Access account configuration or deployment is recorded as implemented/authorised by the current roadmap.
-- The `main` branch is currently reported as unprotected by GitHub. The process rules in this document are therefore human-enforced unless branch protection is separately reviewed and approved.
+- The bootstrap mechanism, database one-time guard, actor attribution and temporary-route shutdown decisions remain open pending explicit Owner approval.
+- No admin data-access layer, admin routes, role enforcement, remote D1 migration, Cloudflare Access account configuration or deployment is recorded as implemented/authorised.
+- The `main` branch was reported as unprotected by GitHub during the earlier live check. Recheck branch protection before relying on that status; no setting change is authorised.
 
 Recheck all of these facts before relying on them in a later task. This snapshot is not a substitute for a live repository audit.
