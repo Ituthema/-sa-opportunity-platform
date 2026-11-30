@@ -37,7 +37,7 @@ Out of scope:
 4. **Fail closed.** Missing, unmapped, disabled or malformed identity data grants no access.
 5. **Fixed least-privilege roles.** The initial role set is Owner, Editor and Reviewer. Role assignment and changes are owner-controlled and audited.
 6. **Check on every request.** Resolve the active account and required permission on each protected server-side operation. Do not treat a previously loaded client-side role as authority.
-7. **Minimal personal data.** Store only the verified email needed for admin contact/display, and the provider subject/issuer required for identity mapping. Never store the JWT, Access cookie or raw authentication headers.
+7. **Minimal personal data.** Store only the email claim supplied by the selected identity provider for admin contact/display; do not assume it is verified, and the provider subject/issuer required for identity mapping. Never store the JWT, Access cookie or raw authentication headers.
 8. **Auditable sensitive changes.** The relevant business change and its audit event must commit or roll back together.
 9. **No hard deletion of administrators or audit history in ordinary operations.** Disable accounts; preserve historical attribution.
 10. **Portable SQL.** Prefer SQLite-compatible types, constraints and indexes supported by D1. Avoid provider-specific database features unless separately justified.
@@ -53,7 +53,7 @@ One row represents one locally authorised human administrator.
 | `id` | TEXT | Yes | Application-generated stable primary key (UUID or similarly collision-resistant opaque ID). |
 | `identity_issuer` | TEXT | Yes | Exact verified JWT issuer; normalised only according to the verifier's documented issuer format. |
 | `identity_subject` | TEXT | Yes | Exact non-empty verified JWT `sub`; treat as opaque and case-sensitive. |
-| `email` | TEXT | Yes | Verified email claim, trimmed and lowercased for display/contact; not an identity key. |
+| `email` | TEXT | Yes | Email claim supplied by the provider, trimmed and lowercased for display/contact only; verification status is not established by the current verifier, and it is not an identity key. |
 | `role` | TEXT | Yes | CHECK constraint limited to `owner`, `editor`, `reviewer`. |
 | `status` | TEXT | Yes | CHECK constraint limited to `active`, `disabled`; new provisioned accounts should default to disabled until explicitly activated. |
 | `created_at` | TEXT | Yes | UTC ISO-8601 timestamp. |
@@ -175,7 +175,7 @@ No `admin_sessions` table is proposed for the initial Access-managed design.
 - Admin accounts are disabled, not hard-deleted, during ordinary account management.
 - Foreign keys use restrictive deletion behaviour for administrators referenced by provisioning or audit history.
 - Audit events are append-only through application behaviour; no ordinary update/delete operation is provided.
-- Account email may be updated from a newly verified claim under a controlled, audited operation; identity issuer/subject must not be automatically changed.
+- Account email may be updated from a newly supplied provider email claim under a controlled, audited operation; treat it as unverified metadata unless the selected provider claim contract establishes verification; identity issuer/subject must not be automatically changed.
 - **Audit retention decision (Owner-approved 2026-11-28):** retain audit events indefinitely during initial development and testing, with no automatic deletion. A formal retention period and private backup/export policy remain mandatory pre-production decisions.
 - Backups containing admin metadata or audit history are private operational data and must never be committed to this public repository.
 - Store no applicant information or uploaded evidence in this admin schema.
@@ -206,7 +206,7 @@ This design originally required the decisions below before any SQL was written. 
 | Audit retention | Indefinite retention during initial development/testing; no automatic deletion | Approved for initial development on 2026-11-28; formal production retention and private backup policy remain open |
 | Audit event scope | Account/security actions now; editorial events when editorial workflow exists | Confirm required event catalogue |
 | Session model | Access-managed outer session; no app session table | Confirm after Access Free eligibility and runtime testing |
-| Email changes | Update metadata from verified claim through controlled operation | Approve |
+| Email changes | Update metadata from provider-supplied email claim through controlled operation; do not label verified without provider-contract evidence | Approve |
 
 No actual owner email, provider subject, Access team domain, audience identifier, token, secret or production value belongs in this public design document.
 
