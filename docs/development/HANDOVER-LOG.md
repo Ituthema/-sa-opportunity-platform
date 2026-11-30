@@ -364,11 +364,12 @@ This task is documentation-only. No application code, endpoint, route, SQL, migr
 **Task:** `COORD-STAGE4B-BOOTSTRAP-SPEC-POSTMERGE-FOLLOWUP`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude (corrective review required)  
-**Status:** Documentation corrections in progress; PR #37 remains merged, but its specification has not been accepted by the Project Owner  
+**Status:** Corrective documentation PR #38 is open; independent review and CI pending; Project Owner acceptance remains outstanding  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main` / `4dce52169533a1e6876a46ddab0c464b11903a25`  
 **Implementation branch:** `docs/stage4b-bootstrap-spec-review-followup`  
-**Pull request:** pending (next PR number expected #38; verify at creation)  
+**Pull request:** [#38 — address PR37 bootstrap specification review](https://github.com/Ituthema/-sa-opportunity-platform/pull/38)  
+**PR #38 opening head:** `76b290deb960529b755ec068c65bc66b93d6c9b0`  
 **Prior specification PR:** [#37 — specify first-owner bootstrap endpoint](https://github.com/Ituthema/-sa-opportunity-platform/pull/37)  
 **Prior PR head:** `f7549bc3e1da8d3c5ed33d9862d7985366750803`  
 **Prior merge commit:** `4dce52169533a1e6876a46ddab0c464b11903a25`
@@ -432,7 +433,7 @@ This follow-up is documentation-only. No application code, verifier code, routes
 
 ### Next actions
 
-- Finish the source-level consistency review and create the corrective PR against the verified `main` base above.
+- PR #38 is open against the verified `main` base above. Its CI result must be checked against the exact final head before acceptance.
 - Claude independently reviews the corrective PR diff; no pre-merge review may be claimed until a review is actually recorded. If Claude is unavailable, leave the review pending rather than self-approving.
 - Project Owner accepts or amends the revised specification. Separately decide token `iat`/maximum-age policy.
 - Create a separate Owner-recovery design task only after Project Owner approves its scope. No recovery mechanism is authorised yet.
