@@ -202,3 +202,56 @@ This removes the hidden rowid collision surface rather than depending on a guess
 ### Review and merge gates
 
 Claude must independently inspect the migration rebuild, constraint/index/foreign-key preservation, trigger recreation, exact D1 errors and test evidence. The Repository Owner retains the merge decision. Do not start the bootstrap endpoint from this task alone.
+
+
+## Handover 2026-11-30 — PR #33 post-merge review and coordination reconciliation
+
+**Task:** `COORD-POSTMERGE-RECONCILIATION-PR33`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude (when available)  
+**Status:** Documentation reconciliation submitted for review in [PR #34](https://github.com/Ituthema/-sa-opportunity-platform/pull/34); PR #33 itself is merged and ChatGPT's post-merge review is recorded  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main` / `ab1c1e09e317d67266e20a5485f917a523ae16a4`  
+**Reconciliation branch:** `docs/coord-postmerge-reconciliation-pr33`  
+**Reconciliation PR:** [#34](https://github.com/Ituthema/-sa-opportunity-platform/pull/34)  
+**Source implementation PR:** [#33 — remove undefined audit rowid dependency](https://github.com/Ituthema/-sa-opportunity-platform/pull/33)  
+**Source PR head SHA:** `ef923726440d19bf6e38b421129c2d6e0bc3a7a6`  
+**Source merge commit:** `ab1c1e09e317d67266e20a5485f917a523ae16a4`
+
+### Actual merge and CI evidence
+
+- PR #33 is closed and merged. Merge time: 2026-11-30 16:12:31 UTC.
+- The latest workflow associated with the reviewed PR head is CI run [#46458826817](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46458826817), run #119. It completed successfully.
+- The run checked out the PR merge ref, used Node 22.23.4 and pinned Wrangler 4.161.0, and ran `npm run validate`.
+- Results: Astro diagnostics 0 errors / 0 warnings / 0 hints; 132 tests passed, 0 failed; migration `0004_admin_audit_events_without_rowid.sql` applied in the disposable local D1 validation; build succeeded.
+- Earlier run #115 exposed two test expectation gaps (migration list omitted 0004; exact missing-column error included `at offset 7`). Those expectations were corrected before the final successful run. Do not describe the earlier failed run as the final result.
+- The handover originally referenced run #117; the final run verified for the merged head is #119.
+
+### ChatGPT post-merge independent review
+
+GitHub's PR review-submission endpoint had no submitted review before ChatGPT's review. ChatGPT therefore recorded a post-merge technical review as PR #33 issue comment [#7286016915](https://github.com/Ituthema/-sa-opportunity-platform/pull/33#issuecomment-7286016915), not as a pre-merge approval or a GitHub formal review submission.
+
+Review conclusion: migration 0004 is acceptable on the reviewed evidence; no blocking defects were identified.
+
+- The rebuilt audit table preserves all 11 declared columns, TEXT primary key, defaults, CHECK constraints and actor foreign key with RESTRICT update/delete behaviour.
+- The explicit INSERT…SELECT copies all declared columns and existing rows.
+- Three ordinary audit indexes and the success-scoped partial unique marker index are recreated.
+- Five Design G triggers remain: once, requires_owner, no_replace, no_update and no_delete. The obsolete positive-rowid trigger is removed.
+- The table is WITHOUT ROWID; the focused D1 tests verify rowid, _rowid_ and oid are unavailable and assert exact local D1 errors for INSERT OR REPLACE and UPDATE OR REPLACE attempts using those aliases.
+- The 132-test CI run includes constraint and foreign-key behaviour checks.
+
+**Non-blocking test improvement:** strengthen the populated 0001–0003 to 0004 upgrade-path test with explicit post-rebuild assertions for the three ordinary index definitions and `PRAGMA foreign_key_list(admin_audit_events)`. This is a recommendation only; no test or SQL change is included in this reconciliation.
+
+**Independent review status:** ChatGPT's post-merge review is recorded. Claude's separately assigned independent review remains pending until Claude is available. Do not represent the review requirement as having been satisfied by Claude.
+
+### Scope and safety confirmation
+
+This reconciliation changes only the task register, agent assignment ledger and handover log. No SQL/migration, application endpoint, route, test, remote D1 operation, deployment, Cloudflare configuration, secret, billing or paid service is authorised or changed.
+
+The bootstrap endpoint remains a separate proposed task. It requires its own specification, a single named implementation owner, independent reviewer where appropriate, dependencies, security design, explicit acceptance criteria and separate Project Owner approval. PR #33 and this documentation reconciliation do not authorise endpoint implementation.
+
+### Next handover
+
+- Obtain Claude's independent review of this documentation-only PR when available; do not merge before the required review and Project Owner decision.
+- Keep the optional index/FK assertion improvement unassigned until separately approved.
+- Keep `STAGE4B-BOOTSTRAP-ENDPOINT` proposed and unassigned pending its own specification and approval.
