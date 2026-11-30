@@ -15,7 +15,7 @@ PR #36 is merged as `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI run #131 (`46
 
 Exactly one implementation owner is assigned to this specification task. Claude's role is independent review only; endpoint implementation ownership remains unassigned until the specification is reviewed and accepted by the Project Owner.
 
-## ## Completed assignments
+## Completed assignments
 
 | Task ID | Implementer | Reviewer | Branch / PR | Outcome |
 |---|---|---|---|---|
@@ -31,7 +31,8 @@ Exactly one implementation owner is assigned to this specification task. Claude'
 | STAGE4B-BOOTSTRAP-DECISIONS | Proposed | Owner decisions in the merged bootstrap design remain open. The Stage 4B security readiness review is available in PR #21; implementation remains unauthorised. |
 | STAGE4B-ADMIN-APPLICATION-LAYER | Blocked | Depends on bootstrap/design decisions, route inventory and security/runtime feasibility gates. |
 | COORD-POSTMERGE-REVIEW | Proposed | Claude's post-merge independent review of PR #19 must be requested and returned before the task can be marked reviewed. |
-| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | In progress | ChatGPT is preparing a documentation-only specification on `docs/stage4b-bootstrap-endpoint-spec`; Claude is the independent security reviewer. |\n| STAGE4B-BOOTSTRAP-ENDPOINT | Blocked / unassigned | Wait for Claude's independent specification review and Project Owner acceptance; implementation requires its own task assignment and explicit approval. No endpoint implementation is authorised. |
+| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | In progress | ChatGPT is preparing a documentation-only specification on `docs/stage4b-bootstrap-endpoint-spec`; Claude is the independent security reviewer. |
+| STAGE4B-BOOTSTRAP-ENDPOINT | Blocked / unassigned | Wait for Claude's independent specification review and Project Owner acceptance; implementation requires its own task assignment and explicit approval. No endpoint implementation is authorised. |
 | STAGE4B-ROWID-UPGRADE-ASSERTIONS | Proposed / unassigned | Optional, non-blocking test strengthening from PR #33 post-merge review: assert ordinary index definitions and `PRAGMA foreign_key_list` in populated migration-upgrade test. Separate assignment and approval required. |
 
 ## Ownership protocol
