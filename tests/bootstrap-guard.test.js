@@ -241,7 +241,7 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
         db,
         "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'admin_audit_events'",
       );
-      assert.match(table.sql, /WITHOUT ROWID\\s*$/i);
+      assert.match(table.sql, /WITHOUT ROWID\s*$/i);
       for (const column of ["rowid", "_rowid_", "oid"]) {
         await assert.rejects(
           all(db, `SELECT ${column} FROM admin_audit_events`),
@@ -302,7 +302,7 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
         db,
         "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'admin_audit_events'",
       );
-      assert.match(rebuiltTable.sql, /WITHOUT ROWID\\s*$/i);
+      assert.match(rebuiltTable.sql, /WITHOUT ROWID\s*$/i);
       const applied = await all(db, "SELECT name FROM d1_migrations ORDER BY id");
       assert.deepEqual(
         applied.map((row) => row.name),
@@ -568,11 +568,12 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
       test(`rejects INSERT OR REPLACE through unavailable ${column} alias`, async () => {
         const db = await bootstrapped();
         await assert.rejects(
-          db
-            .prepare(
-              `INSERT OR REPLACE INTO admin_audit_events (${column}, id, action, outcome) VALUES (1, 'intruder', 'admin.other', 'success')`,
-            )
-            .run(),
+          async () =>
+            db
+              .prepare(
+                `INSERT OR REPLACE INTO admin_audit_events (${column}, id, action, outcome) VALUES (1, 'intruder', 'admin.other', 'success')`,
+              )
+              .run(),
           noRowidInsert(column),
         );
         await intact(db);
@@ -582,9 +583,10 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
       test(`rejects UPDATE OR REPLACE through unavailable ${column} alias`, async () => {
         const db = await bootstrapped();
         await assert.rejects(
-          db
-            .prepare(`UPDATE OR REPLACE admin_audit_events SET ${column} = 1 WHERE id = 'event-first'`)
-            .run(),
+          async () =>
+            db
+              .prepare(`UPDATE OR REPLACE admin_audit_events SET ${column} = 1 WHERE id = 'event-first'`)
+              .run(),
           noRowidSelect(column),
         );
         await intact(db);
