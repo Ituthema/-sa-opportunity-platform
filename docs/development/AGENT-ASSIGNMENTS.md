@@ -9,7 +9,7 @@
 
 | Task ID | Implementer | Reviewer | Branch / PR | Scope boundary | Status |
 |---|---|---|---|---|---|
-| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | ChatGPT | Claude (independent security review) | `docs/stage4b-bootstrap-endpoint-spec` / PR pending | Documentation only: `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` plus task register, assignment ledger and handover reconciliation. No application code, routes, SQL, tests, D1 writes, Cloudflare configuration/secrets or deployment. | In progress |
+| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | ChatGPT | Claude (independent security review) | `docs/stage4b-bootstrap-endpoint-spec` / [PR #37](https://github.com/Ituthema/-sa-opportunity-platform/pull/37), draft head `51f60a7e89477af564bc26b3237b2d0f25117636` | Documentation only: `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` plus task register, assignment ledger and handover reconciliation. No application code, routes, SQL, tests, D1 writes, Cloudflare configuration/secrets or deployment. | Review required |
 
 PR #36 is merged as `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI run #131 (`46474202368`) passed on final PR head `307e5c99a8030ba6707b51eab8f6c521727c4521`. PR #36 was documentation-only; no Claude review submission was recorded. Earlier PR #21 and PR #22 are merged and are not active assignments. PR #33 implementation is complete and merged; ChatGPT's post-merge review is recorded in PR comment #7286016915; Claude's independent review remains pending when available.
 
@@ -31,7 +31,7 @@ Exactly one implementation owner is assigned to this specification task. Claude'
 | STAGE4B-BOOTSTRAP-DECISIONS | Proposed | Owner decisions in the merged bootstrap design remain open. The Stage 4B security readiness review is available in PR #21; implementation remains unauthorised. |
 | STAGE4B-ADMIN-APPLICATION-LAYER | Blocked | Depends on bootstrap/design decisions, route inventory and security/runtime feasibility gates. |
 | COORD-POSTMERGE-REVIEW | Proposed | Claude's post-merge independent review of PR #19 must be requested and returned before the task can be marked reviewed. |
-| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | In progress | ChatGPT is preparing a documentation-only specification on `docs/stage4b-bootstrap-endpoint-spec`; Claude is the independent security reviewer. |
+| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | In progress | Draft PR #37 submitted with the specification; Claude is the independent security reviewer and findings are pending. |
 | STAGE4B-BOOTSTRAP-ENDPOINT | Blocked / unassigned | Wait for Claude's independent specification review and Project Owner acceptance; implementation requires its own task assignment and explicit approval. No endpoint implementation is authorised. |
 | STAGE4B-ROWID-UPGRADE-ASSERTIONS | Proposed / unassigned | Optional, non-blocking test strengthening from PR #33 post-merge review: assert ordinary index definitions and `PRAGMA foreign_key_list` in populated migration-upgrade test. Separate assignment and approval required. |
 
