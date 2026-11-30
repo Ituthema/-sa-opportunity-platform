@@ -168,6 +168,7 @@ describe("Stage 4B admin schema on disposable local D1", () => {
           "0001_initial_opportunities.sql",
           "0002_admin_users_and_audit_events.sql",
           "0003_bootstrap_completion_guard.sql",
+          "0004_admin_audit_events_without_rowid.sql",
         ],
       );
       assert.match(secondApplyOutput, /No migrations to apply/);
