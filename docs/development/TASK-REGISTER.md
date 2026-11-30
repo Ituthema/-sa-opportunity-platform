@@ -49,9 +49,6 @@
 |---|---|---|---|
 | COORD-PR37-PR38-POSTMERGE-REVIEW-RECONCILIATION / PR #39 | Reconciled the PR #39 merge evidence and Claude's two conversation-supplied reviews across the coordination records. | Final head `55e415095786e49e64d4178338b81ae948c8f83e`; merged 2026-11-30T21:47:09Z as `8d8e191aec8180c76ed61005f7517b2c623e280d`; CI run #152 (`46514582538`) succeeded on the exact final head. Initial verdict CHANGES REQUIRED (C-1 to C-3); re-review APPROVE, records-only. Neither review was submitted to GitHub (no review-write permission). S-1 to S-4 corrections separately approved and excluded; D-6/D-7 and endpoint block preserved. | Merged |
 
-
-| Task / PR | Description | Evidence | Status |
-|---|---|---|---|
 | COORD-POSTMERGE-RECONCILIATION-PR33-FINALIZATION / PR #36 | Final reconciliation of PR #35 evidence and coordination records. | PR #36 final head `307e5c99a8030ba6707b51eab8f6c521727c4521`; merge commit `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI run #131 (`46474202368`) passed on exact final head. Documentation-only; no Claude review submission recorded. | Merged |
 | STAGE4B-BOOTSTRAP-ENDPOINT-SPEC / PR #37 | First-Owner bootstrap endpoint specification; documentation only. | PR #37 head `f7549bc3e1da8d3c5ed33d9862d7985366750803`; merged 2026-11-30T19:58:18Z as `4dce52169533a1e6876a46ddab0c464b11903a25`; CI run #141 (`46477927812`) succeeded on that exact head. GitHub review and review-comment endpoints were empty. Claude supplied a post-merge review in conversation; P-1 to P-4 and F1 to F11 require corrective changes. Project Owner acceptance remains outstanding. | Merged; changes required |
 | COORD-001 / PR #19 | Shared ChatGPT–Claude coordination workflow and task documentation. | Merged commit `bd3919f3ca3e54305f2333ba19410592ce4c7bef`; final head `f193935da9472e2559008829633339941bb1ae4a`; CI run #46233531136 succeeded. Independent review is not evidenced in GitHub. | Merged |
