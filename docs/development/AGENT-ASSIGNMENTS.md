@@ -19,11 +19,10 @@ These branches have non-overlapping file scopes. Claude is not required to imple
 
 ## Completed assignments
 
-| COORD-POSTMERGE-RECONCILIATION-PR33 | ChatGPT | Claude (when available) | `docs/coord-postmerge-reconciliation-pr33` / PR to be recorded | Documentation reconciliation submitted; records PR #33 merge commit `ab1c1e09e317d67266e20a5485f917a523ae16a4`, CI run #119 success and ChatGPT post-merge review. |
-| STAGE4B-BOOTSTRAP-ROWID-CORRECTION | ChatGPT | Claude (independent review pending) | `stage4b/bootstrap-rowid-correction` / Issue #32 / [PR #33](https://github.com/Ituthema/-sa-opportunity-platform/pull/33) | Merged as `ab1c1e09e317d67266e20a5485f917a523ae16a4`; CI #119 passed (132/132); ChatGPT's post-merge technical findings recorded in comment #7286016915. No blocking defects identified; Claude review remains pending. |
-
 | Task ID | Implementer | Reviewer | Branch / PR | Outcome |
 |---|---|---|---|---|
+| COORD-POSTMERGE-RECONCILIATION-PR33 | ChatGPT | Claude (when available) | `docs/coord-postmerge-reconciliation-pr33` / PR to be recorded | Documentation reconciliation submitted; records PR #33 merge commit `ab1c1e09e317d67266e20a5485f917a523ae16a4`, CI run #119 success and ChatGPT post-merge review. |
+| STAGE4B-BOOTSTRAP-ROWID-CORRECTION | ChatGPT | Claude (independent review pending) | `stage4b/bootstrap-rowid-correction` / Issue #32 / [PR #33](https://github.com/Ituthema/-sa-opportunity-platform/pull/33) | Merged as `ab1c1e09e317d67266e20a5485f917a523ae16a4`; CI #119 passed (132/132); ChatGPT's post-merge technical findings recorded in comment #7286016915. No blocking defects identified; Claude review remains pending. |
 | COORD-001 | ChatGPT | Claude | `docs/ai-agent-coordination` / [PR #19](https://github.com/Ituthema/-sa-opportunity-platform/pull/19) | Merged to `main`. CI passed. GitHub has no submitted Claude review record; independent review remains unverified and is tracked separately. |
 | COORD-001 status reconciliation | ChatGPT | Claude | `docs/reconcile-agent-coordination-status` / [PR #20](https://github.com/Ituthema/-sa-opportunity-platform/pull/20) | Merged to `main`; CI run #46234064162 succeeded. |
 
