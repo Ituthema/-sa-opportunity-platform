@@ -322,7 +322,7 @@ Before implementation, prepare and review a dedicated endpoint specification cov
 **Implementation branch:** `docs/stage4b-bootstrap-endpoint-spec`  
 **Specification:** `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md`  
 **Pull request:** [#37 — specify first-owner bootstrap endpoint](https://github.com/Ituthema/-sa-opportunity-platform/pull/37)  
-**PR head:** `51f60a7e89477af564bc26b3237b2d0f25117636`
+**Specification content commit:** `83d803c6e1bbcbb59a4e1b7507d785b824be4936`
 
 ### Baseline reconciliation
 
