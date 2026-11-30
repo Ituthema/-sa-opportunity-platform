@@ -2,19 +2,18 @@
 
 - Last reconciled: 2026-11-30.
 - Repository: `Ituthema/-sa-opportunity-platform`.
-- Verified target at finalization assignment: `main@b9dcdf5c7fc93caa1332a65c4fde292f1b4936d8`.
+- Verified target at specification assignment: `main@2c6e9154cb32da901c17943e9ce1e4a88a87638d`.
 - This ledger supplements, and does not override, the task register or live GitHub state.
 
 ## Current assignments
 
 | Task ID | Implementer | Reviewer | Branch / PR | Scope boundary | Status |
 |---|---|---|---|---|---|
-| STAGE4B-SECURITY-READINESS-REVIEW | ChatGPT | Claude (when available) | `docs/stage4b-security-readiness-review` / [PR #21](https://github.com/Ituthema/-sa-opportunity-platform/pull/21) | Read-only Stage 4B source/schema/security assessment; one new Markdown report only. | Review required |
-| COORD-002-BASELINE-RECONCILIATION | ChatGPT | Claude (when available) | `docs/reconcile-main-after-pr20` / [PR #22](https://github.com/Ituthema/-sa-opportunity-platform/pull/22) | Four coordination Markdown files only; no product, SQL, tests, infrastructure or account changes. | Review required |
-| COORD-POSTMERGE-RECONCILIATION-PR33-FINALIZATION | ChatGPT | Claude (when available) | `docs/finalize-pr35-reconciliation` / PR #36 | Three coordination Markdown files only: verify PR #35 diff and CI, correct PR #34 CI #124 status, record PR #35 merge/CI #126, and preserve the separate bootstrap endpoint boundary. No SQL, endpoint, application, remote D1, deployment, Cloudflare configuration, secrets, billing or paid services. | Review required |
-PR #33 implementation is complete and merged; it is no longer an active implementation assignment. ChatGPT's post-merge review is recorded in PR comment #7286016915. Claude's independent review remains pending when available. PR #34 documentation reconciliation is also merged.
+| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | ChatGPT | Claude (independent security review) | `docs/stage4b-bootstrap-endpoint-spec` / [PR #37](https://github.com/Ituthema/-sa-opportunity-platform/pull/37), specification content commit `83d803c6e1bbcbb59a4e1b7507d785b824be4936` | Documentation only: `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` plus task register, assignment ledger and handover reconciliation. No application code, routes, SQL, tests, D1 writes, Cloudflare configuration/secrets or deployment. | Review required |
 
-These branches have non-overlapping file scopes. Claude is not required to implement either task; independent review can be completed after its usage is available again.
+PR #36 is merged as `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI run #131 (`46474202368`) passed on final PR head `307e5c99a8030ba6707b51eab8f6c521727c4521`. PR #36 was documentation-only; no Claude review submission was recorded. Earlier PR #21 and PR #22 are merged and are not active assignments. PR #33 implementation is complete and merged; ChatGPT's post-merge review is recorded in PR comment #7286016915; Claude's independent review remains pending when available.
+
+Exactly one implementation owner is assigned to this specification task. Claude's role is independent review only; endpoint implementation ownership remains unassigned until the specification is reviewed and accepted by the Project Owner.
 
 ## Completed assignments
 
@@ -32,7 +31,8 @@ These branches have non-overlapping file scopes. Claude is not required to imple
 | STAGE4B-BOOTSTRAP-DECISIONS | Proposed | Owner decisions in the merged bootstrap design remain open. The Stage 4B security readiness review is available in PR #21; implementation remains unauthorised. |
 | STAGE4B-ADMIN-APPLICATION-LAYER | Blocked | Depends on bootstrap/design decisions, route inventory and security/runtime feasibility gates. |
 | COORD-POSTMERGE-REVIEW | Proposed | Claude's post-merge independent review of PR #19 must be requested and returned before the task can be marked reviewed. |
-| STAGE4B-BOOTSTRAP-ENDPOINT | Proposed / unassigned; next substantive engineering priority | Prepare and review a dedicated endpoint specification first; then assign one implementation owner and independent reviewer, define dependencies and acceptance criteria, and obtain separate Project Owner approval. This is not a migration 0004 follow-on. No endpoint implementation is authorised by PR #35. |
+| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | Review required | Draft PR #37 submitted with the specification; Claude's independent security review and findings are pending. |
+| STAGE4B-BOOTSTRAP-ENDPOINT | Blocked / unassigned | Wait for Claude's independent specification review and Project Owner acceptance; implementation requires its own task assignment and explicit approval. No endpoint implementation is authorised. |
 | STAGE4B-ROWID-UPGRADE-ASSERTIONS | Proposed / unassigned | Optional, non-blocking test strengthening from PR #33 post-merge review: assert ordinary index definitions and `PRAGMA foreign_key_list` in populated migration-upgrade test. Separate assignment and approval required. |
 
 ## Ownership protocol
