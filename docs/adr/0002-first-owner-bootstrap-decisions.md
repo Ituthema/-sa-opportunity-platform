@@ -64,7 +64,7 @@ The implemented controls are:
 - GitHub Actions CI run [#46398016838](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46398016838) completed successfully for PR head `23262033be1e46a9557a10ad42d4098b79f79923`; its validation job completed successfully.
 - The test suite uses disposable local D1 and synthetic identities. No remote D1, Cloudflare Access configuration, secrets, deployment, billing or paid service was used.
 - CI success is not independent security acceptance. PR #30 was merged without a submitted GitHub independent-review record. The post-merge review identified the design/documentation mismatch and the rowid assumption described above.
-- The original Option E acceptance criteria requiring a separate singleton guard row are superseded by the Owner's Design G decision. The stronger claim that the database enforces a sole/first Owner is **not** satisfied by Design G. Do not mark the full first-Owner lifecycle as accepted until the Owner has explicitly accepted this narrower guarantee and the rowid follow-up is resolved.
+- The original Option E acceptance criteria requiring a separate singleton guard row are superseded by the Owner's Design G decision. The stronger claim that the database enforces a sole/first Owner is **not** satisfied by Design G. Do not mark the full first-Owner lifecycle as accepted until the Owner has explicitly accepted this narrower guarantee and the endpoint, token-age, recovery and operational gates are resolved.
 
 **Required follow-up before bootstrap endpoint work**
 
