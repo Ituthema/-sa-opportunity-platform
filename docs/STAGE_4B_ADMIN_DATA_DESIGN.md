@@ -37,7 +37,7 @@ Out of scope:
 4. **Fail closed.** Missing, unmapped, disabled or malformed identity data grants no access.
 5. **Fixed least-privilege roles.** The initial role set is Owner, Editor and Reviewer. Role assignment and changes are owner-controlled and audited.
 6. **Check on every request.** Resolve the active account and required permission on each protected server-side operation. Do not treat a previously loaded client-side role as authority.
-7. **Minimal personal data.** Store only the email claim supplied by the selected identity provider for admin contact/display; do not assume it is verified, and the provider subject/issuer required for identity mapping. Never store the JWT, Access cookie or raw authentication headers.
+7. **Minimal personal data.** Store only the provider-supplied email claim for admin contact/display, and do not assume it is verified unless the provider claim contract proves verification. Store the provider subject/issuer required for identity mapping. Never store the JWT, Access cookie or raw authentication headers.
 8. **Auditable sensitive changes.** The relevant business change and its audit event must commit or roll back together.
 9. **No hard deletion of administrators or audit history in ordinary operations.** Disable accounts; preserve historical attribution.
 10. **Portable SQL.** Prefer SQLite-compatible types, constraints and indexes supported by D1. Avoid provider-specific database features unless separately justified.
