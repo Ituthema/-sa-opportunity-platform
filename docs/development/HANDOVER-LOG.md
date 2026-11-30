@@ -438,3 +438,61 @@ This follow-up is documentation-only. No application code, verifier code, routes
 - Project Owner accepts or amends the revised specification. Separately decide token `iat`/maximum-age policy.
 - Create a separate Owner-recovery design task only after Project Owner approves its scope. No recovery mechanism is authorised yet.
 - Keep `STAGE4B-BOOTSTRAP-ENDPOINT` blocked. Endpoint implementation and live bootstrap remain unauthorised until all specification, security, operational and approval gates are satisfied.
+
+
+## Handover 2026-11-30 — PR #37 and #38 post-merge review reconciliation
+
+**Task:** `COORD-PR37-PR38-POSTMERGE-REVIEW-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Status:** Review required  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main@10c41d1b11eb3082e8805f5c2f609d0117db65be`  
+**Branch:** `docs/reconcile-pr37-pr38-postmerge-review`  
+**Pull request:** [#39 — reconcile PR37 and PR38 post-merge review](https://github.com/Ituthema/-sa-opportunity-platform/pull/39)  
+**PR head reference:** final head recorded after merge  
+**Claude review:** Supplied in conversation on 2026-11-30; post-merge only, not submitted to GitHub
+
+### Verified PR #38 evidence
+
+- PR #38 merged at `2026-11-30T20:23:21Z`.
+- Final PR head: `41172758feaddb7fc02835dd86ed64f26bcb93aa`.
+- Merge commit and current `main` baseline: `10c41d1b11eb3082e8805f5c2f609d0117db65be`.
+- CI run [#46503879714](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46503879714), run #145, completed successfully on the exact final PR head. The run was independently associated with that SHA through the commit workflow-runs endpoint.
+- GitHub review submissions are empty for both PR #37 and PR #38. Neither had a pre-merge GitHub review. Claude's report is a post-merge review supplied in conversation, not a GitHub review.
+- Claude's PR #38 verdict: **APPROVE CONTENT** with minor non-blocking corrections. **Process gate NOT met.** This is not Project Owner acceptance.
+
+### PR #38 review findings — all remain open pending Owner direction
+
+**Process**
+- **R-1:** PR #38 merged without a submitted review, the second consecutive PR (#37 and #38) with this process gap. Records written before merge still contained open/review-pending status.
+- **R-2:** prior records used opening head `76b290deb960529b755ec068c65bc66b93d6c9b0`; reconcile to final head `41172758feaddb7fc02835dd86ed64f26bcb93aa`, merge commit `10c41d1b11eb3082e8805f5c2f609d0117db65be`, and CI #145 exact-head evidence.
+- **R-3 (Owner decision, optional):** consider GitHub branch protection requiring review. No branch-protection setting was changed. The current GitHub branch API reports `main` as unprotected; do not enable protection without explicit Project Owner approval and review of AGENTS.md.
+
+**Low-severity technical/documentation corrections**
+- **S-1:** spec method gate currently precedes feature gate; proposed text correction is to evaluate feature gate first so disabled endpoint returns 404 without route disclosure.
+- **S-2:** if Owner requires `iat`, also reject values more than the verifier's 5-second clock tolerance in the future.
+- **S-3:** stale text outside PR #38's changed files: ROADMAP says one existing migration/0001; admin data design sections 8/9 show bootstrap mechanism open; schema implementation proposal item 3 says mechanism selection is open; ADR-0002 needs a blank line before section 3.
+- **S-4:** after a D1 batch timeout, a reconciliation read finding no rows is not proof of rollback; proposed text correction requires delay and operator review before retry.
+- No S-1 to S-4 edits are made in this records-only task. Obtain explicit Project Owner approval before changing specification/design text.
+
+### Owner decisions and implementation gates
+
+- **D-6 token age:** unresolved Project Owner decision. Whether to require numeric `iat` and the exact maximum age remains unselected.
+- **D-7 Owner recovery:** no recovery design selected or approved. A separate audited recovery design and runbook remain a prerequisite for live bootstrap; it must not reopen first-Owner bootstrap.
+- `STAGE4B-BOOTSTRAP-ENDPOINT` remains **Blocked and unassigned**.
+- Project Owner acceptance of the revised specification remains outstanding.
+- Static Assets staging proof and measured Workers Free CPU margin remain pre-live gates.
+- Do not claim a GitHub review, specification acceptance, live/operational approval, or endpoint implementation authority.
+
+### Scope and safety
+
+This task changes only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md`. It does not change the endpoint specification, ADR/design decisions, application/verifier code, routes, SQL, migrations, tests, D1, Cloudflare Access configuration/secrets, deployment, billing or paid services.
+
+### Next handover
+
+- Complete the records-only PR and obtain Claude's independent review before merge; do not repeat the merge-before-review pattern.
+- Ask the Project Owner to decide whether to approve S-1 to S-4 documentation corrections and whether to consider branch protection. Do not change branch protection without explicit approval.
+- Obtain Project Owner acceptance or amendments to the revised specification and an explicit D-6 token-age decision.
+- Create the separate D-7 recovery-design task only after the Project Owner approves its scope.
+- Keep the endpoint task blocked and unassigned until its specification and required gates are accepted.
