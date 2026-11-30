@@ -209,11 +209,13 @@ Claude must independently inspect the migration rebuild, constraint/index/foreig
 **Task:** `COORD-POSTMERGE-RECONCILIATION-PR33`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude (when available)  
-**Status:** Documentation reconciliation submitted for review in [PR #34](https://github.com/Ituthema/-sa-opportunity-platform/pull/34); PR #33 itself is merged and ChatGPT's post-merge review is recorded  
+**Status:** Documentation reconciliation merged in [PR #34](https://github.com/Ituthema/-sa-opportunity-platform/pull/34) as `934be2a45349d44efb33b76bd395c21d2a45c963`; PR #33 itself is merged and ChatGPT's post-merge review is recorded  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main` / `ab1c1e09e317d67266e20a5485f917a523ae16a4`  
 **Reconciliation branch:** `docs/coord-postmerge-reconciliation-pr33`  
 **Reconciliation PR:** [#34](https://github.com/Ituthema/-sa-opportunity-platform/pull/34)  
+**Reconciliation merge commit:** `934be2a45349d44efb33b76bd395c21d2a45c963`  
+**Reconciliation PR head:** `d68d2c95f800036d0ee10916fb69e54cb20af8c3`  
 **Source implementation PR:** [#33 — remove undefined audit rowid dependency](https://github.com/Ituthema/-sa-opportunity-platform/pull/33)  
 **Source PR head SHA:** `ef923726440d19bf6e38b421129c2d6e0bc3a7a6`  
 **Source merge commit:** `ab1c1e09e317d67266e20a5485f917a523ae16a4`
@@ -243,6 +245,14 @@ Review conclusion: migration 0004 is acceptable on the reviewed evidence; no blo
 **Non-blocking test improvement:** strengthen the populated 0001–0003 to 0004 upgrade-path test with explicit post-rebuild assertions for the three ordinary index definitions and `PRAGMA foreign_key_list(admin_audit_events)`. This is a recommendation only; no test or SQL change is included in this reconciliation.
 
 **Independent review status:** ChatGPT's post-merge review is recorded. Claude's separately assigned independent review remains pending until Claude is available. Do not represent the review requirement as having been satisfied by Claude.
+
+### PR #34 reconciliation verification
+
+- PR #34 is closed and merged as `934be2a45349d44efb33b76bd395c21d2a45c963`.
+- Final PR head: `d68d2c95f800036d0ee10916fb69e54cb20af8c3`.
+- CI run [#46472268430](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46472268430), run #122, completed successfully on an earlier PR branch commit (`572f8391d22520e2fe544b5b3e43b59997136da2`).
+- CI run [#46472397296](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46472397296), run #124, was still in progress for the final PR head at the time this reconciliation follow-up was prepared. Do not describe run #124 as passed until its conclusion is confirmed.
+- PR #34 changed only the three permitted coordination Markdown files.
 
 ### Scope and safety confirmation
 
