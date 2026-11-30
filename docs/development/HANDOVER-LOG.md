@@ -209,10 +209,11 @@ Claude must independently inspect the migration rebuild, constraint/index/foreig
 **Task:** `COORD-POSTMERGE-RECONCILIATION-PR33`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude (when available)  
-**Status:** Documentation reconciliation in progress; PR #33 itself is merged and ChatGPT's post-merge review is recorded  
+**Status:** Documentation reconciliation submitted for review in [PR #34](https://github.com/Ituthema/-sa-opportunity-platform/pull/34); PR #33 itself is merged and ChatGPT's post-merge review is recorded  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main` / `ab1c1e09e317d67266e20a5485f917a523ae16a4`  
 **Reconciliation branch:** `docs/coord-postmerge-reconciliation-pr33`  
+**Reconciliation PR:** [#34](https://github.com/Ituthema/-sa-opportunity-platform/pull/34)  
 **Source implementation PR:** [#33 — remove undefined audit rowid dependency](https://github.com/Ituthema/-sa-opportunity-platform/pull/33)  
 **Source PR head SHA:** `ef923726440d19bf6e38b421129c2d6e0bc3a7a6`  
 **Source merge commit:** `ab1c1e09e317d67266e20a5485f917a523ae16a4`
@@ -251,6 +252,6 @@ The bootstrap endpoint remains a separate proposed task. It requires its own spe
 
 ### Next handover
 
-- Complete this documentation-only PR and obtain Claude's independent review when available.
+- Obtain Claude's independent review of this documentation-only PR when available; do not merge before the required review and Project Owner decision.
 - Keep the optional index/FK assertion improvement unassigned until separately approved.
 - Keep `STAGE4B-BOOTSTRAP-ENDPOINT` proposed and unassigned pending its own specification and approval.
