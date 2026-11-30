@@ -9,7 +9,7 @@
 
 | Task ID | Implementer | Reviewer | Branch / PR | Scope boundary | Status |
 |---|---|---|---|---|---|
-| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | ChatGPT | Claude (independent security review) | `docs/stage4b-bootstrap-endpoint-spec` / [PR #37](https://github.com/Ituthema/-sa-opportunity-platform/pull/37), draft head `25fbd3e1007cd9be43ca091b91203dbaef21f24d` | Documentation only: `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` plus task register, assignment ledger and handover reconciliation. No application code, routes, SQL, tests, D1 writes, Cloudflare configuration/secrets or deployment. | Review required |
+| STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | ChatGPT | Claude (independent security review) | `docs/stage4b-bootstrap-endpoint-spec` / [PR #37](https://github.com/Ituthema/-sa-opportunity-platform/pull/37), draft head `11a942954b8b113fd7955d2deaa7267b06f793e1` | Documentation only: `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` plus task register, assignment ledger and handover reconciliation. No application code, routes, SQL, tests, D1 writes, Cloudflare configuration/secrets or deployment. | Review required |
 
 PR #36 is merged as `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI run #131 (`46474202368`) passed on final PR head `307e5c99a8030ba6707b51eab8f6c521727c4521`. PR #36 was documentation-only; no Claude review submission was recorded. Earlier PR #21 and PR #22 are merged and are not active assignments. PR #33 implementation is complete and merged; ChatGPT's post-merge review is recorded in PR comment #7286016915; Claude's independent review remains pending when available.
 
