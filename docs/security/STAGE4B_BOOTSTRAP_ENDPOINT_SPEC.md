@@ -23,7 +23,7 @@ The Owner-approved direction in ADR-0002 is retained:
 6. The new Owner is the audit actor, explicitly identified as a bootstrap exception—not as an action approved by a pre-existing Owner.
 7. After success, disable the bootstrap setting and remove the temporary allowlist immediately; remove the temporary route later through a separate reviewed change after normal Owner authentication and role lookup have been verified.
 
-This specification does not expand Design G. Migration 0004 protects one successful completion marker; it does not independently enforce a sole-Owner database invariant or prove that an existing Owner was the first Owner. The endpoint must therefore enforce the bootstrap preconditions in its own atomic transaction and must fail closed if any Owner already exists.
+This specification does not expand Design G. Migration 0004 protects one successful completion marker; it does not independently enforce a sole-Owner database invariant or prove that an existing Owner was the first Owner. The endpoint must therefore enforce the bootstrap preconditions in its own atomic transaction and must fail closed if any admin account already exists.
 
 ## 2. Current repository facts and implementation blockers
 
@@ -90,7 +90,7 @@ The implementation must apply the checks in this order and fail closed:
 5. **Fresh Access JWT verification:** call the existing verifier on the current request. Do not trust `Cf-Access-Authenticated-User-Email`, unsigned identity headers, query parameters, request body fields, browser storage or an earlier client-side verification.
 6. **Identity bounds:** enforce the database-compatible issuer/subject/email constraints described in section 2.1 before any D1 statement. Reject, never truncate, over-limit claims.
 7. **Exact allowlist match:** compare the canonical issuer and subject exactly with the operator-configured pair. The current verifier derives issuer as `new URL(config.teamDomain).origin` after validating HTTPS, the `*.cloudflareaccess.com` host, no port and root path; therefore the allowlist issuer must use that exact canonical origin (lowercase hostname, no trailing slash), and `jwtVerify` already enforces the token's `iss` against it. Retain the issuer+subject pair required by ADR-0002; the subject is the per-human binding and must match exactly, case-sensitively, without Unicode normalisation. Email, email domain and display name are never fallback identity keys.
-8. **Database preflight:** read current bootstrap marker and Owner state for a safe, generic decision and operator diagnostics. This preflight is not the concurrency control and must not be relied on as the only guard.
+8. **Database preflight:** read current bootstrap marker and the entire `admin_users` table's existence state for a safe, generic decision and operator diagnostics. This preflight is not the concurrency control and must not be relied on as the only guard.
 9. **Atomic D1 batch:** execute the conditional Owner insert followed by the completion-event insert in one `DB.batch()`. The SQL conditions and existing Design G triggers must make a stale preflight, a concurrent request or a pre-existing Owner fail atomically.
 10. **Postcondition verification:** verify the batch result and query the resulting Owner/marker relationship before returning success. A successful HTTP response must not be sent merely because the batch call returned without a thrown exception; confirm expected affected-row counts and matching persisted IDs.
 11. **Shutdown signal:** return the minimal success result only after the durable postcondition is confirmed. The operator must immediately disable the feature and remove the temporary allowlist through the separately approved configuration procedure.
@@ -134,7 +134,7 @@ A D1 batch failure at either write must roll back both writes. The implementatio
 
 ### 5.3 Concurrency and limitation statement
 
-The successful completion marker's partial unique index and trigger are the database-level serialization backstop for concurrent endpoint attempts. If two requests race, at most one successful completion event may commit; the losing batch must roll back its Owner insert. The conditional Owner insert additionally refuses to create an Owner if one already exists when its statement executes.
+The successful completion marker's partial unique index and trigger are the database-level serialization backstop for concurrent endpoint attempts. If two requests race, at most one successful completion event may commit; the losing batch must roll back its Owner insert. The conditional Owner insert additionally refuses to create an account if any `admin_users` row already exists when its statement executes.
 
 This is an endpoint transaction guarantee, not a universal sole-Owner database invariant. Design G does not prohibit privileged direct DML from inserting another Owner outside this endpoint, and a privileged schema operator can alter the triggers/index. No implementation or documentation may claim otherwise. The future normal admin provisioning workflow must separately enforce Owner permissions and its own database/application controls.
 
@@ -145,7 +145,7 @@ This is an endpoint transaction guarantee, not a universal sole-Owner database i
 | Disabled | Feature flag missing/false/malformed or required config missing | Return 404; perform no D1 reads or writes |
 | Not authenticated | Missing, malformed, expired, wrong issuer/audience or invalid signature | Deny; perform no D1 writes |
 | Not allowlisted | JWT valid but issuer/subject pair does not exactly match configured pair | Deny; perform no D1 writes |
-| Already owned | Any Owner row exists, active or disabled | Refuse; do not modify Owner or marker |
+| Already provisioned | Any `admin_users` row exists, regardless of role/status | Refuse; do not modify any account or marker |
 | Already completed | Successful completion marker exists | Refuse permanently; do not reopen |
 | Eligible | All request, identity and DB preconditions pass | Attempt one atomic batch |
 | Completed | Owner and completion event both committed and postconditions verified | Return minimal success; trigger immediate operator shutdown |
@@ -181,8 +181,10 @@ The endpoint is not ready for live use until a separate, approved operator runbo
 4. Confirm the temporary allowlist contains exactly one issuer/subject pair and the feature is disabled by default.
 5. Confirm `admin_users` is completely empty (no Owner, Editor or Reviewer row of any status) and no completion marker exists using an approved, separately authorised environment-specific procedure.
 6. Confirm an Owner-recovery design has been separately approved, independently reviewed and documented. It must be audited and must not reopen or reuse first-Owner bootstrap. This is a prerequisite for live bootstrap, not a prerequisite for local implementation.
-6. Confirm the deployed code version, route protection, origin and CSRF checks, monitoring and rollback procedure.
-7. Obtain explicit approval for every required secret/configuration change and any deployment or remote D1 action.
+7. Confirm the deployed code version, route protection, origin and CSRF checks, monitoring and rollback procedure.
+8. Confirm the approved staging test has proved real `Cf-Access-Jwt-Assertion` header delivery to the Static Assets Worker, JWKS retrieval, valid/invalid token handling, issuer/audience, expiry and key rotation, plus direct-origin bypass behaviour. ADR-0001 requires this test and it needs separate Owner approval for Access configuration and staging deployment.
+9. Confirm measured Worker CPU time is safely below the current Workers Free 10 ms per-request CPU limit. Do not enable the endpoint if it consistently exceeds that limit; do not upgrade or activate a paid plan without separate approval.
+10. Obtain explicit approval for every required secret/configuration change and any deployment or remote D1 action.
 
 ### After success
 
@@ -252,16 +254,16 @@ The tests must prove the actual implementation's SQL statement ordering and batc
 
 ### Specification acceptance (this task)
 
-- [ ] Claude independently reviews the complete specification and identifies security/design gaps.
+- [ ] Claude independently reviews the revised complete specification; the post-merge PR #37 findings and their dispositions are recorded without claiming a pre-merge review.
 - [ ] ADR-0002 Design G boundaries and the limitations of migration 0004 are represented accurately.
 - [ ] Claim validation matches SQLite code-point length, NUL and ASCII-whitespace constraints; malformed Unicode is rejected and exact subject round-trip is tested.
 - [ ] Email is treated as unverified profile metadata unless the selected provider claim contract proves verification.
 - [ ] The transaction refuses any pre-existing `admin_users` row, uses a plain conditional INSERT with no conflict clause, checks per-statement results and performs trailing read-back SELECTs in the same batch.
 - [ ] A thrown batch error is reconciled before any response or retry; ambiguous state stops the operation.
-- [ ] Owner recovery is an approved, audited prerequisite for live bootstrap.
-- [ ] Token `iat`/maximum-age policy is explicitly decided by the Project Owner.
+- [ ] The specification makes a separately approved, audited Owner-recovery design a hard prerequisite for live bootstrap; that recovery design itself remains separately unapproved.
+- [ ] Token `iat`/maximum-age policy is explicitly decided by the Project Owner before endpoint implementation is accepted.
 - [ ] The production route cannot pass the test-only `options.keySet` injection point.
-- [ ] Approved staging proves Access header/JWKS behaviour and measured Worker CPU remains within the Free 10 ms limit.
+- [ ] The approved staging test and Free-plan CPU measurement are documented as pre-live gates; neither is performed or authorised by this documentation task.
 - [ ] Route path is not invented before route inventory; all external approval gates remain intact.
 - [ ] Task register, assignment ledger and handover accurately identify the next implementation decision.
 - [ ] Project Owner accepts or amends the specification before endpoint implementation is assigned.
