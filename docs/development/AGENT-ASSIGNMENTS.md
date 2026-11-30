@@ -29,7 +29,7 @@ Exactly one implementation owner is assigned to the post-merge documentation fol
 
 | Task ID | Current position | Why no implementer is assigned |
 |---|---|---|
-| STAGE4B-BOOTSTRAP-DECISIONS | Proposed | Owner decisions in the merged bootstrap design remain open. The Stage 4B security readiness review is available in PR #21; implementation remains unauthorised. |
+| STAGE4B-BOOTSTRAP-DECISIONS | Proposed | The main mechanism and audit-actor decisions are recorded; remaining Project Owner decisions include token-age policy and acceptance of a separate audited Owner-recovery design. No endpoint implementation is authorised. |
 | STAGE4B-ADMIN-APPLICATION-LAYER | Blocked | Depends on bootstrap/design decisions, route inventory and security/runtime feasibility gates. |
 | COORD-POSTMERGE-REVIEW | Proposed | Claude's post-merge independent review of PR #19 must be requested and returned before the task can be marked reviewed. |
 | STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | Changes required / merged | PR #37 merged without a GitHub review submission. Claude's post-merge report identified changes required; the corrective documentation task is active and Project Owner acceptance remains outstanding. |
