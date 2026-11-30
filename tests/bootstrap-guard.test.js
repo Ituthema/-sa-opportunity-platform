@@ -26,8 +26,20 @@ const databaseName = "bootstrap-guard-test";
 const issuer = "https://example.cloudflareaccess.com";
 
 const COMPLETED = "admin.bootstrap_completed";
-const ALREADY = /bootstrap already completed/;
-const PERMANENT = /bootstrap completion event is permanent/;
+// Complete error messages from the pinned local D1 runtime (Wrangler 4.161.0).
+const d1Error = (detail, extended) => ({
+  message: `D1_ERROR: ${detail}: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_${extended})`,
+});
+const ALREADY = d1Error("bootstrap already completed", "TRIGGER");
+const PERMANENT = d1Error("bootstrap completion event is permanent", "TRIGGER");
+const NOT_OWNER = d1Error(
+  "bootstrap completion event must identify an active Owner",
+  "TRIGGER",
+);
+const ROWID = d1Error(
+  "bootstrap completion event requires a positive rowid",
+  "TRIGGER",
+);
 
 const guardMigration = "0003_bootstrap_completion_guard.sql";
 const priorMigrations = [
@@ -206,7 +218,7 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
       assert.equal(await count(db, "admin_audit_events"), 0);
     });
 
-    test("creates the success-scoped unique index and its four triggers", async () => {
+    test("creates the success-scoped unique index and its six triggers", async () => {
       const db = await freshDatabase();
       const indexes = await all(db, "PRAGMA index_list(admin_audit_events)");
       const guard = indexes.find(
@@ -235,6 +247,8 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
           "trg_admin_audit_bootstrap_completed_no_replace",
           "trg_admin_audit_bootstrap_completed_no_update",
           "trg_admin_audit_bootstrap_completed_once",
+          "trg_admin_audit_bootstrap_completed_positive_rowid",
+          "trg_admin_audit_bootstrap_completed_requires_owner",
         ],
       );
     });
@@ -339,7 +353,9 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
       );
       const rejected = settled.filter((result) => result.status === "rejected");
       assert.equal(settled.length - rejected.length, 1);
-      for (const result of rejected) assert.match(String(result.reason), ALREADY);
+      for (const result of rejected) {
+        assert.equal(result.reason.message, ALREADY.message);
+      }
       assert.equal(await count(db, "admin_users"), 1);
       assert.equal(await count(db, "admin_audit_events"), 1);
       assert.equal((await markers(db)).length, 1);
@@ -364,12 +380,102 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
           ownerInsert(db, "first"),
           eventInsert(db, "event-first", { actor: "first", outcome: "bogus" }),
         ]),
-        /CHECK constraint failed/,
+        d1Error(
+          "CHECK constraint failed: outcome IN ('success', 'denied', 'failure')",
+          "CHECK",
+        ),
       );
       assert.equal(await count(db, "admin_users"), 0);
       assert.equal(await count(db, "admin_audit_events"), 0);
       await bootstrap(db, "first");
       assert.equal((await markers(db)).length, 1);
+    });
+  });
+
+  describe("first completion event attribution", () => {
+    const columns = {
+      id: "event-first",
+      actor_admin_id: "first",
+      actor_issuer: issuer,
+      actor_subject: "subject-first",
+      action: COMPLETED,
+      target_type: "admin_user",
+      target_id: "first",
+      outcome: "success",
+    };
+    const rawEvent = (db, overrides = {}) => {
+      const row = { ...columns, ...overrides };
+      const names = Object.keys(row);
+      return db
+        .prepare(
+          `INSERT INTO admin_audit_events (${names.join(", ")}) VALUES (${names.map(() => "?").join(", ")})`,
+        )
+        .bind(...Object.values(row));
+    };
+
+    test("rejects an actorless first completion event without consuming the guard", async () => {
+      const db = await freshDatabase();
+      await assert.rejects(eventInsert(db, "stray").run(), NOT_OWNER);
+      assert.equal(await count(db, "admin_audit_events"), 0);
+      await bootstrap(db, "first");
+      assert.equal((await markers(db)).length, 1);
+    });
+
+    for (const [name, overrides] of [
+      ["no actor id", { actor_admin_id: null }],
+      ["no actor identity", { actor_issuer: null, actor_subject: null }],
+      ["another issuer", { actor_issuer: "https://other.example.test" }],
+      ["another subject", { actor_subject: "subject-other" }],
+      ["no target", { target_id: null }],
+      ["another target", { target_id: "other" }],
+      ["no target type", { target_type: null }],
+      ["another target type", { target_type: "opportunity" }],
+    ]) {
+      test(`rejects a first completion event with ${name}`, async () => {
+        const db = await freshDatabase();
+        await ownerInsert(db, "first").run();
+        await assert.rejects(rawEvent(db, overrides).run(), NOT_OWNER);
+        assert.equal((await markers(db)).length, 0);
+      });
+    }
+
+    for (const [name, change] of [
+      ["is not an Owner", "role = 'editor'"],
+      ["is disabled", "status = 'disabled'"],
+    ]) {
+      test(`rejects a first completion event whose actor ${name}`, async () => {
+        const db = await freshDatabase();
+        await ownerInsert(db, "first").run();
+        await db.prepare(`UPDATE admin_users SET ${change} WHERE id = 'first'`).run();
+        await assert.rejects(rawEvent(db).run(), NOT_OWNER);
+        assert.equal((await markers(db)).length, 0);
+      });
+    }
+
+    test("rejects a marker stored at the rowid used for unassigned rows", async () => {
+      const db = await freshDatabase();
+      await ownerInsert(db, "first").run();
+      await assert.rejects(rawEvent(db, { rowid: -1 }).run(), ROWID);
+      assert.equal((await markers(db)).length, 0);
+    });
+
+    test("persists no completion event when the Owner insert fails", async () => {
+      const db = await freshDatabase();
+      await db
+        .prepare(
+          "INSERT INTO admin_users (id, identity_issuer, identity_subject, email, role) VALUES ('existing', ?, 'subject-first', 'existing@example.test', 'editor')",
+        )
+        .bind(issuer)
+        .run();
+      await assert.rejects(
+        bootstrap(db, "first"),
+        d1Error(
+          "UNIQUE constraint failed: admin_users.identity_issuer, admin_users.identity_subject",
+          "UNIQUE",
+        ),
+      );
+      assert.equal(await count(db, "admin_users"), 1);
+      assert.equal(await count(db, "admin_audit_events"), 0);
     });
   });
 
@@ -431,6 +537,37 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
         db
           .prepare(
             "UPDATE OR REPLACE admin_audit_events SET id = 'event-first' WHERE id = 'other'",
+          )
+          .run(),
+        PERMANENT,
+      );
+      assert.equal(await count(db, "admin_audit_events"), 2);
+      await intact(db);
+    });
+
+    for (const column of ["rowid", "_rowid_", "oid"]) {
+      test(`rejects INSERT OR REPLACE that collides on its ${column}`, async () => {
+        const db = await bootstrapped();
+        await assert.rejects(
+          db
+            .prepare(
+              `INSERT OR REPLACE INTO admin_audit_events (${column}, id, action, outcome) SELECT rowid, 'intruder', 'admin.other', 'success' FROM admin_audit_events WHERE id = 'event-first'`,
+            )
+            .run(),
+          PERMANENT,
+        );
+        await intact(db);
+        await assert.rejects(bootstrap(db, "second"), ALREADY);
+      });
+    }
+
+    test("rejects UPDATE OR REPLACE that moves another event onto its rowid", async () => {
+      const db = await bootstrapped();
+      await eventInsert(db, "other", { action: "admin.user_disabled" }).run();
+      await assert.rejects(
+        db
+          .prepare(
+            "UPDATE OR REPLACE admin_audit_events SET rowid = (SELECT rowid FROM admin_audit_events WHERE id = 'event-first') WHERE id = 'other'",
           )
           .run(),
         PERMANENT,
