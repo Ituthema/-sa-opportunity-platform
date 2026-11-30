@@ -309,3 +309,49 @@ The next substantive engineering priority is a separately specified Stage 4B boo
 Before implementation, prepare and review a dedicated endpoint specification covering the route contract and lifecycle, authentication and identity mapping, server-side authorization, bootstrap state transitions and pre-existing/additional Owner boundaries, audit actor attribution, transaction/atomicity and concurrency assumptions, failure and rollback behaviour, temporary route shutdown/removal, local test strategy, dependencies and measurable acceptance criteria. Then assign exactly one implementation owner and an independent reviewer where appropriate, and obtain separate Project Owner approval before implementation.
 
 **Not authorised by this handover:** migration changes, endpoint code/routes, remote D1, Cloudflare Access/configuration/secrets, deployment, billing or paid services.
+
+
+## Handover 2026-11-30 — First-Owner bootstrap endpoint specification
+
+**Task:** `STAGE4B-BOOTSTRAP-ENDPOINT-SPEC`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude (mandatory independent security review)  
+**Status:** Specification drafted on branch; PR submission and independent review pending  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main` / `2c6e9154cb32da901c17943e9ce1e4a88a87638d`  
+**Implementation branch:** `docs/stage4b-bootstrap-endpoint-spec`  
+**Specification:** `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md`
+
+### Baseline reconciliation
+
+- PR #36 merged as `2c6e9154cb32da901c17943e9ce1e4a88a87638d`.
+- PR #36 final head: `307e5c99a8030ba6707b51eab8f6c521727c4521`.
+- CI run #131 (`46474202368`) completed successfully on the exact PR #36 final head.
+- PR #36 changed coordination documentation only. No Claude review submission was recorded; do not claim one.
+- The verified base for this task is the PR #36 merge commit above.
+
+### Specification contents and key findings
+
+The specification defines the proposed one-time, operator-initiated endpoint contract and covers request method/body, fresh Access JWT verification, exact issuer/subject allowlisting, explicit feature gate, same-origin/CSRF controls, database preconditions, transaction atomicity, concurrency, audit attribution, failure handling, privacy, shutdown, route removal, local test coverage and acceptance criteria.
+
+It preserves ADR-0002 Design G's actual boundary: one successful completion marker, not a universal sole-Owner database invariant. The endpoint must refuse bootstrap if any Owner row exists, including a disabled Owner. Its write must be a conditional Owner insert followed by the successful completion-event insert in one D1 `batch()`; the audit trigger must fail if the newly generated Owner row was not created, causing the entire batch to roll back. The actual D1 batch and rollback semantics must be proven using pinned local Wrangler and disposable local D1 before acceptance.
+
+The source inspection identified implementation blockers that must not be silently bypassed:
+
+1. The current Access JWT verifier does not enforce the database's issuer (512), subject (255) and email (254) length limits or all relevant text checks. The implementation must reject incompatible claims without truncation or subject normalisation.
+2. The verifier requires a signed email claim but does not check an `email_verified` claim. The implementation must not call the email verified until the selected Access claim contract proves that guarantee; email is not an identity key.
+3. No admin route exists. The route path remains undecided until the implementation task inventories Astro routes and confirms the Worker runtime path.
+4. The guard feasibility document may contain superseded Option E language; reconcile it to ADR-0002 Design G before implementation.
+5. Access policy, Free-plan eligibility, secrets/configuration, deployment and remote D1 each remain separate approval gates.
+
+### Scope and safety
+
+This task is documentation-only. No application code, endpoint, route, SQL, migration, test, local or remote D1 write, Cloudflare Access configuration, secret, environment setting, deployment, billing or paid service is included or authorised.
+
+### Next actions / handover
+
+- Submit the specification and coordination updates for review.
+- Claude independently reviews the complete specification and records findings; ChatGPT addresses any findings without self-approving.
+- Project Owner reviews and accepts or amends the specification.
+- Only after independent review and Owner acceptance may a separate endpoint implementation task be created with one implementation owner, a different reviewer, exact base SHA, branch, dependencies and measurable acceptance criteria.
+- Endpoint implementation is not authorised by this specification task. No live bootstrap is authorised.
