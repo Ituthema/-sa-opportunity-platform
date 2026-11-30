@@ -145,3 +145,56 @@ Update the coordination records to the actual PR #20 merge baseline, record PR #
 - Inspect the final diff for accurate SHAs, statuses, non-overlapping assignments and approval boundaries.
 - Confirm GitHub Actions CI for the PR completes successfully.
 - No application tests are applicable to a documentation-only change.
+
+
+## Handover 2026-11-30 — Stage 4B audit rowid correction
+
+**Task:** `STAGE4B-BOOTSTRAP-ROWID-CORRECTION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Status:** In progress; migration and regression tests drafted; pinned local D1/CI verification pending  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main` / `72a79977493c3456cb27d05b488c917d6ba0a582`  
+**Implementation branch:** `stage4b/bootstrap-rowid-correction`  
+**Tracking issue:** [#32 — remove undefined SQLite NEW.rowid dependency](https://github.com/Ituthema/-sa-opportunity-platform/issues/32)
+
+### Repository state checked before takeover
+
+- PR #31 is closed and merged as `72a79977493c3456cb27d05b488c917d6ba0a582`.
+- PR #31's GitHub review endpoint returned no submitted reviews and its review-comment endpoint returned no inline comments. It was merged without a recorded independent review; do not claim Claude reviewed it.
+- The current `main` branch was verified at the base SHA above.
+- The shared task register had not yet been advanced to the PR #31 merge SHA. This task's branch records the assignment baseline and reconciles the register to the verified starting point.
+- PR #30's migration 0003 creates a hidden-rowid audit table and contains a `NEW.rowid` BEFORE-trigger check whose omitted-rowid value is undefined by SQLite. The test suite also depended on hidden rowid aliases.
+
+### Technical approach
+
+Preserve migration 0003 as historical migration and add ordered migration `0004_admin_audit_events_without_rowid.sql`:
+
+1. Drop the six PR #30 audit guard triggers.
+2. Rebuild `admin_audit_events` as a `WITHOUT ROWID` table with the same declared columns, checks, actor foreign key and primary key.
+3. Copy all declared audit columns and existing rows.
+4. Drop the old table and rename the rebuilt table.
+5. Recreate all three ordinary audit indexes, the success-scoped unique marker index and the five Design G triggers.
+6. Use the declared `id` primary key only for REPLACE/update collision protection. The rowid aliases cease to exist, so the trigger no longer has to inspect an undefined `NEW.rowid`.
+
+This removes the hidden rowid collision surface rather than depending on a guessed sentinel. It does not expand Design G into a sole-Owner or first-Owner database invariant.
+
+### Files changed on the task branch
+
+- `migrations/0004_admin_audit_events_without_rowid.sql` — new rebuild migration.
+- `tests/bootstrap-guard.test.js` — migration upgrade/data-preservation checks, WITHOUT ROWID verification, exact expected missing-column errors for `rowid`, `_rowid_` and `oid`, and ID-based marker protection.
+- `docs/development/TASK-REGISTER.md` — records the current baseline, PR #31 merge without review evidence, and this task assignment.
+- `docs/development/AGENT-ASSIGNMENTS.md` — records ChatGPT as the single implementation owner and Claude as independent reviewer.
+- `docs/development/HANDOVER-LOG.md` — this handover.
+
+### Verification status
+
+- No local Wrangler command has been executed from this connector session.
+- GitHub Actions CI has not yet been run for this task branch.
+- The acceptance gate is pinned Wrangler `4.161.0`, disposable local D1 only, focused bootstrap tests and `npm run validate`.
+- Record actual workflow job results and exact errors; do not infer a pass from the code diff.
+- No remote D1 reads/writes/migrations, Cloudflare Access changes, secrets, deployment, billing or paid services were used or authorised.
+
+### Review and merge gates
+
+Claude must independently inspect the migration rebuild, constraint/index/foreign-key preservation, trigger recreation, exact D1 errors and test evidence. The Repository Owner retains the merge decision. Do not start the bootstrap endpoint from this task alone.
