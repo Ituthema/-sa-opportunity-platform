@@ -71,7 +71,7 @@ Keep identity separate from application permissions.
 Proposed local admin account fields:
 - Stable internal admin ID.
 - Identity-provider key and provider subject identifier.
-- Verified email address for display and administrative contact, where available.
+- Provider-supplied email claim for display and administrative contact, where available; do not label it verified unless the selected provider claim contract proves verification.
 - Active / disabled state.
 - Role assignment.
 - Created, updated and last-authorised timestamps.

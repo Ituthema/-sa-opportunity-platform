@@ -33,7 +33,7 @@ A valid Access JWT proves an external identity only. It does not, by itself, gra
 4. **No public exposure:** the bootstrap action must sit behind a narrowly scoped Access policy and server-side checks. No public sign-up page or unauthenticated bootstrap endpoint is permitted.
 5. **One-time enforcement:** enforce completion in the database transaction, not only with a UI flag, in-memory variable, environment toggle, or client-side check. Concurrent requests must not create multiple first Owners.
 6. **Atomic audit:** create the first Owner and the `admin.bootstrap_completed` audit event in one D1 transaction. If either insert fails, neither change may persist.
-7. **Minimal data:** store only the verified issuer, subject, verified email, opaque admin ID, role/status and required audit metadata. Never store the JWT, Access cookie, bootstrap token, or raw request headers.
+7. **Minimal data:** store only the verified issuer and subject, the provider-supplied email claim as profile metadata (not presumed verified), opaque admin ID, role/status and required audit metadata. Never store the JWT, Access cookie, bootstrap token, or raw request headers.
 8. **Immediate shutdown:** after success, remove the temporary identity allowlist and disable the bootstrap capability. The database must still reject a second bootstrap if operator cleanup is delayed or missed.
 9. **No identity in source control:** no real email, subject, issuer-specific user value, token, secret, or personal identity is to be committed to this public repository.
 10. **No hidden recovery bypass:** recovery after bootstrap must use a separately approved and audited Owner recovery procedure, not reopen first-Owner creation.
@@ -90,7 +90,7 @@ The eventual server-side operation should perform, as one D1 transaction:
 
 1. Re-check the database-enforced bootstrap guard.
 2. Re-check that no prior bootstrap-completion event exists.
-3. Insert exactly one active Owner using the freshly verified issuer, subject and verified email.
+3. Insert exactly one active Owner using the freshly verified issuer and subject plus the provider-supplied email claim as profile metadata (not presumed verified).
 4. Insert exactly one `admin.bootstrap_completed` audit event with the agreed actor attribution.
 5. Commit only if every step succeeds.
 

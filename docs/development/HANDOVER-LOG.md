@@ -316,7 +316,7 @@ Before implementation, prepare and review a dedicated endpoint specification cov
 **Task:** `STAGE4B-BOOTSTRAP-ENDPOINT-SPEC`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude (mandatory independent security review)  
-**Status:** Draft PR #37 submitted; Claude independent security review pending; CI workflow not yet reported  
+**Status at the time of this historical handover:** Draft PR #37 submitted; review pending and CI not yet reported. This snapshot is superseded by the post-merge review handover below.  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main` / `2c6e9154cb32da901c17943e9ce1e4a88a87638d`  
 **Implementation branch:** `docs/stage4b-bootstrap-endpoint-spec`  
@@ -352,8 +352,89 @@ This task is documentation-only. No application code, endpoint, route, SQL, migr
 
 ### Next actions / handover
 
-- Draft PR #37 is open. The workflow lookup for the latest branch revision at that check returned no PR-triggered workflow run at handover time; do not claim CI passed. Recheck Actions before acceptance.
+- Historical snapshot only: PR #37 was open and its workflow result had not yet been reported when this entry was written. The later post-merge handover records its actual merge and CI #141 result.
 - Claude independently reviews the complete specification and records findings; ChatGPT addresses any findings without self-approving.
 - Project Owner reviews and accepts or amends the specification.
 - Only after independent review and Owner acceptance may a separate endpoint implementation task be created with one implementation owner, a different reviewer, exact base SHA, branch, dependencies and measurable acceptance criteria.
 - Endpoint implementation is not authorised by this specification task. No live bootstrap is authorised.
+
+
+## Handover 2026-11-30 — PR #37 post-merge security review and corrective specification
+
+**Task:** `COORD-STAGE4B-BOOTSTRAP-SPEC-POSTMERGE-FOLLOWUP`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude (corrective review required)  
+**Status:** Corrective documentation PR #38 is open; independent review and CI pending; Project Owner acceptance remains outstanding  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main` / `4dce52169533a1e6876a46ddab0c464b11903a25`  
+**Implementation branch:** `docs/stage4b-bootstrap-spec-review-followup`  
+**Pull request:** [#38 — address PR37 bootstrap specification review](https://github.com/Ituthema/-sa-opportunity-platform/pull/38)  
+**PR #38 opening head:** `76b290deb960529b755ec068c65bc66b93d6c9b0`  
+**Prior specification PR:** [#37 — specify first-owner bootstrap endpoint](https://github.com/Ituthema/-sa-opportunity-platform/pull/37)  
+**Prior PR head:** `f7549bc3e1da8d3c5ed33d9862d7985366750803`  
+**Prior merge commit:** `4dce52169533a1e6876a46ddab0c464b11903a25`
+
+### Live repository verification
+
+- `main` was read directly from `refs/heads/main` and is at `4dce52169533a1e6876a46ddab0c464b11903a25`.
+- PR #37 is closed and merged at `2026-11-30T19:58:18Z`; final head is `f7549bc3e1da8d3c5ed33d9862d7985366750803`.
+- CI run [#46477927812](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46477927812), run #141, completed successfully on the exact PR #37 head. Its sole validation job and all listed steps passed.
+- GitHub's PR review endpoint and review-comment endpoint both returned empty arrays. No pre-merge independent review was submitted to GitHub.
+- Claude supplied the independent review report in the conversation after the merge. This is a post-merge review record, not a GitHub review submission. The merge is not Project Owner acceptance of the specification.
+- No other open PR existed when this corrective task was started.
+
+### Review findings and corrective disposition
+
+**Process findings**
+
+- **P-1 — merge before required review:** record PR #37 as merged without a submitted review; Claude's review is post-merge. Project Owner acceptance remains outstanding.
+- **P-2 — status table corruption:** restore the `In progress` status definition and retain a single `Review required` definition.
+- **P-3 — stale coordination records:** update task register, assignment ledger and handover to record PR #37's merge SHA, exact final head, CI #141 and the post-merge review. Preserve the historical handover as a dated snapshot; this new handover supersedes its stale open/CI-pending state.
+- **P-4 — ADR/feasibility drift:** migration 0004 resolves the rowid defect. ADR-0002 and the historical feasibility/roadmap text were stale and are being reconciled to Design G and migration 0004.
+
+**Technical findings**
+
+1. **F1 — Unicode/claim fidelity (high):** SQLite `length(TEXT)` counts code points; JavaScript `.length` counts UTF-16 code units. The revised specification rejects ill-formed UTF-16/lone surrogates and NUL, counts code points, mirrors the migration's ASCII-whitespace-only non-empty rule, preserves subject without Unicode normalisation/trimming/case conversion, and requires exact persisted read-back. Astral and boundary tests are specified. No verifier code was changed in this documentation task.
+2. **F2 — Owner recovery (high):** an independently reviewed, Owner-approved and audited Owner-recovery design plus private runbook is a prerequisite for live bootstrap. It must not reopen or reuse first-Owner bootstrap. This is not a prerequisite for local implementation/tests. No recovery mechanism has been designed or approved; a separate proposed task is recorded.
+3. **F3 — ambiguous batch throw (medium):** if `DB.batch()` throws after a possible commit, the handler must reconcile by generated IDs and exact identity before responding. Matching Owner+marker means completed/no retry; neither means failure after confirmed absence; partial or unreadable state is indeterminate and stops all retries.
+4. **F4 — token age (medium):** current verifier accepts a token without `iat` and does not enforce a bootstrap-specific maximum age. This remains an explicit Project Owner decision. Recommended posture is numeric `iat` plus a short maximum age; the exact value is not invented and must fit the verified Access reauthentication policy.
+5. **F5 — preconditions/conflict clauses (medium):** require `admin_users` to be entirely empty, regardless of role/status. Specify plain conditional `INSERT ... SELECT ... WHERE NOT EXISTS`; forbid `OR REPLACE`, `OR IGNORE`, `ON CONFLICT` and UPSERT clauses.
+6. **F6 — injected JWKS and deployed runtime (medium):** `options.keySet` is test-only; production route must call the verifier without options and must not forward production-controlled values into it. The separately approved ADR-0001 Static Assets staging test is a pre-live gate for real assertion-header delivery, JWKS retrieval, valid/invalid tokens, issuer/audience, expiry, key rotation and direct-origin bypass.
+7. **F7 — postconditions (low/medium):** include trailing SELECTs in the same D1 batch and assert per-statement affected-row metadata plus exact persisted Owner/marker values. If the selected runtime cannot prove this, stop and revise rather than omitting the checks.
+8. **F8 — canonical issuer (low):** `normaliseTeamDomain()` returns `URL.origin` after strict URL validation. The allowlist issuer must use that exact canonical origin (lowercase hostname, no trailing slash); retain the issuer+subject pair required by ADR-0002.
+9. **F9 — disabled/denied behaviour (low):** disabled endpoint returns 404 without D1 reads/writes. Denied attempts write no D1 audit rows; only the successful bootstrap completion event is written to D1.
+10. **F10 — email verification wording (low):** the current verifier does not establish an `email_verified` claim. Relevant logical/design documents now describe the provider-supplied email as profile metadata and do not presume verification. Inspection of migration 0002 found no claim that email is verified; it stores bounded TEXT and enforces NUL/length/whitespace constraints only. No SQL migration is changed.
+11. **F11 — Workers Free CPU (low/medium):** the current Cloudflare Workers Free limit is 10 ms CPU per HTTP request. The specification requires measuring the actual handler with a safe margin below the limit; no paid upgrade is authorised. Official limit reference: https://developers.cloudflare.com/workers/platform/limits/ .
+
+### Rowid / Design G reconciliation
+
+- Migration 0004 rebuilds `admin_audit_events` as `WITHOUT ROWID`, eliminating the undefined `NEW.rowid` dependency and hidden aliases.
+- CI run #119 passed 132/132 tests, zero Astro diagnostics, migration 0004 applied to disposable local D1, and build succeeded. ChatGPT's post-merge review is comment #7286016915 and found no blocking defect; Claude's independent review of PR #33 remains unrecorded.
+- ADR-0002 is updated to record the rowid correction as completed and to retain Design G's narrow guarantee: one successful completion marker, not a universal sole-Owner invariant.
+- `docs/STAGE_4B_BOOTSTRAP_GUARD_FEASIBILITY.md` now labels Option E as historical/superseded. `docs/ROADMAP.md` now records Design G as the selected mechanism.
+
+### Files in this corrective documentation task
+
+- `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md`
+- `docs/adr/0002-first-owner-bootstrap-decisions.md`
+- `docs/STAGE_4B_BOOTSTRAP_GUARD_FEASIBILITY.md`
+- `docs/ROADMAP.md`
+- `docs/STAGE_4B_ADMIN_DATA_DESIGN.md`
+- `docs/STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md`
+- `docs/STAGE_4_SECURE_ADMIN_PLAN.md`
+- `docs/STAGE_4B_ADMIN_SCHEMA_IMPLEMENTATION_PROPOSAL.md`
+- `docs/development/TASK-REGISTER.md`
+- `docs/development/AGENT-ASSIGNMENTS.md`
+- `docs/development/HANDOVER-LOG.md`
+
+### Scope and safety
+
+This follow-up is documentation-only. No application code, verifier code, routes, SQL, migrations, tests, local/remote D1, Cloudflare Access configuration, secrets, environment settings, staging/production deployment, billing or paid services are changed or authorised. No Owner recovery implementation, token-age value, or Project Owner acceptance is implied.
+
+### Next actions
+
+- PR #38 is open against the verified `main` base above. Its CI result must be checked against the exact final head before acceptance.
+- Claude independently reviews the corrective PR diff; no pre-merge review may be claimed until a review is actually recorded. If Claude is unavailable, leave the review pending rather than self-approving.
+- Project Owner accepts or amends the revised specification. Separately decide token `iat`/maximum-age policy.
+- Create a separate Owner-recovery design task only after Project Owner approves its scope. No recovery mechanism is authorised yet.
+- Keep `STAGE4B-BOOTSTRAP-ENDPOINT` blocked. Endpoint implementation and live bootstrap remain unauthorised until all specification, security, operational and approval gates are satisfied.
