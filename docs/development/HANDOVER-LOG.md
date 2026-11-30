@@ -449,6 +449,8 @@ This follow-up is documentation-only. No application code, verifier code, routes
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main@10c41d1b11eb3082e8805f5c2f609d0117db65be`  
 **Branch:** `docs/reconcile-pr37-pr38-postmerge-review`  
+**Pull request:** [#39 — reconcile PR37 and PR38 post-merge review](https://github.com/Ituthema/-sa-opportunity-platform/pull/39)  
+**Current PR head:** `199d2370b847cf47d58633cd5202e8f37c5c624e`  
 **Claude review:** Supplied in conversation on 2026-11-30; post-merge only, not submitted to GitHub
 
 ### Verified PR #38 evidence
