@@ -1,4 +1,4 @@
-// Stage 4B: one-time first-Owner completion guard (migration 0003).
+// Stage 4B: one-time first-Owner completion guard (migrations 0003–0004).
 // Every test runs against a disposable LOCAL D1 database copied from a migrated
 // template. Nothing here reads the repository's .wrangler state or contacts
 // remote D1. All identities and values are synthetic.
@@ -36,15 +36,17 @@ const NOT_OWNER = d1Error(
   "bootstrap completion event must identify an active Owner",
   "TRIGGER",
 );
-const ROWID = d1Error(
-  "bootstrap completion event requires a positive rowid",
-  "TRIGGER",
-);
+const sqliteError = (detail) => ({ message: `D1_ERROR: ${detail}: SQLITE_ERROR` });
+const noRowidSelect = (column) => sqliteError(`no such column: ${column} at offset 7`);
+const noRowidUpdate = (column) => sqliteError(`no such column: ${column}`);
+const noRowidInsert = (column) =>
+  sqliteError(`table admin_audit_events has no column named ${column}`);
 
-const guardMigration = "0003_bootstrap_completion_guard.sql";
+const guardMigration = "0004_admin_audit_events_without_rowid.sql";
 const priorMigrations = [
   "0001_initial_opportunities.sql",
   "0002_admin_users_and_audit_events.sql",
+  "0003_bootstrap_completion_guard.sql",
 ];
 
 let directory;
@@ -204,7 +206,7 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
     if (directory) rmSync(directory, { recursive: true, force: true });
   });
 
-  describe("migration 0003", () => {
+  describe("migration 0004", () => {
     test("is recorded once and leaves nothing pending on a second run", async () => {
       const db = await freshDatabase();
       const applied = await all(db, "SELECT name FROM d1_migrations ORDER BY id");
@@ -218,7 +220,7 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
       assert.equal(await count(db, "admin_audit_events"), 0);
     });
 
-    test("creates the success-scoped unique index and its six triggers", async () => {
+    test("creates the success-scoped unique index, a WITHOUT ROWID table and five triggers", async () => {
       const db = await freshDatabase();
       const indexes = await all(db, "PRAGMA index_list(admin_audit_events)");
       const guard = indexes.find(
@@ -236,6 +238,18 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
         ["action"],
       );
 
+      const [table] = await all(
+        db,
+        "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'admin_audit_events'",
+      );
+      assert.match(table.sql, /WITHOUT ROWID\s*$/i);
+      for (const column of ["rowid", "_rowid_", "oid"]) {
+        await assert.rejects(
+          all(db, `SELECT ${column} FROM admin_audit_events`),
+          noRowidSelect(column),
+        );
+      }
+
       const triggers = await all(
         db,
         "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'admin_audit_events' ORDER BY name",
@@ -247,13 +261,12 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
           "trg_admin_audit_bootstrap_completed_no_replace",
           "trg_admin_audit_bootstrap_completed_no_update",
           "trg_admin_audit_bootstrap_completed_once",
-          "trg_admin_audit_bootstrap_completed_positive_rowid",
           "trg_admin_audit_bootstrap_completed_requires_owner",
         ],
       );
     });
 
-    test("upgrades an existing 0001-0002 database and keeps its rows valid", async () => {
+    test("upgrades an existing 0001-0003 database and preserves its audit rows", async () => {
       const project = createProject("upgrade", priorMigrations);
       applyMigrations(project);
 
@@ -268,6 +281,10 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
         action: "admin.user_disabled",
         actor: "legacy-owner",
       }).run();
+      const preservedBefore = await all(
+        legacy,
+        "SELECT id, actor_admin_id, actor_issuer, actor_subject, action, target_type, target_id, occurred_at, request_id, change_summary, outcome FROM admin_audit_events ORDER BY id",
+      );
       for (const proxy of [...proxies]) await close(proxy);
 
       cpSync(
@@ -277,6 +294,16 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
       applyMigrations(project);
 
       const db = (await open(project)).env.DB;
+      const preservedAfter = await all(
+        db,
+        "SELECT id, actor_admin_id, actor_issuer, actor_subject, action, target_type, target_id, occurred_at, request_id, change_summary, outcome FROM admin_audit_events ORDER BY id",
+      );
+      assert.deepEqual(preservedAfter, preservedBefore);
+      const [rebuiltTable] = await all(
+        db,
+        "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'admin_audit_events'",
+      );
+      assert.match(rebuiltTable.sql, /WITHOUT ROWID\s*$/i);
       const applied = await all(db, "SELECT name FROM d1_migrations ORDER BY id");
       assert.deepEqual(
         applied.map((row) => row.name),
@@ -452,13 +479,6 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
       });
     }
 
-    test("rejects a marker stored at the rowid used for unassigned rows", async () => {
-      const db = await freshDatabase();
-      await ownerInsert(db, "first").run();
-      await assert.rejects(rawEvent(db, { rowid: -1 }).run(), ROWID);
-      assert.equal((await markers(db)).length, 0);
-    });
-
     test("persists no completion event when the Owner insert fails", async () => {
       const db = await freshDatabase();
       await db
@@ -546,35 +566,33 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
     });
 
     for (const column of ["rowid", "_rowid_", "oid"]) {
-      test(`rejects INSERT OR REPLACE that collides on its ${column}`, async () => {
+      test(`rejects INSERT OR REPLACE through unavailable ${column} alias`, async () => {
         const db = await bootstrapped();
         await assert.rejects(
-          db
-            .prepare(
-              `INSERT OR REPLACE INTO admin_audit_events (${column}, id, action, outcome) SELECT rowid, 'intruder', 'admin.other', 'success' FROM admin_audit_events WHERE id = 'event-first'`,
-            )
-            .run(),
-          PERMANENT,
+          async () =>
+            db
+              .prepare(
+                `INSERT OR REPLACE INTO admin_audit_events (${column}, id, action, outcome) VALUES (1, 'intruder', 'admin.other', 'success')`,
+              )
+              .run(),
+          noRowidInsert(column),
         );
         await intact(db);
         await assert.rejects(bootstrap(db, "second"), ALREADY);
       });
-    }
 
-    test("rejects UPDATE OR REPLACE that moves another event onto its rowid", async () => {
-      const db = await bootstrapped();
-      await eventInsert(db, "other", { action: "admin.user_disabled" }).run();
-      await assert.rejects(
-        db
-          .prepare(
-            "UPDATE OR REPLACE admin_audit_events SET rowid = (SELECT rowid FROM admin_audit_events WHERE id = 'event-first') WHERE id = 'other'",
-          )
-          .run(),
-        PERMANENT,
-      );
-      assert.equal(await count(db, "admin_audit_events"), 2);
-      await intact(db);
-    });
+      test(`rejects UPDATE OR REPLACE through unavailable ${column} alias`, async () => {
+        const db = await bootstrapped();
+        await assert.rejects(
+          async () =>
+            db
+              .prepare(`UPDATE OR REPLACE admin_audit_events SET ${column} = 1 WHERE id = 'event-first'`)
+              .run(),
+          noRowidUpdate(column),
+        );
+        await intact(db);
+      });
+    }
 
     test("rejects promoting another event into a completion event", async () => {
       const db = await freshDatabase();

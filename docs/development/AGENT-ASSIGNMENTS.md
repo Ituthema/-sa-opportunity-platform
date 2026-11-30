@@ -1,8 +1,8 @@
 # Agent Assignment Ledger
 
-- Last reconciled: 2026-11-29.
+- Last reconciled: 2026-11-30.
 - Repository: `Ituthema/-sa-opportunity-platform`.
-- Verified target: `main@b00ec13ccc8ef23bd91db8526c90130cf3ad3493`.
+- Verified target at assignment: `main@72a79977493c3456cb27d05b488c917d6ba0a582`.
 - This ledger supplements, and does not override, the task register or live GitHub state.
 
 ## Current assignments
@@ -11,6 +11,7 @@
 |---|---|---|---|---|---|
 | STAGE4B-SECURITY-READINESS-REVIEW | ChatGPT | Claude (when available) | `docs/stage4b-security-readiness-review` / [PR #21](https://github.com/Ituthema/-sa-opportunity-platform/pull/21) | Read-only Stage 4B source/schema/security assessment; one new Markdown report only. | Review required |
 | COORD-002-BASELINE-RECONCILIATION | ChatGPT | Claude (when available) | `docs/reconcile-main-after-pr20` / [PR #22](https://github.com/Ituthema/-sa-opportunity-platform/pull/22) | Four coordination Markdown files only; no product, SQL, tests, infrastructure or account changes. | Review required |
+| STAGE4B-BOOTSTRAP-ROWID-CORRECTION | ChatGPT | Claude | `stage4b/bootstrap-rowid-correction` / Issue [#32](https://github.com/Ituthema/-sa-opportunity-platform/issues/32); [PR #33](https://github.com/Ituthema/-sa-opportunity-platform/pull/33), head `075021e769340822942ff09821c7b2d08037c73b` | Migration 0004 and bootstrap guard regression tests, plus task coordination records; local-only D1. No remote D1, Access config, secrets, deployment, billing or paid services. | In progress |
 
 These branches have non-overlapping file scopes. Claude is not required to implement either task; independent review can be completed after its usage is available again.
 
