@@ -37,7 +37,8 @@ const NOT_OWNER = d1Error(
   "TRIGGER",
 );
 const sqliteError = (detail) => ({ message: `D1_ERROR: ${detail}: SQLITE_ERROR` });
-const noRowidSelect = (column) => sqliteError(`no such column: ${column}`);
+const noRowidSelect = (column) => sqliteError(`no such column: ${column} at offset 7`);
+const noRowidUpdate = (column) => sqliteError(`no such column: ${column}`);
 const noRowidInsert = (column) =>
   sqliteError(`table admin_audit_events has no column named ${column}`);
 
@@ -587,7 +588,7 @@ describe("Stage 4B bootstrap completion guard on disposable local D1", () => {
             db
               .prepare(`UPDATE OR REPLACE admin_audit_events SET ${column} = 1 WHERE id = 'event-first'`)
               .run(),
-          noRowidSelect(column),
+          noRowidUpdate(column),
         );
         await intact(db);
       });
