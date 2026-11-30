@@ -352,7 +352,7 @@ This task is documentation-only. No application code, endpoint, route, SQL, migr
 
 ### Next actions / handover
 
-- Draft PR #37 is open. The workflow lookup for latest PR head `11a942954b8b113fd7955d2deaa7267b06f793e1` returned no PR-triggered workflow run at handover time; do not claim CI passed. Recheck Actions before acceptance.
+- Draft PR #37 is open. The workflow lookup for the latest branch revision at that check returned no PR-triggered workflow run at handover time; do not claim CI passed. Recheck Actions before acceptance.
 - Claude independently reviews the complete specification and records findings; ChatGPT addresses any findings without self-approving.
 - Project Owner reviews and accepts or amends the specification.
 - Only after independent review and Owner acceptance may a separate endpoint implementation task be created with one implementation owner, a different reviewer, exact base SHA, branch, dependencies and measurable acceptance criteria.
