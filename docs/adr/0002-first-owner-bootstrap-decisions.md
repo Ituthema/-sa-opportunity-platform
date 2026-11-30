@@ -1,8 +1,9 @@
 # ADR-0002: First-Owner Bootstrap Security and Lifecycle Decisions
 
-- **Status:** Owner-selected hardened Option E direction; implementation remains blocked pending amended local D1 proof and independent review.
-- **Decision date:** 2026-11-29
-- **Task ID:** `STAGE4B-OPTION-E-ADR-RECONCILIATION`
+- **Status:** Owner-selected Design G (audit-table completion marker); implementation merged in PR #30, but acceptance remains conditional on the documented limitations and a separate technical correction.
+- **Decision date:** 2026-11-30 (Design G supersession; see D-2)
+- **Original decision task:** `STAGE4B-OPTION-E-ADR-RECONCILIATION`  
+- **Documentation follow-up:** `COORD-ADR0002-FOLLOWUP`
 - **Decision authority:** Repository Owner
 - **Recorded by:** ChatGPT, Lead Technical Coordinator
 - **Reviewer:** Claude (independent review required before merge)
@@ -34,40 +35,46 @@ The operation must also require an explicit bootstrap-enabled configuration, POS
 
 A valid Access JWT proves an external identity only. It does not grant a local Owner role; the application must still create and verify the corresponding local Owner record.
 
-### D-2 — Separate, permanent one-time bootstrap guard
+### D-2 — One-time successful bootstrap-completion audit marker (Design G)
 
-**Owner-selected direction: Option E, with completion-event hardening required.** On 2026-11-29, the Repository Owner selected the separate singleton guard-table approach from the PR #24 alternatives. This supersedes the audit-table-only guard mechanism previously recorded in this decision. The selection is an architectural decision, not evidence that the amended SQL has passed local D1 tests.
+**Owner-selected direction: Design G.** On 2026-11-30, the Repository Owner directed that Design G — an audit-table completion marker protected by a success-scoped unique index and triggers — supersede the hardened Option E direction recorded in the 2026-11-29 ADR amendment and PR #28. PR #30 implemented Design G in migration `0003_bootstrap_completion_guard.sql` and merged it as `5c4dfd2a82a21190bd48322c1b5ba35e2abe3fa6`.
 
-The implementation design must include all of the following:
+Design G is deliberately narrower than Option E. It protects the existence and integrity of one successful `admin.bootstrap_completed` audit event. It does **not** create the separate `admin_bootstrap` singleton table, and it does **not** by itself enforce that only one Owner record can exist or prove that the Owner represented by the event was the first Owner ever created. Project documentation, task descriptions and future implementation must not describe Design G as providing those stronger guarantees.
 
-1. **Separate guard table.** Add an `admin_bootstrap` table with a singleton key constrained to the single permitted value and a non-null foreign key to the first Owner in `admin_users`. The row is the durable completion marker and must not be deleted or updated through ordinary DML.
-2. **Insert-only-once enforcement.** Database triggers must reject a second guard-row insertion, any UPDATE of the guard row and any DELETE of the guard row. The design must explicitly test `INSERT OR REPLACE`; do not assume a DELETE trigger alone handles SQLite REPLACE conflict processing.
-3. **Atomic bootstrap batch.** Insert the new Owner, the singleton guard row and the successful completion audit event in one D1 `batch()`, in foreign-key-safe order. Any failed statement must roll back all three. No read-then-write pre-check or environment flag is the invariant.
-4. **Completion event integrity.** Retain a success-scoped unique index for `admin.bootstrap_completed`. A database trigger must reject a completion-event insert unless it is a successful event whose actor and target identify the Owner recorded in the singleton guard row. A standalone or second completion-event insert must fail.
-5. **Completion event immutability.** Database triggers must reject UPDATE and DELETE of the `admin.bootstrap_completed` event. A `BEFORE INSERT` guard must also reject a new completion-event insert whenever a successful completion event already exists, including an `INSERT OR REPLACE` attempt that would otherwise replace the existing row.
-6. **Denied attempts.** A denied or failed bootstrap attempt must not consume the successful bootstrap guard. Denial/failure logging must use an appropriate distinct action/outcome and must never create a successful completion marker.
-7. **Lifecycle.** The guard remains closed if the first Owner is later disabled. Recovery must be a separately designed, explicitly approved and audited process; it must not reopen first-Owner creation.
+The implemented controls are:
 
-The exact DDL, trigger ordering, foreign-key behaviour and conflict handling remain subject to proof on the repository's pinned local D1/SQLite runtime. The independent PR #24 review found that its original Option E probe did not protect the completion audit event against a standalone insert, UPDATE or DELETE. Therefore, PR #24's Option E result is supporting evidence for the separate guard concept only; it is not acceptance evidence for this hardened design.
+1. **Success-scoped uniqueness.** A partial unique index permits at most one audit event whose action is `admin.bootstrap_completed` and whose outcome is `success`. Denied and failure outcomes do not consume the successful marker.
+2. **First marker attribution.** A trigger requires the first successful marker to identify an existing active Owner as both actor and target, with the actor issuer and subject matching that Owner's stored identity.
+3. **Duplicate rejection.** A trigger rejects a second successful completion event. The unique index provides an additional database constraint.
+4. **Completion-event immutability.** Triggers reject UPDATE and DELETE of the successful completion event and reject INSERT OR REPLACE attempts that collide with its ID or an explicitly supplied rowid. A trigger also rejects a successful completion event with a non-positive assigned rowid.
+5. **Ordinary DML boundary.** These controls protect against ordinary application DML and concurrent duplicate marker attempts. They are not tamper-proof against a privileged database operator who can alter or drop schema objects.
 
-**Required local-only verification before implementation acceptance:**
+**Important guarantee boundaries and review findings**
 
-1. The new ordered migration applies cleanly to a fresh local D1 database and after migrations `0001` and `0002`.
-2. First bootstrap creates exactly one Owner, one guard row and one successful completion event.
-3. A second bootstrap is rejected, including after the first Owner is disabled.
-4. A denied-attempt-first sequence does not block a later legitimate first bootstrap.
-5. A second guard-row insert, guard UPDATE, guard DELETE and guard `INSERT OR REPLACE` are rejected.
-6. A standalone completion-event insert, a second completion event, completion-event UPDATE, completion-event DELETE and completion-event `INSERT OR REPLACE` are rejected.
-7. A failure at each relevant statement in the batch leaves no partial Owner, guard or completion event.
-8. Competing bootstrap attempts produce exactly one successful Owner, guard row and completion event.
-9. Rejection tests assert the exact expected constraint/trigger error; an unrelated error must not count as a pass.
-10. Tests are discovered and executed by the repository's normal `npm test` command, and run against disposable local D1 through pinned Wrangler `4.161.0`. SQLite-only tests are supporting evidence, not acceptance evidence.
-11. All tests use synthetic identities and local-only databases; no remote D1 is accessed.
+- **Not an Owner-count guard.** Plain inserts into `admin_users` remain possible. A second Owner can therefore be created through direct database DML even after the completion marker exists. Design G guarantees at most one successful completion marker, not at most one Owner. Any later administrator/Owner creation policy must be enforced by a separately reviewed application authorisation workflow and, if the product requirement is to prohibit multiple Owners at the database layer, by a separately designed database invariant.
+- **Not proof of the first Owner.** The marker trigger checks that its actor and target identify an active Owner; it does not establish that no other Owner already exists or that the referenced Owner was created by the same bootstrap operation. If an eligible Owner already exists, a standalone first completion-event insert can satisfy the trigger. The application bootstrap operation must therefore insert the intended Owner and its completion event in one atomic D1 `batch()`, and must not present the database trigger alone as proof that the operation was the first Owner creation.
+- **Atomicity belongs to the caller's batch.** Local tests exercise the intended Owner-plus-event batch and rollback cases. The schema does not independently force two statements to be issued in one batch. Any future bootstrap endpoint must use one D1 batch and fail closed; that endpoint is not implemented by PR #30.
+- **Rowid handling requires a separate technical correction.** The migration's comments state that SQLite exposes `NEW.rowid` as `-1` in a BEFORE INSERT trigger when rowid is omitted. SQLite documents `NEW.rowid` as undefined in that situation; the migration must not rely on a particular sentinel. The current tests cover normal automatically assigned rowids and explicit rowid-collision attempts, but they do not establish a portable guarantee for an undefined BEFORE-trigger value. Keep this limitation open until a focused SQL/test correction removes the unsupported assumption and proves the intended conflict cases on pinned local D1/Wrangler. This documentation follow-up does not modify the migration or tests.
+- **Concurrency evidence is local only.** PR #30's concurrent-attempt test exercises the disposable local D1 runtime through pinned Wrangler `4.161.0`. It is evidence for that local test environment only; it is not a production/remote-D1 concurrency test and no remote D1 operation has been performed or authorised.
+- **Schema-operator boundary.** A privileged operator able to alter the schema can drop or modify the index/triggers and bypass these protections. The design is not cryptographic or privileged-operator-proof immutability. Unrelated and non-success audit events remain editable/deletable by design.
 
-If any required scenario fails, stop and revise the design or implementation before acceptance. Do not weaken the invariant merely to make a test pass.
+**Verification evidence and acceptance status**
 
-The separate guard table is not tamper-proof against a privileged database operator who can alter schema objects. It protects against ordinary application DML mistakes and concurrent duplicate attempts, not a malicious or compromised database administrator.
+- PR #30 changed only `migrations/0003_bootstrap_completion_guard.sql`, `tests/admin-schema.test.js` and `tests/bootstrap-guard.test.js`.
+- GitHub Actions CI run [#46398016838](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46398016838) completed successfully for PR head `23262033be1e46a9557a10ad42d4098b79f79923`; its validation job completed successfully.
+- The test suite uses disposable local D1 and synthetic identities. No remote D1, Cloudflare Access configuration, secrets, deployment, billing or paid service was used.
+- CI success is not independent security acceptance. PR #30 was merged without a submitted GitHub independent-review record. The post-merge review identified the design/documentation mismatch and the rowid assumption described above.
+- The original Option E acceptance criteria requiring a separate singleton guard row are superseded by the Owner's Design G decision. The stronger claim that the database enforces a sole/first Owner is **not** satisfied by Design G. Do not mark the full first-Owner lifecycle as accepted until the Owner has explicitly accepted this narrower guarantee and the rowid follow-up is resolved.
 
+**Required follow-up before bootstrap endpoint work**
+
+1. Reconcile Issue #25 and the shared task register to this Design G scope and its limitations.
+2. Correct the unsupported `NEW.rowid` assumption in a separate, narrowly scoped migration/test correction, with exact expected-error assertions and pinned local D1 verification.
+3. Ensure the future endpoint uses fresh JWT verification, exact issuer/subject allowlisting, and one atomic D1 batch for Owner plus completion event.
+4. If the requirement remains that the database itself must prevent multiple Owner records or prove the first Owner, stop and obtain a new explicit Owner design decision; Design G does not meet that requirement.
+5. Keep remote D1, Cloudflare Access configuration, secrets, staging/production deployment, billing and paid services behind their existing separate approval gates.
+
+The exact SQL behaviour and rowid conflict handling remain subject to the focused technical follow-up. No documentation change authorises live operations.
 ### D-3 — The new Owner is the bootstrap audit actor
 
 **Approved direction.**
