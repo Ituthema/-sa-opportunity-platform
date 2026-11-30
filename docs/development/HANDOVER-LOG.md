@@ -316,11 +316,13 @@ Before implementation, prepare and review a dedicated endpoint specification cov
 **Task:** `STAGE4B-BOOTSTRAP-ENDPOINT-SPEC`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude (mandatory independent security review)  
-**Status:** Specification drafted on branch; PR submission and independent review pending  
+**Status:** Draft PR #37 submitted; Claude independent security review pending; CI workflow not yet reported  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main` / `2c6e9154cb32da901c17943e9ce1e4a88a87638d`  
 **Implementation branch:** `docs/stage4b-bootstrap-endpoint-spec`  
-**Specification:** `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md`
+**Specification:** `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md`  
+**Pull request:** [#37 — specify first-owner bootstrap endpoint](https://github.com/Ituthema/-sa-opportunity-platform/pull/37)  
+**PR head:** `51f60a7e89477af564bc26b3237b2d0f25117636`
 
 ### Baseline reconciliation
 
@@ -350,7 +352,7 @@ This task is documentation-only. No application code, endpoint, route, SQL, migr
 
 ### Next actions / handover
 
-- Submit the specification and coordination updates for review.
+- Draft PR #37 is open. The workflow lookup for PR head `51f60a7e89477af564bc26b3237b2d0f25117636` returned no PR-triggered workflow run at handover time; do not claim CI passed. Recheck Actions before acceptance.
 - Claude independently reviews the complete specification and records findings; ChatGPT addresses any findings without self-approving.
 - Project Owner reviews and accepts or amends the specification.
 - Only after independent review and Owner acceptance may a separate endpoint implementation task be created with one implementation owner, a different reviewer, exact base SHA, branch, dependencies and measurable acceptance criteria.
