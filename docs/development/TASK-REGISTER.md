@@ -45,7 +45,6 @@
 |---|---|---|---|
 | COORD-001 / PR #19 | Shared ChatGPT–Claude coordination workflow and task documentation. | Merged commit `bd3919f3ca3e54305f2333ba19410592ce4c7bef`; final head `f193935da9472e2559008829633339941bb1ae4a`; CI run #46233531136 succeeded. Independent review is not evidenced in GitHub. | Merged |
 | COORD-001 status reconciliation / PR #20 | Updated coordination records after PR #19 merged. | Merged commit `b00ec13ccc8ef23bd91db8526c90130cf3ad3493`; final PR head `146ae8301a0e0e727632cea3564ca2f6c792fb05`; CI run #46234064162 succeeded. | Merged |
-
 | COORD-POSTMERGE-RECONCILIATION-PR33 / PR #34 and PR #35 | Reconciled task register, agent assignment ledger and handover after PR #33. | PR #34 head `d68d2c95f800036d0ee10916fb69e54cb20af8c3`; merge commit `934be2a45349d44efb33b76bd395c21d2a45c963`; CI #122 and #124 succeeded (#124 on final PR head). PR #35 head `9ccb8f99cc21cf1a6a289ed8a39431eada82e94a`; merge commit `b9dcdf5c7fc93caa1332a65c4fde292f1b4936d8`; CI #126 succeeded. No Claude review submission recorded for PR #35. | Merged |
 | PR #16 | Admin identity and audit schema migration. | Merged to `main`; migration `0002_admin_users_and_audit_events.sql`; local-only tests; no remote D1 operation. | Merged |
 | PR #17 | First-Owner bootstrap design proposal. | Merged documentation-only design; implementation decisions remain open. | Merged |
