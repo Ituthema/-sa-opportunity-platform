@@ -43,9 +43,6 @@
 
 ## Recently completed repository work
 
-| COORD-POSTMERGE-RECONCILIATION-PR33-FINALIZATION / PR #36 | Final reconciliation of PR #35 evidence and coordination records. | PR #36 final head `307e5c99a8030ba6707b51eab8f6c521727c4521`; merge commit `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI run #131 (`46474202368`) completed successfully on the final head. Documentation-only; no Claude review submission recorded. | Merged |\n
-
-| COORD-POSTMERGE-RECONCILIATION-PR33-FINALIZATION / PR #36 | Final reconciliation of PR #35 evidence and coordination records. | PR #36 final head `307e5c99a8030ba6707b51eab8f6c521727c4521`; merge commit `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI run #131 (`46474202368`) passed on exact final head. Documentation-only; no Claude review submission recorded. | Merged |
 | Task / PR | Description | Evidence | Status |
 |---|---|---|---|
 | COORD-POSTMERGE-RECONCILIATION-PR33-FINALIZATION / PR #36 | Final reconciliation of PR #35 evidence and coordination records. | PR #36 final head `307e5c99a8030ba6707b51eab8f6c521727c4521`; merge commit `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI run #131 (`46474202368`) passed on exact final head. Documentation-only; no Claude review submission recorded. | Merged |
