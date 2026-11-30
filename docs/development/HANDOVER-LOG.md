@@ -152,11 +152,13 @@ Update the coordination records to the actual PR #20 merge baseline, record PR #
 **Task:** `STAGE4B-BOOTSTRAP-ROWID-CORRECTION`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude  
-**Status:** In progress; migration and regression tests drafted; pinned local D1/CI verification pending  
+**Status:** In progress; migration and regression tests submitted in PR #33; first CI run failed on two test expectation gaps, corrected; second CI run #116 in progress  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main` / `72a79977493c3456cb27d05b488c917d6ba0a582`  
 **Implementation branch:** `stage4b/bootstrap-rowid-correction`  
-**Tracking issue:** [#32 — remove undefined SQLite NEW.rowid dependency](https://github.com/Ituthema/-sa-opportunity-platform/issues/32)
+**Tracking issue:** [#32 — remove undefined SQLite NEW.rowid dependency](https://github.com/Ituthema/-sa-opportunity-platform/issues/32)  
+**Pull request:** [#33](https://github.com/Ituthema/-sa-opportunity-platform/pull/33)  
+**Current head:** `075021e769340822942ff09821c7b2d08037c73b`
 
 ### Repository state checked before takeover
 
@@ -183,6 +185,7 @@ This removes the hidden rowid collision surface rather than depending on a guess
 
 - `migrations/0004_admin_audit_events_without_rowid.sql` — new rebuild migration.
 - `tests/bootstrap-guard.test.js` — migration upgrade/data-preservation checks, WITHOUT ROWID verification, exact expected missing-column errors for `rowid`, `_rowid_` and `oid`, and ID-based marker protection.
+- `tests/admin-schema.test.js` — migration-chain expectation now includes migration 0004.
 - `docs/development/TASK-REGISTER.md` — records the current baseline, PR #31 merge without review evidence, and this task assignment.
 - `docs/development/AGENT-ASSIGNMENTS.md` — records ChatGPT as the single implementation owner and Claude as independent reviewer.
 - `docs/development/HANDOVER-LOG.md` — this handover.
@@ -190,9 +193,10 @@ This removes the hidden rowid collision surface rather than depending on a guess
 ### Verification status
 
 - No local Wrangler command has been executed from this connector session.
-- GitHub Actions CI has not yet been run for this task branch.
+- CI run [#46458159804](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46458159804) (run #115) executed pinned Wrangler `4.161.0` and failed two test expectations: admin-schema expected migrations 0001–0003 only; D1 `SELECT` missing-column errors include `at offset 7`. The migration upgrade/data-preservation test and all rowid-alias INSERT OR REPLACE/UPDATE OR REPLACE checks passed.
+- Both expectation gaps were corrected in head `075021e769340822942ff09821c7b2d08037c73b`. CI run [#46458491449](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46458491449) (run #116) is in progress.
 - The acceptance gate is pinned Wrangler `4.161.0`, disposable local D1 only, focused bootstrap tests and `npm run validate`.
-- Record actual workflow job results and exact errors; do not infer a pass from the code diff.
+- Record the final run #116 result and any exact error details; do not infer a pass from the code diff.
 - No remote D1 reads/writes/migrations, Cloudflare Access changes, secrets, deployment, billing or paid services were used or authorised.
 
 ### Review and merge gates
