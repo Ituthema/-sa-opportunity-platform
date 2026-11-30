@@ -90,7 +90,7 @@ The eventual server-side operation should perform, as one D1 transaction:
 
 1. Re-check the database-enforced bootstrap guard.
 2. Re-check that no prior bootstrap-completion event exists.
-3. Insert exactly one active Owner using the freshly verified issuer, subject and verified email.
+3. Insert exactly one active Owner using the freshly verified issuer and subject plus the provider-supplied email claim as profile metadata (not presumed verified).
 4. Insert exactly one `admin.bootstrap_completed` audit event with the agreed actor attribution.
 5. Commit only if every step succeeds.
 
