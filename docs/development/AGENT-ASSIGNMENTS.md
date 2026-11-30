@@ -2,20 +2,22 @@
 
 - Last reconciled: 2026-11-30.
 - Repository: `Ituthema/-sa-opportunity-platform`.
-- Verified target at post-merge review follow-up assignment: `main@4dce52169533a1e6876a46ddab0c464b11903a25`.
+- Verified target after PR #38 merge: `main@10c41d1b11eb3082e8805f5c2f609d0117db65be`.
 - This ledger supplements, and does not override, the task register or live GitHub state.
 
 ## Current assignments
 
 | Task ID | Implementer | Reviewer | Branch / PR | Scope boundary | Status |
 |---|---|---|---|---|---|
-| COORD-STAGE4B-BOOTSTRAP-SPEC-POSTMERGE-FOLLOWUP | ChatGPT | Claude (independent corrective security review) | `docs/stage4b-bootstrap-spec-review-followup` / [PR #38](https://github.com/Ituthema/-sa-opportunity-platform/pull/38), opening head `76b290deb960529b755ec068c65bc66b93d6c9b0` | Documentation only: endpoint specification, ADR-0002, historical feasibility/roadmap, email-claim design language, task register, assignment ledger and handover. No code, routes, SQL, migrations, tests, D1, Access config/secrets or deployment. | Review required |
+| COORD-PR37-PR38-POSTMERGE-REVIEW-RECONCILIATION | ChatGPT | Claude (independent review) | `docs/reconcile-pr37-pr38-postmerge-review` / PR pending | Records only: update task register, assignment ledger and handover with verified PR #38 merge/head/CI and Claude's post-merge findings. No S-1 to S-4 specification edits or design decisions. | In progress |
 
-PR #36 merged as `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI #131 passed on its exact final head. PR #37 merged as `4dce52169533a1e6876a46ddab0c464b11903a25` from final head `f7549bc3e1da8d3c5ed33d9862d7985366750803`. CI run #141 (`46477927812`) completed successfully on that exact PR #37 head. The GitHub review and review-comment endpoints returned empty arrays; no pre-merge independent review was recorded. Claude supplied a post-merge review report in the conversation; it identified P-1 to P-4 and F1 to F11. The merge is not Project Owner acceptance of the specification. PR #37's specification now requires corrective follow-up. PR #33's migration implementation is merged; ChatGPT's post-merge review is recorded in comment #7286016915; Claude's separate review remains unrecorded.
+PR #36 merged as `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI #131 passed on its exact final head. PR #37 merged as `4dce52169533a1e6876a46ddab0c464b11903a25` from final head `f7549bc3e1da8d3c5ed33d9862d7985366750803`. CI run #141 (`46477927812`) completed successfully on that exact PR #37 head. The GitHub review and review-comment endpoints returned empty arrays; no pre-merge independent review was recorded. Claude supplied a post-merge review report in the conversation; it identified P-1 to P-4 and F1 to F11. The merge is not Project Owner acceptance of the specification. PR #37's specification received corrective documentation in PR #38. PR #38 merged at `2026-11-30T20:23:21Z` as `10c41d1b11eb3082e8805f5c2f609d0117db65be` from final head `41172758feaddb7fc02835dd86ed64f26bcb93aa`; CI #145 (`46503879714`) succeeded on that exact head. Claude's post-merge verdict was APPROVE CONTENT with minor non-blocking corrections; process gate NOT met. No pre-merge GitHub review exists for PR #37 or #38. R-1 to R-3 and S-1 to S-4 remain open. D-6 token-age and D-7 recovery remain open Owner decisions. PR #33's migration implementation is merged; ChatGPT's post-merge review is recorded in comment #7286016915; Claude's separate review remains unrecorded.
 
 Exactly one implementation owner is assigned to the post-merge documentation follow-up: ChatGPT. Claude is the independent corrective reviewer and must not implement this follow-up. The endpoint implementation owner remains unassigned until the revised specification is independently reviewed and accepted by the Project Owner.
 
 ## Completed assignments
+
+| COORD-STAGE4B-BOOTSTRAP-SPEC-POSTMERGE-FOLLOWUP | ChatGPT | Claude (post-merge content review supplied in conversation; no GitHub review submission) | `docs/stage4b-bootstrap-spec-review-followup` / [PR #38](https://github.com/Ituthema/-sa-opportunity-platform/pull/38) | Merged 2026-11-30T20:23:21Z as `10c41d1b11eb3082e8805f5c2f609d0117db65be` from final head `41172758feaddb7fc02835dd86ed64f26bcb93aa`; CI #145 (`46503879714`) passed on exact head. Claude: APPROVE CONTENT with minor non-blocking corrections; process gate NOT met. R-1 to R-3/S-1 to S-4 remain open; D-6/D-7 Owner decisions and Project Owner acceptance remain outstanding. |
 
 | Task ID | Implementer | Reviewer | Branch / PR | Outcome |
 |---|---|---|---|---|
@@ -33,7 +35,7 @@ Exactly one implementation owner is assigned to the post-merge documentation fol
 | STAGE4B-ADMIN-APPLICATION-LAYER | Blocked | Depends on bootstrap/design decisions, route inventory and security/runtime feasibility gates. |
 | COORD-POSTMERGE-REVIEW | Proposed | Claude's post-merge independent review of PR #19 must be requested and returned before the task can be marked reviewed. |
 | STAGE4B-BOOTSTRAP-ENDPOINT-SPEC | Changes required / merged | PR #37 merged without a GitHub review submission. Claude's post-merge report identified changes required; the corrective documentation task is active and Project Owner acceptance remains outstanding. |
-| STAGE4B-BOOTSTRAP-ENDPOINT | Blocked / unassigned | Wait for corrective PR #38, Claude's independent review of the revised specification, Project Owner acceptance and the explicit token-age decision. Live bootstrap additionally requires approved recovery, Access staging proof and Free-plan CPU evidence. No endpoint implementation or live bootstrap is authorised. |
+| STAGE4B-BOOTSTRAP-ENDPOINT | Blocked / unassigned | Wait for Project Owner acceptance of the revised specification, D-6 token-age decision, and approved D-7 recovery design. PR #38 had no pre-merge GitHub review; Claude's content approval was post-merge only. S-1 to S-4 edits require Owner approval. Live bootstrap additionally requires approved recovery, Access staging proof and Free-plan CPU evidence. No endpoint implementation or live bootstrap is authorised. |
 | STAGE4B-OWNER-RECOVERY-DESIGN | Proposed / unassigned | A separately approved and independently reviewed audited Owner-recovery design is a prerequisite for live bootstrap; no recovery mechanism is selected or authorised yet. Project Owner must approve a separate scope before design work begins. |
 | STAGE4B-ROWID-UPGRADE-ASSERTIONS | Proposed / unassigned | Optional, non-blocking test strengthening from PR #33 post-merge review: assert ordinary index definitions and `PRAGMA foreign_key_list` in populated migration-upgrade test. Separate assignment and approval required. |
 
