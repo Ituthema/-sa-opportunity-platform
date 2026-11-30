@@ -265,3 +265,47 @@ The bootstrap endpoint remains a separate proposed task. It requires its own spe
 - Obtain Claude's independent review of this documentation-only PR when available; do not merge before the required review and Project Owner decision.
 - Keep the optional index/FK assertion improvement unassigned until separately approved.
 - Keep `STAGE4B-BOOTSTRAP-ENDPOINT` proposed and unassigned pending its own specification and approval.
+
+
+## Handover 2026-11-30 — PR #35 finalization and next engineering priority
+
+**Task:** `COORD-POSTMERGE-RECONCILIATION-PR33-FINALIZATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude (when available)  
+**Status:** PR #35 reviewed; final documentation reconciliation submitted in PR #36; Project Owner merge decision pending  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main` / `b9dcdf5c7fc93caa1332a65c4fde292f1b4936d8`  
+**Implementation branch:** `docs/finalize-pr35-reconciliation`  
+**Reviewed pull request:** [#35 — close PR #34 reconciliation status](https://github.com/Ituthema/-sa-opportunity-platform/pull/35)  
+**Reviewed PR head:** `9ccb8f99cc21cf1a6a289ed8a39431eada82e94a`  
+**PR #35 merge commit:** `b9dcdf5c7fc93caa1332a65c4fde292f1b4936d8`
+
+### PR #35 review findings
+
+- PR #35 is closed and merged by the Project Owner into `main`.
+- Base: `934be2a45349d44efb33b76bd395c21d2a45c963`; final head: `9ccb8f99cc21cf1a6a289ed8a39431eada82e94a`; merge commit: `b9dcdf5c7fc93caa1332a65c4fde292f1b4936d8`.
+- The merge contains only the three permitted coordination files: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md` (15 additions, 5 deletions).
+- The diff removes the stale active PR #34 assignment and records PR #34 as merged. No blocking defect was found in the documentation diff.
+- Final evidence reconciliation was still necessary because PR #34 run #124 completed successfully after the previous handover snapshot, and PR #35's own merge and CI evidence had not yet been recorded.
+- PR #35 has no submitted GitHub review. Claude's independent review is not evidenced and remains pending when available; the Project Owner made the merge decision.
+
+### CI verification
+
+- PR #34 run [#46472268430](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46472268430), run #122, succeeded on earlier PR commit `572f8391d22520e2fe544b5b3e43b59997136da2`.
+- PR #34 run [#46472397296](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46472397296), run #124, subsequently completed successfully on final PR head `d68d2c95f800036d0ee10916fb69e54cb20af8c3`. Its validation job and all listed steps succeeded.
+- PR #35 run [#46472646066](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46472646066), run #126, completed successfully on exact PR head `9ccb8f99cc21cf1a6a289ed8a39431eada82e94a`. Its `Build, test and validate local D1 migrations` job and all listed steps succeeded.
+- These CI results do not constitute remote D1 validation or production deployment.
+
+### Coordination reconciliation
+
+- PR #34 and PR #35 are both merged. Current `main` at this assignment is `b9dcdf5c7fc93caa1332a65c4fde292f1b4936d8`.
+- PR #36 updates the task register, assignment ledger and handover log to replace the stale run #124 pending snapshot with its successful result, record PR #35's exact merge/head/CI evidence, and retain the missing Claude review status.
+- PR #35 and this PR #36 are documentation-only changes. No application code, tests, SQL/migrations, remote D1, Cloudflare configuration/secrets, deployment, billing or paid services are in scope.
+
+### Next substantive engineering task — bootstrap endpoint
+
+The next substantive engineering priority is a separately specified Stage 4B bootstrap endpoint implementation. It is not an automatic continuation of migration 0004 and must not be bundled into this documentation finalization.
+
+Before implementation, prepare and review a dedicated endpoint specification covering the route contract and lifecycle, authentication and identity mapping, server-side authorization, bootstrap state transitions and pre-existing/additional Owner boundaries, audit actor attribution, transaction/atomicity and concurrency assumptions, failure and rollback behaviour, temporary route shutdown/removal, local test strategy, dependencies and measurable acceptance criteria. Then assign exactly one implementation owner and an independent reviewer where appropriate, and obtain separate Project Owner approval before implementation.
+
+**Not authorised by this handover:** migration changes, endpoint code/routes, remote D1, Cloudflare Access/configuration/secrets, deployment, billing or paid services.
