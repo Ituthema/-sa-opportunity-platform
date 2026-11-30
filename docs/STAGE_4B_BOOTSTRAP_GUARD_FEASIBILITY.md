@@ -1,6 +1,6 @@
 # Stage 4B — Bootstrap Guard Feasibility and Single-Owner Exception Options
 
-- Status: Historical feasibility evidence. The Owner selected the separate guard-table approach (Option E) on 2026-11-29; the original probe is not sufficient acceptance evidence for the hardened design in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md).
+- Status: Historical Option E feasibility evidence only. Option E was superseded by the Owner-directed Design G decision on 2026-11-30. The current implementation is the audit-table completion marker in migrations 0003/0004, as recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md). The variant results below remain historical probe results and must not be read as the current architecture or acceptance evidence for Design G.
 - Date: 2026-11-29
 - Base: `main` at `8403c11`
 - Supplements: [First Owner Bootstrap Design](STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md) (PR #17). That document is not changed here.
@@ -82,9 +82,9 @@ Finding 5 concerns token issue time only. It does not show when the person last 
 
 ## 5. Guard recommendation
 
-**Historical candidate: variant E. Owner decision: select the separate guard-table concept, with completion-event hardening.**
+**Historical candidate only: variant E. Superseded Owner decision: Design G (audit-table completion marker).**
 
-The Owner selected Option E as the architectural direction on 2026-11-29. The original probe tested the singleton guard table and its three triggers, but did not test whether the completion audit event itself could be inserted independently, updated or deleted. The independent review reported that these cases were not protected. Therefore, the original Option E implementation is not approved unchanged and its nine-scenario result is not proof of the hardened invariant. The required design and expanded acceptance tests are recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md). No migration or implementation is authorised by this feasibility report.
+The Owner initially selected Option E on 2026-11-29, but on 2026-11-30 superseded it with Design G. The variant E probe remains historical evidence about the original separate-table candidate; it is not the selected architecture and its nine-scenario result is not proof of Design G. Design G's implemented audit-table marker and its limits are recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md) and migrations 0003/0004. No migration or implementation is authorised by this historical feasibility report.
 
 | Consideration | Variant E |
 |---|---|
@@ -132,9 +132,9 @@ The role matrix does not change. Enforcement depends on editorial tables that do
 
 ## 7. Decision status
 
-The Owner decisions on bootstrap direction, guard approach, token-age requirement, audit actor and temporary-route shutdown are recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md). In particular:
+The Owner decisions on bootstrap direction, current guard design, audit actor and temporary-route shutdown are recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md). The token-age policy is not yet decided; see ADR-0002 D-6.
 
-- The Owner selected Option E's separate singleton guard-table approach. The completion-event protections and expanded local-D1 proof in ADR-0002 are mandatory; the original variant E probe is not sufficient on its own.
+- The current Owner-selected mechanism is Design G: a success-scoped completion marker in `admin_audit_events`, implemented by migrations 0003 and 0004. Design G is not the separate Option E guard table and does not enforce a sole-Owner database invariant.
 - The single-Owner separation-of-duties exception remains undecided. Option 2 in section 6 is a recommendation only and has not been selected.
 
 This historical feasibility report does not authorise a migration, application code, Access configuration, secrets, remote D1 or deployment.
@@ -144,5 +144,5 @@ This historical feasibility report does not authorise a migration, application c
 - Results come from local D1 only. Remote D1 behaviour, including applying a migration with triggers, was not tested.
 - The concurrency scenario sends 20 requests to one local database instance. It is not a production load test.
 - The script covers the original listed scenarios only. It does not test standalone completion-event insertion, completion-event UPDATE/DELETE, exact-error assertions, dropping schema objects, restoring from backup or direct administrator access.
-- The original Option E probe is not a complete test of the hardened design now required by ADR-0002; new local-D1 tests must cover the expanded acceptance criteria.
+- The original Option E probe is not a test of the selected Design G implementation. The Design G migration and focused tests are separately evidenced by PR #30 and PR #33 / migration 0004; the bootstrap endpoint's transaction and runtime behaviour remain unimplemented and untested.
 - Request gating, CSRF, allowlist handling and shutdown steps in the PR #17 design were not tested.
