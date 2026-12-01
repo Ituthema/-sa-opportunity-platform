@@ -571,3 +571,47 @@ This is documentation-only and changes only `TASK-REGISTER.md`, `AGENT-ASSIGNMEN
 - Obtain Claude's independent re-review of the corrected head; preserve any findings verbatim and address them before merge.
 - Do not merge until the Project Owner separately approves.
 - Keep S-1 to S-4 in a distinct documentation-only PR after this reconciliation is accepted; preserve D-6/D-7 and the bootstrap endpoint block.
+
+
+## Handover 2026-12-01 — PR #40 independent re-review returned
+
+**Task:** `COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Status:** Claude re-review approved (records-only); awaiting Project Owner merge decision  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main@8d8e191aec8180c76ed61005f7517b2c623e280d`  
+**Implementation branch:** `docs/reconcile-pr39-postmerge-records`  
+**Pull request:** [#40 — reconcile PR #39 post-merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/40)  
+**Reviewed head:** `e93407ec4707ee7b125afd00496e0da81116b937`
+
+### Claude independent re-review
+
+**Verdict: APPROVE (records-only).**
+
+The Project Owner supplied Claude's completed independent re-review in conversation and posted it manually. This is a comment review, not a GitHub formal approval or review submission; Claude had no write permission.
+
+- Findings **F-1 to F-4** are fixed.
+- Improvements **N-1 and N-2** are incorporated.
+- No blocking issues were identified.
+- **N-3 (non-blocking):** the R-2 status wording is unchanged; this was outside the corrective scope.
+- **N-4 (low):** `docs/development/HANDOVER-LOG.md` line 524's C-2 note says the stale head was to be replaced with `55e415095786e49e64d4178338b81ae948c8f83e`. The PR #39 correction actually recorded “final head recorded after merge”; PR #40 supplies the full SHA. The stale SHA `199d2370b847cf47d58633cd5202e8f37c5c624e` is also abbreviated in that historical note. This remains a low, non-blocking observation and was not changed in the corrective scope.
+
+### Verification reported by Claude
+
+- Three coordination Markdown files only.
+- Markdown tables parse correctly.
+- Full SHAs in added lines resolve.
+- CI run [#157](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46523078055), workflow run ID `46523078055`, passed on this exact head.
+- CI run [#155](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46521236239) passed on the previously reviewed head.
+- Tests were not run locally.
+
+The exact-head CI result was also checked against GitHub Actions: run #157 completed with conclusion `success` for commit `e93407ec4707ee7b125afd00496e0da81116b937`.
+
+### Scope, status and decision boundary
+
+PR #40 remains open and unmerged. This re-review approval applies only to the exact head above and only to the records-only scope. It is not a Project Owner merge approval. The Project Owner retains final authority over whether and when PR #40 is merged. No specification, application, SQL/migration, test, remote D1, Cloudflare configuration/secrets, deployment, billing or paid-service work is authorised by this review record.
+
+### Next handover
+
+Await the Project Owner's separate merge decision. Do not merge PR #40 or broaden its scope based on Claude's records-only approval. Preserve the N-3 and N-4 observations as non-blocking review notes; any changes beyond the already approved corrective scope require separate coordination.

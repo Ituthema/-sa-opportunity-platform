@@ -1,6 +1,6 @@
 # Agent Assignment Ledger
 
-- Last reconciled: 2026-11-30.
+- Last reconciled: 2026-12-01.
 - Repository: `Ituthema/-sa-opportunity-platform`.
 - Verified target after PR #39 merge: `main@8d8e191aec8180c76ed61005f7517b2c623e280d`.
 - This ledger supplements, and does not override, the task register or live GitHub state.
@@ -9,11 +9,11 @@
 
 | Task ID | Implementer | Reviewer | Branch / PR | Scope boundary | Status |
 |---|---|---|---|---|---|
-| COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION | ChatGPT | Claude (independent re-review) | `docs/reconcile-pr39-postmerge-records` / [PR #40](https://github.com/Ituthema/-sa-opportunity-platform/pull/40), base `main@8d8e191aec8180c76ed61005f7517b2c623e280d`, reviewed starting head `3320ed36f4ab8211f2d0309a4eb5f49170696ad1` | Documentation-only corrections to the three coordination records; no specification, application, SQL, test, infrastructure or operational changes. | Review required |
+| COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION | ChatGPT | Claude (independent re-review completed; report supplied in conversation and posted manually by Project Owner, not submitted as a GitHub review) | `docs/reconcile-pr39-postmerge-records` / [PR #40](https://github.com/Ituthema/-sa-opportunity-platform/pull/40), base `main@8d8e191aec8180c76ed61005f7517b2c623e280d`, reviewed final head `e93407ec4707ee7b125afd00496e0da81116b937` | Documentation-only corrections to the three coordination records; no specification, application, SQL, test, infrastructure or operational changes. | Claude: **APPROVE (records-only)**; CI #157 passed on exact head; awaiting Project Owner merge decision |
 
 PR #36 merged as `2c6e9154cb32da901c17943e9ce1e4a88a87638d`; CI #131 passed on its exact final head. PR #37 merged as `4dce52169533a1e6876a46ddab0c464b11903a25` from final head `f7549bc3e1da8d3c5ed33d9862d7985366750803`. CI run #141 (`46477927812`) completed successfully on that exact PR #37 head. The GitHub review and review-comment endpoints returned empty arrays; no pre-merge independent review was recorded. Claude supplied a post-merge review report in the conversation; it identified P-1 to P-4 and F1 to F11. The merge is not Project Owner acceptance of the specification. PR #37's specification received corrective documentation in PR #38. PR #38 merged at `2026-11-30T20:23:21Z` as `10c41d1b11eb3082e8805f5c2f609d0117db65be` from final head `41172758feaddb7fc02835dd86ed64f26bcb93aa`; CI #145 (`46503879714`) succeeded on that exact head. Claude's post-merge verdict was APPROVE CONTENT with minor non-blocking corrections; process gate NOT met. No pre-merge GitHub review exists for PR #37 or #38. R-1 to R-3 remain open. S-1 to S-4 corrections are Owner-approved for a separate documentation-only PR and remain pending implementation and Claude pre-merge review. D-6 token-age and D-7 recovery remain open Owner decisions. PR #33's migration implementation is merged; ChatGPT's post-merge review is recorded in comment #7286016915; Claude's separate review remains unrecorded.
 
-The active records-only corrective task `COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION` has exactly one implementation owner, ChatGPT, and an independent reviewer, Claude. Claude must review the corrected PR #40 diff before merge. The endpoint implementation owner remains unassigned until the revised specification is accepted by the Project Owner and a separate implementation task is authorised.
+The records-only corrective task `COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION` has one implementation owner, ChatGPT, and an independent reviewer, Claude. Claude's re-review of PR #40 head `e93407ec4707ee7b125afd00496e0da81116b937` is **APPROVE (records-only)**, supplied in conversation and posted manually by the Project Owner; it is not a GitHub review submission. Exact-head CI run #157 (`46523078055`) passed. PR #40 remains open and unmerged pending the Project Owner's separate merge decision. The endpoint implementation owner remains unassigned until the revised specification is accepted by the Project Owner and a separate implementation task is authorised.
 
 ## Completed assignments
 
