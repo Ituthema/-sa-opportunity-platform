@@ -1,7 +1,7 @@
 # Stage 4B — First-Owner Bootstrap Endpoint Specification
 
 - **Task ID:** `STAGE4B-BOOTSTRAP-ENDPOINT-SPEC`
-- **Status:** S-1 to S-4 documentation corrections merged in PR #41; Project Owner acceptance has not been granted.
+- **Status:** S-1 to S-4 documentation corrections merged in PR #41; D-6 and D-7 decisions recorded 2026-12-01; Project Owner acceptance has not been granted.
 - **Specification owner:** ChatGPT
 - **Independent reviewer:** Claude (risk-based mandatory review; reviewer must not implement this specification)
 - **Verified source baseline:** `main@4dce52169533a1e6876a46ddab0c464b11903a25` (PR #37 merge)
@@ -50,7 +50,7 @@ If any blocker cannot be resolved within the R0.00 constraint, stop and return t
 
 ### 2.2 Additional decisions and mandatory operational gates from post-merge review
 
-- **Token age (Project Owner decision outstanding):** the verifier checks expiry and not-before but currently accepts a token without `iat` and does not impose a bootstrap-specific maximum age. Request-time signature verification is not the same as recent authentication. Before endpoint implementation is accepted, the Project Owner must decide whether to require numeric `iat` and a maximum token age or explicitly accept the risk. Recommended security posture: require `iat` and a short maximum age, with a value chosen only after checking the actual Access session/reauthentication policy. No maximum age is invented or approved by this specification. If the Owner selects numeric `iat` enforcement, the implementation must explicitly reject an `iat` more than five seconds ahead of the verifier's current-time reference, matching the configured `clockTolerance: 5`; the library's clock-tolerance setting does not itself select a maximum token age. This future-time check is conditional on the Owner's D-6 decision and does not resolve whether `iat` is required.
+- **Token age (D-6 decision recorded 2026-12-01):** the Project Owner selected Option A. The request must require a numeric `iat`, reject an `iat` more than five seconds in the future (matching `clockTolerance: 5`), and enforce a bootstrap-specific maximum token age. The maximum-age value remains unset; it must be compatible with the actual Access session and re-authentication policy, verified and approved by the Project Owner before implementation acceptance. The current verifier still accepts a token without `iat` and does not enforce a maximum age; this is an implementation gap. An `iat`-based age limit measures time since application-token issuance, not time since identity-provider login: Cloudflare can automatically renew an expired application token while the global session remains valid and policy still passes, without IdP re-authentication. Cloudflare documents 24-hour defaults for application and global session durations; actual account/application/policy settings must be checked rather than inferred from defaults. See [Cloudflare Access session management](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/). The implementation task must define and test the exact maximum-age boundary: reject when `now - iat` is greater than the approved maximum, accept the exact boundary, and do not apply `clockTolerance` to extend the maximum-age limit. The five-second allowance applies only to the future-`iat` check.
 - **Test-only key injection:** `verifyCloudflareAccessRequest` exposes `options.keySet` for deterministic local tests. Production route code must call the verifier without an options argument and must never forward a request, environment or other production-controlled value into `options.keySet`. Tests must prove the production route cannot select injected keys.
 - **Static Assets staging proof:** local injected-JWKS tests do not prove that a deployed Static Assets Worker receives `Cf-Access-Jwt-Assertion` or can retrieve Cloudflare JWKS. Before live bootstrap, complete the staging verification already required by ADR-0001, including valid/invalid JWTs, issuer/audience, expiry, key rotation and direct-origin bypass. This requires separate Project Owner approval for Access configuration and staging deployment.
 - **Owner recovery:** before any live bootstrap, a separately approved and independently reviewed Owner-recovery design and private operator runbook must exist. It must define an audited recovery path without re-opening, reusing or weakening the first-Owner bootstrap mechanism. This is a live-use prerequisite, not a prerequisite for local implementation or tests.
@@ -214,7 +214,12 @@ All tests must use synthetic identities, disposable local D1 and pinned project 
 - Canonical issuer equality to `URL.origin`, including rejection of non-canonical allowlist forms.
 - Subject comparison is exact and case-sensitive; no trimming, lowercasing or truncation.
 - A valid JWT with the wrong allowlist subject is denied and performs zero writes.
-- If D-6 selects numeric `iat` enforcement, a signed token whose `iat` is more than five seconds in the future is rejected; also test the accepted boundary and confirm the configured `clockTolerance: 5` behaviour with the pinned JWT library.
+- A missing `iat` is rejected.
+- A non-numeric `iat` is rejected.
+- A signed token whose `iat` is more than five seconds in the future is rejected; test the exact five-second future boundary against the pinned JWT library and configured `clockTolerance: 5`.
+- A token older than the Project Owner-approved maximum token age is rejected.
+- Define and test the exact age boundary: an age equal to the approved maximum is accepted; an age greater than the maximum is rejected. Do not apply clock tolerance to extend the maximum-age limit.
+- Confirm that the maximum-age check limits time since token issuance and does not establish a recent identity-provider login.
 - A signed email claim is not treated as proof of email verification unless the selected Cloudflare Access claim contract explicitly establishes it.
 - The route invokes `verifyCloudflareAccessRequest(request, config)` without passing `options.keySet`; test-only key injection cannot be supplied through request data, environment configuration or production route dependencies.
 - Before live bootstrap, the separately approved staging test proves real Access header delivery and remote JWKS retrieval under the deployed Static Assets Worker; local injected-key tests are not sufficient.
@@ -268,7 +273,7 @@ The tests must prove the actual implementation's SQL statement ordering and batc
 - [ ] The transaction refuses any pre-existing `admin_users` row, uses a plain conditional INSERT with no conflict clause, checks per-statement results and performs trailing read-back SELECTs in the same batch.
 - [ ] A thrown batch error is reconciled before any response or retry; ambiguous state stops the operation.
 - [ ] The specification makes a separately approved, audited Owner-recovery design a hard prerequisite for live bootstrap; that recovery design itself remains separately unapproved.
-- [ ] Token `iat`/maximum-age policy is explicitly decided by the Project Owner before endpoint implementation is accepted.
+- [x] Token `iat`/maximum-age policy is decided: require numeric `iat`, reject values more than five seconds in the future and enforce a maximum age (**policy decided; maximum value pending**).
 - [ ] The production route cannot pass the test-only `options.keySet` injection point.
 - [ ] The approved staging test and Free-plan CPU measurement are documented as pre-live gates; neither is performed or authorised by this documentation task.
 - [ ] Route path is not invented before route inventory; all external approval gates remain intact.
