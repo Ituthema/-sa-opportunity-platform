@@ -521,7 +521,7 @@ This task changes only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-
 
 - Initial PR #39 review: **CHANGES REQUIRED (C-1 to C-3)**.
   - **C-1:** PR #39 task status was incorrectly recorded as In progress after submission; correct all three records to Review required.
-  - **C-2:** stale pre-merge head `199d2370…` was recorded; replace it with the final merged PR head `55e415095786e49e64d4178338b81ae948c8f83e` (the earlier review examined head `2910633514107a958ffe4da7005d27af0f6c64b8`).
+  - **C-2:** the initial PR #39 handover used stale pre-merge head `199d2370b847cf47d58633cd5202e8f37c5c624e`. The post-merge correction recorded the final PR #39 head as `55e415095786e49e64d4178338b81ae948c8f83e`; the earlier review examined head `2910633514107a958ffe4da7005d27af0f6c64b8`.
   - **C-3:** the assignment ledger retained a stale STAGE4B-BOOTSTRAP-ENDPOINT-SPEC entry describing the PR #38 corrective documentation task as active after PR #38 had merged; update/remove that stale status.
 - Re-review at final head `55e415095786e49e64d4178338b81ae948c8f83e`: **APPROVE — records-only**.
 - Both reviews were supplied in conversation and were pre-merge. Neither was submitted to GitHub because Claude had no review-write permission. Do not represent either as a GitHub review record.
@@ -589,13 +589,13 @@ This is documentation-only and changes only `TASK-REGISTER.md`, `AGENT-ASSIGNMEN
 
 **Verdict: APPROVE (records-only).**
 
-The Project Owner supplied Claude's completed independent re-review in conversation and posted it manually. This is a comment review, not a GitHub formal approval or review submission; Claude had no write permission.
+The Project Owner supplied Claude's pre-merge independent re-review in conversation. It was not submitted as a GitHub review, and no PR review submission recording that approval was found. A distinct post-merge Claude review note was posted manually by the Project Owner as PR #40 comment [#7307085674](https://github.com/Ituthema/-sa-opportunity-platform/pull/40#issuecomment-7307085674); that note explicitly states the final head had not been reviewed before merge.
 
 - Findings **F-1 to F-4** are fixed.
 - Improvements **N-1 and N-2** are incorporated.
 - No blocking issues were identified.
 - **N-3 (non-blocking):** the R-2 status wording is unchanged; this was outside the corrective scope.
-- **N-4 (low):** `docs/development/HANDOVER-LOG.md` line 524's C-2 note says the stale head was to be replaced with `55e415095786e49e64d4178338b81ae948c8f83e`. The PR #39 correction actually recorded “final head recorded after merge”; PR #40 supplies the full SHA. The stale SHA `199d2370b847cf47d58633cd5202e8f37c5c624e` is also abbreviated in that historical note. This remains a low, non-blocking observation and was not changed in the corrective scope.
+- **N-4 (low; corrected by DOCS-STAGE4B-S1-S4-CORRECTIONS):** the historical C-2 note now records the full stale pre-merge SHA `199d2370b847cf47d58633cd5202e8f37c5c624e` and distinguishes it from the actual merged PR #39 head `55e415095786e49e64d4178338b81ae948c8f83e`. The earlier review examined `2910633514107a958ffe4da7005d27af0f6c64b8`.
 
 ### Verification reported by Claude
 
@@ -610,8 +610,204 @@ The exact-head CI result was also checked against GitHub Actions: run #157 compl
 
 ### Scope, status and decision boundary
 
-PR #40 remains open and unmerged. This re-review approval applies only to the exact head above and only to the records-only scope. It is not a Project Owner merge approval. The Project Owner retains final authority over whether and when PR #40 is merged. No specification, application, SQL/migration, test, remote D1, Cloudflare configuration/secrets, deployment, billing or paid-service work is authorised by this review record.
+At the time this handover entry was written, PR #40 was awaiting the Project Owner's merge decision. It was later merged on 2026-12-01T07:30:29Z as `c01cbcac3156e515f602647fe2bc79ea9ec58868` from final head `084d58141e9e3fbfb387091cd89941dd87fd7b67`. Claude's pre-merge approval applied only to the earlier head `e93407ec4707ee7b125afd00496e0da81116b937`; the final head was not reviewed pre-merge. See the 2026-12-01 handover entry titled `DOCS-STAGE4B-S1-S4-CORRECTIONS started` below for the subsequent post-merge findings and evidence. No specification acceptance, endpoint implementation, SQL/migration, remote D1, Cloudflare configuration/secrets, deployment, billing or paid-service approval is implied.
 
 ### Next handover
 
-Await the Project Owner's separate merge decision. Do not merge PR #40 or broaden its scope based on Claude's records-only approval. Preserve the N-3 and N-4 observations as non-blocking review notes; any changes beyond the already approved corrective scope require separate coordination.
+Historical next action superseded by the merge recorded below. Preserve N-3 as a non-blocking observation; N-4's SHA wording is corrected in the subsequent approved documentation task.
+
+
+## Handover 2026-12-01 — DOCS-STAGE4B-S1-S4-CORRECTIONS started
+
+**Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Status:** Corrective changes for H-1 to H-7 and H-8/M-2 to M-4 committed on the same PR branch; exact-head CI and Claude re-review pending  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
+**Implementation branch:** `docs/stage4b-s1-s4-corrections`  
+**Opening PR head:** `85ec9a27bcc094a1537d47300f93cb0e36221e3a`  
+**Pull request:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
+**Owner approval:** Both work packages approved on 2026-12-01, subject to the stated sequence and safeguards
+
+### Prerequisite verification — PR #40
+
+- PR #40 merged at `2026-12-01T07:30:29Z` as `c01cbcac3156e515f602647fe2bc79ea9ec58868`.
+- Final PR #40 head: `084d58141e9e3fbfb387091cd89941dd87fd7b67`.
+- Exact-final-head CI run [#46598476689](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46598476689), run #158, completed successfully.
+- Claude's pre-merge **APPROVE (records-only)** was supplied in conversation for earlier head `e93407ec4707ee7b125afd00496e0da81116b937`; it was not submitted as a GitHub review and did not cover final head `084d581...`.
+- Claude's separate post-merge review note is PR #40 comment [#7307085674](https://github.com/Ituthema/-sa-opportunity-platform/pull/40#issuecomment-7307085674). It identified three corrective findings:
+  - **PR40-P1:** the coordination records inaccurately said the pre-merge re-review was posted manually; no such pre-merge review/comment was found. Distinguish the conversation-supplied pre-merge verdict from the separate post-merge comment.
+  - **PR40-P2:** the merged records still described PR #40 as open/unmerged and awaiting the Owner decision.
+  - **PR40-P3:** verification reporting omitted limits and evidence, including the C-1 to C-3 finding record, prior conversation verdicts/Owner approvals and PR #39 CI run #152. Record what is verifiable and clearly distinguish GitHub evidence from conversation-supplied decisions.
+- **What was not verified at the time:** At the time of Claude's post-merge note, the original C-1 to C-3 review text, earlier conversation verdicts, Owner approvals and run number #152 were not verified. Run #152 (`46514582538`) has since been confirmed against PR #39's exact final head `55e415095786e49e64d4178338b81ae948c8f83e`; the conversation-supplied verdicts/approvals are now recorded with their evidence limitations below.
+- **Evidence reconciliation:** PR #39 CI run #152 (`46514582538`) passed on exact final head `55e415095786e49e64d4178338b81ae948c8f83e`. PR #40 CI run #155 (`46521236239`) passed on starting head `3320ed36f4ab8211f2d0309a4eb5f49170696ad1`; run #157 (`46523078055`) passed on `e93407ec4707ee7b125afd00496e0da81116b937`; run #158 (`46598476689`) passed on merged final head `084d58141e9e3fbfb387091cd89941dd87fd7b67`.
+- **Review and approval limits:** Claude's initial PR #39 verdict was CHANGES REQUIRED (C-1 to C-3), followed by APPROVE (records-only) on the final PR #39 head; both were supplied in conversation, not submitted as GitHub reviews. Claude's PR #40 pre-merge APPROVE (records-only) applied only to `e93407ec4707ee7b125afd00496e0da81116b937`, was supplied in conversation and not submitted as a GitHub review. The final PR #40 head `084d581...` was not reviewed before merge; comment #7307085674 is a separate post-merge review note.
+- **Owner decisions and evidence:** PR #40 comment [#7293305424](https://github.com/Ituthema/-sa-opportunity-platform/pull/40#issuecomment-7293305424), posted through the Project Owner's account, states that the corrective scope addresses F-1 to F-4 and incorporates approved optional improvements N-1 and N-2. This is comment evidence, not a PR-body statement. The Owner separately approved S-1 to S-4 for a later documentation-only PR on 2026-11-30 and approved both work packages in DOCS-STAGE4B-S1-S4-CORRECTIONS on 2026-12-01; those decisions were supplied in conversation and are not GitHub review submissions.
+- **Verification limits:** Claude's post-merge note reports three coordination Markdown files only, valid Markdown tables, exact-head CI #158 success and no local tests. Do not imply that the CI run validates local D1, production, deployment or operational behaviour.
+
+### Work package A — approved S-1 to S-4 corrections
+
+1. **S-1 — gate order:** evaluate the bootstrap feature gate before the method gate. Disabled means 404 with no D1 access and no route-method disclosure.
+2. **S-2 — future `iat`:** if the Owner's still-open D-6 decision selects numeric `iat`, reject a value more than five seconds in the future, matching the verifier's configured `clockTolerance: 5`. Do not decide whether `iat` is required or choose a maximum age in this task.
+3. **S-3 — stale design records:** reconcile the roadmap's migration-chain description, logical/schema design bootstrap-mechanism status, original bootstrap design's superseded open-decision list and ADR-0002 formatting/decision consistency with the selected and implemented Design G.
+4. **S-4 — ambiguous D1 timeout:** a single reconciliation read finding neither row is not proof of rollback. Require a deliberate delay, a second reconciliation read and operator review before any retry is considered; no automatic retry. Partial, failed, inconsistent or indeterminate states stop for controlled investigation.
+
+### Work package B — records reconciliation
+
+- **PR37-P1:** preserve the historical fact that PR #37 merged without a submitted pre-merge review; Claude's review was post-merge. This process failure cannot be retroactively undone.
+- **PR37-P2:** verify and preserve one correct `In progress` status definition and one `Review required` definition; do not introduce duplicates.
+- **PR37-P3:** ensure the task register, assignment ledger and handover accurately record PR #37/38/39 outcomes and evidence without stale open/review-pending states.
+- **PR40-P1 to PR40-P3:** correct the review-attribution, merged-status and verification-completeness errors described above.
+- **N-4:** correct the historical C-2 note to distinguish the full stale PR #39 SHA from the final merged PR #39 head.
+- Preserve PR #40's actual merge evidence and the limits of the Claude review/CI evidence. Keep N-3 as a non-blocking observation.
+
+### Acceptance criteria
+
+- S-1 to S-4 are implemented in the relevant specification/design documents without changing the D-6/D-7 decisions.
+- Design G is consistently identified as selected and implemented through migrations 0003/0004; its limited guarantee is not overstated.
+- PR #37 and PR #40 review/merge histories distinguish pre-merge and post-merge reviews, GitHub submissions and conversation-supplied reports.
+- PR #40 merge commit, final head, merge time and exact-head CI #158 are recorded accurately.
+- The task register and assignment ledger identify one implementation owner and independent reviewer; the final PR diff remains documentation-only.
+- Claude independently reviews the exact final PR head; Project Owner reviews and separately decides whether to merge.
+
+### Scope and safeguards
+
+Only Markdown documentation is in scope. No application code, routes, SQL/migrations, tests, local or remote D1, Cloudflare Access configuration, secrets/environment settings, staging or production deployment, billing or paid services. No endpoint implementation or live bootstrap is authorised. D-6 token-age and D-7 Owner-recovery remain open; `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned. The Owner's acceptance of the revised endpoint specification remains outstanding.
+
+## Handover 2026-12-01 — Claude independent review of PR #41: CHANGES REQUIRED
+
+**PR:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
+**Reviewed head:** `7aec98ca3c5f78b1386bb017e19fcc80c09b225e`  
+**Base:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
+**Reviewer:** Claude; written by Claude and posted through the Project Owner's account. This is not a GitHub approval or formal review submission.  
+**Verdict:** **CHANGES REQUIRED**. The review applies only to the exact head above; any new commit requires a new independent review.
+
+### Required findings — structured summary of Claude's report (not a verbatim transcription)
+
+| ID | Severity | Location | Finding and required correction |
+|---|---|---|---|
+| H-1 | Blocking | `docs/development/TASK-REGISTER.md` line 41 | A blank line split the active task table, causing only 13 rows to parse while the final five rendered as raw text. Remove the blank line and restore the PR #40 task row in that position. |
+| H-2 | Blocking | `docs/development/HANDOVER-LOG.md` line 645 | The statement that PR #40's body records Owner approval of F-1 to F-4 and N-1/N-2 was unsupported. Cite PR #40 comment #7293305424, which says the corrective scope addresses F-1 to F-4 and incorporates approved optional improvements N-1/N-2. |
+| H-3 | Required | `HANDOVER-LOG.md` lines 642-646 | PR40-P3 omitted the fact that the original C-1 to C-3 review text, earlier conversation verdicts, Owner approvals and run #152 were not verified at the time of Claude's post-merge note. Record that limitation; run #152 was subsequently confirmed during this review. |
+| H-4 | Required | `docs/STAGE_4B_ADMIN_DATA_DESIGN.md` lines 75, 201, 217; `docs/STAGE_4B_ADMIN_SCHEMA_IMPLEMENTATION_PROPOSAL.md` line 161 | S-3 edits removed the 2026-11-29 Owner approval of bootstrap requirements and explicit prohibition on an open public endpoint. Preserve the dated requirements approval and prohibition, adding the later Design G selection/status beside them. |
+| H-5 | Required | `docs/STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md` lines 3, 41, 62-64, 112, 139 | Section 7 marked decisions resolved while earlier sections still described a proposal, no guard, a candidate guard, route retention and approvals already given. Mark sections 4-6 as historical/superseded by ADR-0002 and section 7, or correct each inconsistency. |
+| H-6 | Required | `TASK-REGISTER.md` lines 42, 44; `AGENT-ASSIGNMENTS.md` lines 14, 39 | S-1 to S-4 were still described as awaiting a future/separate PR or pending implementation. State that they are submitted in PR #41 and awaiting review. |
+| H-7 | Required | `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` line 158 | The response for two reconciliation reads both finding neither row was undefined, and the handler cannot wait for operator review before responding. Return generic indeterminate, do not retry, and require operator review after the response; set and test the delay at implementation. |
+
+### Non-blocking notes
+
+- **H-8:** restore `COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION` as a Merged row in the active task table, retaining dependencies, acceptance criteria and N-3. A shorter completed row alone dropped this information.
+- **M-1:** `docs/AI_AGENT_COORDINATION.md` line 139 still describes bootstrap decisions as open. It is outside PR #41's approved file list; no edit is authorised without separate Owner approval.
+- **M-2:** add specification tests for disabled plus non-POST returning 404 without `Allow`, future `iat` if D-6 selects it, and a first empty reconciliation read followed by a second read finding rows.
+- **M-3:** clarify that missing required configuration returns 404 before method/origin gates, consistently with the feature-first ordering.
+- **M-4:** correct the reference to a 'subsequent post-merge handover' because no entry has that exact title.
+
+### Claude's acceptance assessment
+
+- S-1 gate order: met.
+- S-2 conditional future `iat`: met; D-6 remains undecided.
+- S-3 stale records: partly met (H-4 and H-5).
+- S-4 ambiguous timeout: partly met (H-7).
+- PR40-P1, PR40-P2 and N-4: met.
+- PR40-P3: not met (H-3).
+- PR #37 history and one each of `In progress` / `Review required`: met.
+- Work package A: **not met**. Work package B: **not met** (H-1, H-2, H-3, H-6).
+
+### Verification and residual-risk notes
+
+- Claude verified nine Markdown files only; no code, SQL or test changes were present.
+- CI run #163 (`46621618541`) passed on reviewed head `7aec98ca3c5f78b1386bb017e19fcc80c09b225e`; CI #158 (`46598476689`) passed on PR #40 final head `084d581...`; CI #152 (`46514582538`) passed on PR #39 final head `55e4150...`.
+- No local tests were run. CI did not detect the Markdown table break.
+- The verifier sets `clockTolerance: 5` and no `maxTokenAge`; future-`iat` library behaviour was not tested.
+- D-6 and D-7 remain open; the endpoint remains blocked; the specification remains unaccepted.
+- The Project Owner retains the merge decision. Any corrective commit must receive a fresh independent review of its exact new head.
+
+### Corrective disposition
+
+ChatGPT is retaining implementation ownership and will correct H-1 to H-7 in this same documentation-only PR, restore H-8, and address M-2 to M-4 where they are directly within the approved specification/record scope. M-1 is excluded pending separate Owner approval. No application code, routes, SQL/migrations, tests, local/remote D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.
+
+## Handover 2026-12-01 — Claude independent re-review of PR #41: CHANGES REQUIRED (I-1 to I-6)
+
+**Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
+**PR:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Reviewed head:** `116bf95b703a3dc1b64091dfc4f9f030f6af6faf`  
+**Base:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
+**CI:** run #173 (`46623745067`) completed successfully on the reviewed head.  
+**Verdict:** **CHANGES REQUIRED**. This is Claude's independent report, written by Claude and posted through the Project Owner's account as PR comment [#7308733926](https://github.com/Ituthema/-sa-opportunity-platform/pull/41#issuecomment-7308733926); it is not a GitHub review submission.
+
+### Review record and evidence limitation
+
+The findings below are a structured summary of Claude's report, not a verbatim transcription. The original report in PR comment #7308733926 is the authoritative wording. **Conversation-only Owner approvals and earlier verdicts were not independently verified.**
+
+### Required finding
+
+- **I-1 (Medium) — endpoint specification, section 6 and section 9:** the previous reconciliation paragraph left first-read failures and first reads finding only one row undefined, and its success/ambiguity outcomes overlapped. Replace the paragraph with ordered, mutually exclusive outcomes: first read with both matching rows means completed/no retry/shutdown; first read failure, one row or ambiguity means generic indeterminate/stop/controlled investigation/no retry; first read with neither row requires deliberate delay and a second read; second read with both applies the completed outcome; second read with neither means generic indeterminate/no handler retry/operator review after response; every other second-read outcome applies the indeterminate investigation outcome. Add a section 9 test for first-read failure or one-row state.
+
+### Recommended same-commit corrections
+
+| ID | Location | Required correction |
+|---|---|---|
+| I-2 | `docs/development/TASK-REGISTER.md`, restored PR #40 row | Restore the complete original row from `main`, preserving F-1 to F-4, N-1/N-2, dependencies and acceptance criteria; update only stale status and merge outcome. |
+| I-3 | `TASK-REGISTER.md` and `AGENT-ASSIGNMENTS.md`, PR #41 rows | Use `Review required` on submission and identify `116bf95b703a3dc1b64091dfc4f9f030f6af6faf` as the previously reviewed head, not the current head. |
+| I-4 | `STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md`, line 3 | Limit the superseded status to the candidate guard, resolved approval requests and route-retention alternative; do not mark section 6 preconditions superseded. |
+| I-5 | `STAGE_4B_ADMIN_DATA_DESIGN.md`, line 217 | Explicitly record that the first-Owner bootstrap requirements were approved on 2026-11-29. |
+| I-6 | `HANDOVER-LOG.md`, review record | Clarify that the review record is not verbatim and add the omitted evidence limitation line above. |
+
+### Acceptance and verification reported by Claude
+
+- S-1, S-2 and S-3: met.
+- S-4: not met before this correction (I-1).
+- Work package A: not met before this correction.
+- Work package B: met, with I-2 to I-6 recommended for the same corrective commit.
+- Nine Markdown files only; tables in all nine parse with no stray rows or column mismatches; full 40-character SHAs in added lines resolve.
+- No local tests were run.
+- Workflow run #173 was reported as not confirmed by Claude because the Actions page was rate limited; it was subsequently checked and confirmed successful against GitHub Actions on this exact reviewed head.
+- D-6 and D-7 remain open; endpoint remains blocked and unassigned; the specification remains unaccepted.
+
+### Corrective disposition
+
+The Project Owner requested that ChatGPT correct I-1 and the recommended I-2 to I-6 together in one commit on the existing PR #41 branch, including the omitted evidence-limitation line. The corrective revision remains documentation-only. A fresh Claude review of the new exact PR head and the Project Owner's separate merge decision are required. No endpoint implementation, SQL/migration, D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.
+
+
+## Handover 2026-12-01 — Claude independent re-review of PR #41: CHANGES REQUIRED (J-1 to J-3)
+
+**Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
+**PR:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Reviewed head:** `6c4baf62026d2abda2e13e4e7cc6d66652fb5440`  
+**Base:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
+**CI:** run #175 (`46631083757`) passed on the reviewed head.  
+**Verdict:** **CHANGES REQUIRED**. Claude's report was posted by the Project Owner as PR comment [#7309232360](https://github.com/Ituthema/-sa-opportunity-platform/pull/41#issuecomment-7309232360); it is not a GitHub review submission.
+
+### Required finding
+
+- **J-1 (Medium) — `docs/development/TASK-REGISTER.md`, PR #40 coordination row, Reviewer cell:** the prior wording falsely stated that Claude's pre-merge re-review was supplied in conversation and posted manually by the Owner. PR #40 has no reviews; comment #7293305424 was a review request and comment #7307085674 was a separate post-merge note, posted after the 2026-12-01T07:30:29Z merge. Correct the cell to identify the pre-merge re-review of `e93407ec4707ee7b125afd00496e0da81116b937` as supplied in conversation and not submitted to GitHub, and identify comment #7307085674 separately as the post-merge note.
+
+### Recommended same-commit corrections
+
+| ID | Location | Correction |
+|---|---|---|
+| J-2 | Same PR #40 task row | Call `e93407e...` the previously reviewed head, distinguish merged final head `084d581...`, state N-3 remains non-blocking and N-4 was corrected in PR #41, and remove the stale instruction not to merge a row already marked Merged. |
+| J-3 | `TASK-REGISTER.md` and `AGENT-ASSIGNMENTS.md` status wording | Replace stale H-1 to H-7 / changes-required-pending-correction descriptions with wording that remains accurate after PR #41 merge: S-1 to S-4 corrections are Owner-approved and submitted in PR #41; review history is in this handover; any merge requires exact-final-head review and the Owner's separate decision. |
+
+### Prior findings and acceptance
+
+Claude reported I-1 to I-6 resolved on head `6c4baf62026d2abda2e13e4e7cc6d66652fb5440`. S-1 to S-4 and Work package A were met. Work package B was not met because J-1 contradicted the earlier PR40-P1 correction. J-2 and J-3 were recommended as non-blocking same-commit improvements.
+
+### Verification and limits
+
+- CI run #175 passed on exact reviewed head `6c4baf62026d2abda2e13e4e7cc6d66652fb5440`.
+- Nine Markdown files against `main`; tables parsed without stray rows or column mismatches; full SHAs resolved.
+- No local tests were run; CI does not lint Markdown.
+- Conversation-only Owner approvals and earlier verdicts were not independently verified.
+- Claude noted that the I-1 text adopted wording it proposed, reducing independence of that check; the future-`iat` and reconciliation rules remain specification text only, not implemented or tested.
+- Design G permits at most one successful bootstrap marker; it does not guarantee a sole Owner.
+- D-6 and D-7 remain open; the endpoint remains blocked and unassigned; the specification is not accepted. M-1 remains outside scope and requires separate Owner approval.
+
+### Corrective disposition
+
+The Project Owner assigned ChatGPT to correct J-1 and the recommended J-2/J-3 together in one commit on the existing PR #41 branch. After the corrective commit, wait for CI on the exact new head and request the Project Owner's re-review of that head. Do not merge without the Project Owner's separate decision. No endpoint implementation, SQL/migration, D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.

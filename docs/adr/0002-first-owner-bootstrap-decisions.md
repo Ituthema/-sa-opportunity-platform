@@ -116,11 +116,12 @@ The Project Owner must explicitly choose either:
 - require a numeric iat and enforce a maximum token age (recommended); or
 - explicitly accept the risk of relying only on normal JWT expiry/not-before checks.
 
-If a maximum age is selected, its value must be compatible with the actual Access session and reauthentication policy, verified before implementation acceptance. No maximum age is set by this ADR amendment.
+If a maximum age is selected, its value must be compatible with the actual Access session and reauthentication policy, verified before implementation acceptance. No maximum age is set by this ADR amendment. If D-6 selects numeric `iat` enforcement, the verifier must also explicitly reject an `iat` more than five seconds in the future, matching the configured `clockTolerance: 5`. This conditional future-time check does not decide whether `iat` is required or select a maximum age.
 
 ### D-7 — Owner recovery prerequisite for live bootstrap (proposed gate; Owner acceptance outstanding)
 
 A separately approved, independently reviewed and audited Owner-recovery design and private runbook must exist before any live first-Owner bootstrap. It must not reopen, reuse or weaken the first-Owner bootstrap route or completion marker. This is a pre-live operational gate, not a prerequisite for local endpoint implementation or tests. The recovery design itself remains unapproved and must be handled as a separate Owner decision/task.
+
 ## 3. Implementation and operational gates
 
 These decisions settle the design direction only. They do not authorise implementation or live operations.

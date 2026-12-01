@@ -1,9 +1,10 @@
 # Stage 4B — First Owner Bootstrap Design
 
-- Status: Design proposal for Owner review; documentation-only.
+- Status: Historical design proposal. In sections 4–6, only the candidate guard, approval requests that have since been resolved, and route-retention alternative are superseded by ADR-0002 and the current decisions in section 7. The remaining historical preconditions are retained for context. This document remains documentation-only and does not constitute Project Owner acceptance of the revised endpoint specification.
 - Date: 2026-11-29
 - Branch: `stage-4b/first-owner-bootstrap-design`
 - Depends on: accepted ADR-0001, the approved Stage 4B logical model, and migration `0002_admin_users_and_audit_events.sql`.
+- **Historical-content notice:** Sections 4–6 below preserve the 2026-11-29 proposal for traceability. Their candidate guard, approval requests that have since been resolved, and route-retention alternative are superseded by ADR-0002 and section 7. The remaining historical preconditions are retained for context. Where they conflict, ADR-0002 and section 7 are authoritative. Design G was selected and implemented in migrations 0003/0004; the endpoint remains unimplemented and separately gated.
 - This document does not authorise executable bootstrap code, a schema migration, Cloudflare Access configuration, secret creation, remote D1 access, or deployment.
 
 ## 1. Purpose
@@ -59,9 +60,7 @@ The operator should initiate the operation only after signing in through the act
 
 ### 4.2 Database one-time guard
 
-The current migration does not create a dedicated bootstrap-completion guard. A one-time guard must be designed before implementation.
-
-Preferred candidate for evaluation: a database-enforced uniqueness rule for the bootstrap-completion event, such as a unique partial index permitting at most one row whose action is `admin.bootstrap_completed`.
+**Historical proposal text, superseded:** the statement that no dedicated guard exists and the uniqueness rule below is only a candidate is no longer current. The Owner selected Design G on 2026-11-30; its success-scoped `admin.bootstrap_completed` marker and protections are implemented by migrations 0003/0004. The limited guarantee is one successful completion marker, not a universal sole-Owner invariant.
 
 The migration proposal must confirm that:
 
@@ -109,7 +108,7 @@ Immediately after a successful bootstrap, the operator must:
 - Confirm the audit event exists and contains no token, cookie or secret.
 - Record the completion in private operational notes, not in a public commit or issue containing personal identity data.
 
-The bootstrap route may remain in application code only if it is permanently inert after completion, protected by the database invariant, and covered by negative tests. Prefer removing the temporary route in a later reviewed change if that can be done without weakening the recovery process.
+**Superseded route-retention proposal:** after successful bootstrap, disable the bootstrap setting and remove the temporary allowlist immediately. Remove the temporary route in a later reviewed change after normal Owner authentication and role lookup are verified, as required by ADR-0002 D-4. Do not retain the temporary route indefinitely, even if inert.
 
 ## 5. Alternatives considered
 
@@ -136,17 +135,25 @@ The following must be completed before any live bootstrap:
 1. Confirm the selected Cloudflare Access plan and policy capabilities are available within the approved R0.00 budget. Do not activate a paid plan or add-on.
 2. Complete a separately approved staging test of Access policy behaviour and the Static Assets Worker request path, including independent JWT verification.
 3. Confirm the exact issuer, audience and human identity claims from a real test configuration without committing or retaining real tokens.
-4. Approve the database one-time guard and actor attribution semantics.
+4. The Owner selected Design G on 2026-11-30 and approved the bootstrap audit actor semantics in ADR-0002 D-3; migrations 0003/0004 implement the marker protections. No additional approval of that already-selected mechanism is implied by this historical proposal.
 5. Approve the temporary secret/configuration handling and operator shutdown checklist.
 6. Complete local-only tests for success, wrong identity, missing/malformed JWT, wrong issuer/audience, expired JWT, missing configuration, repeated request, concurrent request, audit failure, rollback and disabled bootstrap.
 7. Obtain explicit approval for any Cloudflare Access configuration, remote D1 migration, secret creation, or deployment. This design document grants none of those permissions.
 
-## 7. Open decisions for Owner review
+## 7. Decision status and remaining Owner gates
 
-- Approve or reject the temporary Access-protected, exact-subject-allowlisted bootstrap direction.
-- Approve the database-enforced one-time guard candidate (unique partial index on the bootstrap-completion audit action), subject to D1 compatibility tests.
-- Approve whether the new Owner is recorded as the actor of `admin.bootstrap_completed`, with explicit bootstrap semantics, or whether the audit model needs a separate system-initiated actor convention.
-- Decide whether the temporary bootstrap route should be removed after successful use or retained in permanently disabled, database-guarded form.
+The four decisions originally listed for Owner review have since been resolved by the Owner and are superseded by ADR-0002:
+
+1. **Access-protected exact-identity bootstrap direction:** approved as the design direction in ADR-0002 D-1. This does not authorise Access configuration, secrets or deployment.
+2. **Database one-time guard:** Design G was selected on 2026-11-30 and implemented through migrations 0003/0004. It protects one successful completion marker; it is not a universal sole-Owner database invariant.
+3. **Audit actor attribution:** the newly created Owner is recorded as the actor of `admin.bootstrap_completed`, explicitly identified as a bootstrap exception and not as approval by a pre-existing Owner (ADR-0002 D-3).
+4. **Route shutdown/removal:** after success, disable the bootstrap setting and remove the temporary allowlist immediately; remove the temporary route in a later reviewed change after normal Owner authentication and role lookup are verified (ADR-0002 D-4).
+
+The following decisions and operational gates remain outstanding:
+
+- **D-6 — token age:** the Project Owner has not decided whether numeric `iat` and a maximum token age are required. If numeric `iat` is selected, reject values more than five seconds in the future, consistent with the verifier's configured clock tolerance. No maximum age is selected here.
+- **D-7 — Owner recovery:** a separately approved and independently reviewed recovery design and private runbook remain mandatory before live bootstrap. No recovery mechanism is selected or authorised.
+- Project Owner acceptance of the revised endpoint specification, Static Assets staging proof, measured Workers Free CPU margin and any required Access configuration approval remain separate gates.
 
 ## 8. Scope boundary
 
