@@ -1,10 +1,10 @@
 # Stage 4B — First Owner Bootstrap Design
 
-- Status: Historical design proposal; sections 4–6 are historical and superseded by ADR-0002 and the current decisions in section 7. This document remains documentation-only and does not constitute Project Owner acceptance of the revised endpoint specification.
+- Status: Historical design proposal. In sections 4–6, only the candidate guard, approval requests that have since been resolved, and route-retention alternative are superseded by ADR-0002 and the current decisions in section 7. The remaining historical preconditions are retained for context. This document remains documentation-only and does not constitute Project Owner acceptance of the revised endpoint specification.
 - Date: 2026-11-29
 - Branch: `stage-4b/first-owner-bootstrap-design`
 - Depends on: accepted ADR-0001, the approved Stage 4B logical model, and migration `0002_admin_users_and_audit_events.sql`.
-- **Historical-content notice:** Sections 4–6 below preserve the 2026-11-29 proposal for traceability. Their candidate guard, unresolved approval requests and route-retention alternative are superseded by ADR-0002 and section 7. Where they conflict, ADR-0002 and section 7 are authoritative. Design G was selected and implemented in migrations 0003/0004; the endpoint remains unimplemented and separately gated.
+- **Historical-content notice:** Sections 4–6 below preserve the 2026-11-29 proposal for traceability. Their candidate guard, approval requests that have since been resolved, and route-retention alternative are superseded by ADR-0002 and section 7. The remaining historical preconditions are retained for context. Where they conflict, ADR-0002 and section 7 are authoritative. Design G was selected and implemented in migrations 0003/0004; the endpoint remains unimplemented and separately gated.
 - This document does not authorise executable bootstrap code, a schema migration, Cloudflare Access configuration, secret creation, remote D1 access, or deployment.
 
 ## 1. Purpose

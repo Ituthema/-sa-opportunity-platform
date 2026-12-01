@@ -683,7 +683,7 @@ Only Markdown documentation is in scope. No application code, routes, SQL/migrat
 **Reviewer:** Claude; written by Claude and posted through the Project Owner's account. This is not a GitHub approval or formal review submission.  
 **Verdict:** **CHANGES REQUIRED**. The review applies only to the exact head above; any new commit requires a new independent review.
 
-### Required findings — recorded from Claude's report
+### Required findings — structured summary of Claude's report (not a verbatim transcription)
 
 | ID | Severity | Location | Finding and required correction |
 |---|---|---|---|
@@ -726,3 +726,47 @@ Only Markdown documentation is in scope. No application code, routes, SQL/migrat
 ### Corrective disposition
 
 ChatGPT is retaining implementation ownership and will correct H-1 to H-7 in this same documentation-only PR, restore H-8, and address M-2 to M-4 where they are directly within the approved specification/record scope. M-1 is excluded pending separate Owner approval. No application code, routes, SQL/migrations, tests, local/remote D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.
+
+## Handover 2026-12-01 — Claude independent re-review of PR #41: CHANGES REQUIRED (I-1 to I-6)
+
+**Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
+**PR:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Reviewed head:** `116bf95b703a3dc1b64091dfc4f9f030f6af6faf`  
+**Base:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
+**CI:** run #173 (`46623745067`) completed successfully on the reviewed head.  
+**Verdict:** **CHANGES REQUIRED**. This is Claude's independent report, written by Claude and posted through the Project Owner's account as PR comment [#7308733926](https://github.com/Ituthema/-sa-opportunity-platform/pull/41#issuecomment-7308733926); it is not a GitHub review submission.
+
+### Review record and evidence limitation
+
+The findings below are a structured summary of Claude's report, not a verbatim transcription. The original report in PR comment #7308733926 is the authoritative wording. **Conversation-only Owner approvals and earlier verdicts were not independently verified.**
+
+### Required finding
+
+- **I-1 (Medium) — endpoint specification, section 6 and section 9:** the previous reconciliation paragraph left first-read failures and first reads finding only one row undefined, and its success/ambiguity outcomes overlapped. Replace the paragraph with ordered, mutually exclusive outcomes: first read with both matching rows means completed/no retry/shutdown; first read failure, one row or ambiguity means generic indeterminate/stop/controlled investigation/no retry; first read with neither row requires deliberate delay and a second read; second read with both applies the completed outcome; second read with neither means generic indeterminate/no handler retry/operator review after response; every other second-read outcome applies the indeterminate investigation outcome. Add a section 9 test for first-read failure or one-row state.
+
+### Recommended same-commit corrections
+
+| ID | Location | Required correction |
+|---|---|---|
+| I-2 | `docs/development/TASK-REGISTER.md`, restored PR #40 row | Restore the complete original row from `main`, preserving F-1 to F-4, N-1/N-2, dependencies and acceptance criteria; update only stale status and merge outcome. |
+| I-3 | `TASK-REGISTER.md` and `AGENT-ASSIGNMENTS.md`, PR #41 rows | Use `Review required` on submission and identify `116bf95b703a3dc1b64091dfc4f9f030f6af6faf` as the previously reviewed head, not the current head. |
+| I-4 | `STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md`, line 3 | Limit the superseded status to the candidate guard, resolved approval requests and route-retention alternative; do not mark section 6 preconditions superseded. |
+| I-5 | `STAGE_4B_ADMIN_DATA_DESIGN.md`, line 217 | Explicitly record that the first-Owner bootstrap requirements were approved on 2026-11-29. |
+| I-6 | `HANDOVER-LOG.md`, review record | Clarify that the review record is not verbatim and add the omitted evidence limitation line above. |
+
+### Acceptance and verification reported by Claude
+
+- S-1, S-2 and S-3: met.
+- S-4: not met before this correction (I-1).
+- Work package A: not met before this correction.
+- Work package B: met, with I-2 to I-6 recommended for the same corrective commit.
+- Nine Markdown files only; tables in all nine parse with no stray rows or column mismatches; full 40-character SHAs in added lines resolve.
+- No local tests were run.
+- Workflow run #173 was reported as not confirmed by Claude because the Actions page was rate limited; it was subsequently checked and confirmed successful against GitHub Actions on this exact reviewed head.
+- D-6 and D-7 remain open; endpoint remains blocked and unassigned; the specification remains unaccepted.
+
+### Corrective disposition
+
+The Project Owner requested that ChatGPT correct I-1 and the recommended I-2 to I-6 together in one commit on the existing PR #41 branch, including the omitted evidence-limitation line. The corrective revision remains documentation-only. A fresh Claude review of the new exact PR head and the Project Owner's separate merge decision are required. No endpoint implementation, SQL/migration, D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.

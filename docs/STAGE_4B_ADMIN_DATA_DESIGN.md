@@ -214,6 +214,7 @@ No actual owner email, provider subject, Access team domain, audience identifier
 
 - [ ] Owner has reviewed and approved the identity key and account lifecycle.
 - [x] Owner has approved or amended the fixed role set and complete permission matrix (2026-11-29).
+- [x] Owner approved the first-Owner bootstrap requirements on 2026-11-29: controlled operator initiation, freshly verified exact identity, an active first Owner and atomic completion event; it must not be an open public endpoint, public registration or automatic first-login registration.
 - [x] Owner selected Design G for the first-Owner completion marker on 2026-11-30; migrations 0003/0004 are merged and locally validated. Endpoint implementation and live-use gates remain outstanding.
 - [ ] Owner has approved audit scope, append-only application behaviour and retention decision.
 - [ ] Session/revocation responsibilities are documented consistently with ADR-0001.
