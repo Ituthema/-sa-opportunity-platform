@@ -811,3 +811,43 @@ Claude reported I-1 to I-6 resolved on head `6c4baf62026d2abda2e13e4e7cc6d66652f
 ### Corrective disposition
 
 The Project Owner assigned ChatGPT to correct J-1 and the recommended J-2/J-3 together in one commit on the existing PR #41 branch. After the corrective commit, wait for CI on the exact new head and request the Project Owner's re-review of that head. Do not merge without the Project Owner's separate decision. No endpoint implementation, SQL/migration, D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.
+
+
+## Handover 2026-12-01 — PR #41 post-merge records reconciliation
+
+**Task:** `COORD-PR41-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**PR:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
+**Final reviewed head:** `928e4e76a47e06e2814962aef183d22186d3d1a6`  
+**Merge:** `2026-12-01T11:28:13Z`, commit `3e71d025b40441550db5efb8f9a3c6e5baf1afd3`  
+**CI:** run #176 (`46634223547`) passed on exact final reviewed head. The run number was confirmed from GitHub Actions; Claude did not confirm #176.
+
+### Review and merge record
+
+| Reviewed head | Claude verdict | Evidence |
+|---|---|---|
+| `7aec98ca3c5f78b1386bb017e19fcc80c09b225e` | CHANGES REQUIRED (H-1 to H-8, M-1 to M-4) | Claude's initial PR #41 report; full finding record is retained in the earlier handover. |
+| `116bf95b703a3dc1b64091dfc4f9f030f6af6faf` | CHANGES REQUIRED (I-1 to I-6) | PR comment #7308733926. |
+| `6c4baf62026d2abda2e13e4e7cc6d66652fb5440` | CHANGES REQUIRED (J-1 to J-3) | PR comment #7309232360. |
+| `928e4e76a47e06e2814962aef183d22186d3d1a6` | APPROVE (documentation only; non-blocking K-1 to K-4) | PR comment #7309677252; supplied in conversation and posted through the Owner's account, not a GitHub review submission. |
+
+Project Owner's separate merge decision is recorded in PR comment #7309681276 at 2026-12-01T11:28:01Z. PR #41 has no GitHub review submissions; Claude's reports were posted as comments through the Owner's account. The merge did not accept the revised endpoint specification or authorise endpoint implementation or live operations.
+
+### K-series reconciliation
+
+- **K-1 — review gate:** no recorded decision changes the review gate. For final head `928e4e76a47e06e2814962aef183d22186d3d1a6`, the gate applied was Claude's review of that exact head plus the Project Owner's separate merge decision. The durable rule remains: any merge requires review of the exact final head and the Project Owner's separate decision.
+- **K-2/K-3 — merged status and latest reviewed head:** PR #41 is merged; the latest reviewed head is `928e4e76a47e06e2814962aef183d22186d3d1a6`, not `116bf95b703a3dc1b64091dfc4f9f030f6af6faf`. CI run #176 passed on the exact final reviewed head.
+- **K-4 — J-1 wording and CI run evidence:** in the J-1 description, only the words **“posted manually”** were false; **“supplied in conversation”** was accurate. Claude did not confirm run numbers #173 or #176. Run #176 (`46634223547`) was independently confirmed from GitHub Actions on the final reviewed head; this does not change what Claude verified.
+
+### Verification limits
+
+- No local tests were run. CI does not lint Markdown.
+- Conversation-only approvals and earlier verdicts were not independently verified.
+- Claude's review reports are comments, not GitHub review submissions; PR #41 has no GitHub review submissions.
+- CI run #176 is confirmed on the final reviewed PR head. CI on the merge commit `3e71d025b40441550db5efb8f9a3c6e5baf1afd3` is **not verified**.
+- The K-series findings are non-blocking record follow-ups; they do not reopen PR #41 or change its merge outcome.
+
+### Scope and continuing gates
+
+This reconciliation is limited to the task register, assignment ledger, handover log and specification status line 4. It does not accept the endpoint specification, change D-6/D-7, unblock or assign `STAGE4B-BOOTSTRAP-ENDPOINT`, or authorise application code, routes, SQL/migrations, tests, local/remote D1, Cloudflare configuration/secrets, deployment, billing or paid services. The revised specification remains unaccepted. The endpoint remains blocked and unassigned.
