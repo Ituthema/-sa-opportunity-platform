@@ -1,6 +1,6 @@
 # ADR-0002: First-Owner Bootstrap Security and Lifecycle Decisions
 
-- **Status:** Owner-selected Design G (audit-table completion marker); migration 0003 and the rowid correction in migration 0004 are merged and locally validated. The bootstrap endpoint, token-age decision and live operational prerequisites remain outstanding.
+- **Status:** Owner-selected Design G (audit-table completion marker); migration 0003 and the rowid correction in migration 0004 are merged and locally validated. D-6 policy A and the D-7 pre-live recovery gate were recorded on 2026-12-01; the D-6 maximum-age value, separately approved recovery design/runbook, bootstrap endpoint and other live operational prerequisites remain outstanding.
 - **Decision date:** 2026-11-30 (Design G supersession; see D-2)
 - **Original decision task:** `STAGE4B-OPTION-E-ADR-RECONCILIATION`  
 - **Documentation follow-up:** `COORD-ADR0002-FOLLOWUP`
@@ -107,20 +107,19 @@ Cloudflare Access may be used only if the required policy and identity-provider 
 The actual Cloudflare dashboard must be checked before any configuration work. Public pricing or documentation is not proof of the account's current plan, eligibility or enabled features. If the required capability would incur a charge, stop and obtain a separate explicit Owner decision. Do not configure anything as part of this ADR.
 
 
-### D-6 — Bootstrap token age (Owner decision outstanding)
+### D-6 — Bootstrap token age (Owner decision recorded 2026-12-01)
 
-**Not yet decided or approved.** The existing verifier validates signature, issuer, audience, expiry and not-before, but does not require a numeric iat or enforce a bootstrap-specific maximum token age. The historical local probe accepted an unexpired token issued 24 hours earlier and a token without iat. Verification at request time does not prove recent authentication.
+**Owner decision: Option A — require a numeric `iat` and enforce a bootstrap-specific maximum token age.** The bootstrap request must reject a missing or non-numeric `iat`, reject an `iat` more than five seconds in the future (the configured `clockTolerance: 5`), and enforce a maximum token age. The maximum-age value is deliberately **unset**; it must be verified as compatible with the actual Cloudflare Access session and re-authentication policy, then chosen and approved by the Project Owner before implementation acceptance.
 
-The Project Owner must explicitly choose either:
+The current verifier does not yet require `iat` or enforce a maximum token age; this remains an implementation gap. An `iat`-based maximum limits time since the application token was issued; it does **not** prove a recent identity-provider login. Cloudflare documents that an expired application token is automatically renewed while the global session remains valid and the user continues to pass Access policy, without identity-provider re-authentication. Cloudflare's documented defaults are 24 hours for both application and global session duration, but the actual account/application/policy settings must be checked before selecting a value; defaults are not evidence of this account's configuration. See [Cloudflare Access session management](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/).
 
-- require a numeric iat and enforce a maximum token age (recommended); or
-- explicitly accept the risk of relying only on normal JWT expiry/not-before checks.
+The five-second future-`iat` allowance is separate from the maximum-age limit. The exact maximum-age comparison boundary and whether clock tolerance applies to that comparison must be explicitly specified and tested in the implementation task after the value is approved; clock tolerance must not be assumed to extend the maximum age.
 
-If a maximum age is selected, its value must be compatible with the actual Access session and reauthentication policy, verified before implementation acceptance. No maximum age is set by this ADR amendment. If D-6 selects numeric `iat` enforcement, the verifier must also explicitly reject an `iat` more than five seconds in the future, matching the configured `clockTolerance: 5`. This conditional future-time check does not decide whether `iat` is required or select a maximum age.
+### D-7 — Owner-recovery gate before live bootstrap (accepted 2026-12-01)
 
-### D-7 — Owner recovery prerequisite for live bootstrap (proposed gate; Owner acceptance outstanding)
+**The Project Owner accepts this gate:** before any live first-Owner bootstrap, a separately approved, independently reviewed and audited Owner-recovery design and private runbook must exist. Recovery must never reopen, reuse or weaken the first-Owner bootstrap route or completion marker. This is a pre-live operational gate, not a prerequisite for local endpoint implementation or tests.
 
-A separately approved, independently reviewed and audited Owner-recovery design and private runbook must exist before any live first-Owner bootstrap. It must not reopen, reuse or weaken the first-Owner bootstrap route or completion marker. This is a pre-live operational gate, not a prerequisite for local endpoint implementation or tests. The recovery design itself remains unapproved and must be handled as a separate Owner decision/task.
+No recovery design is selected, approved or authorised by accepting this gate. `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned and requires its own separately approved scope before design work begins.
 
 ## 3. Implementation and operational gates
 
@@ -131,12 +130,12 @@ Before implementation is accepted:
 - Create a separate, narrowly scoped implementation task with one named implementer and a different reviewer.
 - Implement the migration/guard and local-only tests first; do not connect a bootstrap route until the guard passes.
 - Confirm identity claim validation matches SQLite code-point length, NUL and ASCII-whitespace constraints; reject ill-formed UTF-16; preserve and read back the exact subject without normalisation.
-- Resolve D-6 token age by explicit Owner decision.
+- Implement numeric `iat` enforcement and a maximum token age only after the Project Owner verifies and approves a value compatible with the actual Access session and re-authentication policy; the current verifier's missing-`iat`/maximum-age behaviour is an implementation gap.
 - Ensure production route code never passes the verifier's test-only options.keySet injection argument.
 - Refuse bootstrap if any admin_users row exists, regardless of role or status; use a plain conditional INSERT ... SELECT ... WHERE NOT EXISTS with no conflict clause.
 - Verify D1 batch write results and trailing SELECT postconditions; reconcile thrown/ambiguous batch outcomes before response or retry.
 - Require the approved Static Assets staging proof and measured Workers Free CPU below 10 ms before live use.
-- Obtain Owner acceptance of the separately reviewed/audited recovery design before live bootstrap.
+- Satisfy the accepted D-7 gate by obtaining a separately approved, independently reviewed and audited recovery design and private runbook before live bootstrap; recovery must never reopen first-Owner bootstrap.
 - Verify the Owner insert and completion event are atomic.
 - Test failure, concurrency, duplicate attempts and disabled-Owner scenarios.
 - Review the actual diff, test evidence and CI independently.
