@@ -149,10 +149,10 @@ The four decisions originally listed for Owner review have since been resolved b
 3. **Audit actor attribution:** the newly created Owner is recorded as the actor of `admin.bootstrap_completed`, explicitly identified as a bootstrap exception and not as approval by a pre-existing Owner (ADR-0002 D-3).
 4. **Route shutdown/removal:** after success, disable the bootstrap setting and remove the temporary allowlist immediately; remove the temporary route in a later reviewed change after normal Owner authentication and role lookup are verified (ADR-0002 D-4).
 
-The following decisions and operational gates remain outstanding:
+The D-6 and D-7 decisions are recorded; the following value and operational gates remain outstanding:
 
-- **D-6 — token age:** the Project Owner has not decided whether numeric `iat` and a maximum token age are required. If numeric `iat` is selected, reject values more than five seconds in the future, consistent with the verifier's configured clock tolerance. No maximum age is selected here.
-- **D-7 — Owner recovery:** a separately approved and independently reviewed recovery design and private runbook remain mandatory before live bootstrap. No recovery mechanism is selected or authorised.
+- **D-6 — token age (decision recorded 2026-12-01):** require numeric `iat`, reject values more than five seconds in the future consistent with `clockTolerance: 5`, and enforce a maximum token age. The maximum-age value remains unset pending verification against the actual Access session and re-authentication policy and separate Project Owner approval. The verifier does not yet implement the `iat` requirement or maximum age. An `iat` age limit measures token issuance age, not recent IdP login, because Access may renew an application token while the global session remains valid.
+- **D-7 — Owner recovery (gate accepted 2026-12-01):** a separately approved, independently reviewed and audited recovery design and private runbook must exist before live bootstrap; recovery must never reopen first-Owner bootstrap. No recovery design or mechanism is selected, approved or authorised. `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned.
 - Project Owner acceptance of the revised endpoint specification, Static Assets staging proof, measured Workers Free CPU margin and any required Access configuration approval remain separate gates.
 
 ## 8. Scope boundary

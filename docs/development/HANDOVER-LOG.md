@@ -851,3 +851,42 @@ Project Owner's separate merge decision is recorded in PR comment #7309681276 at
 ### Scope and continuing gates
 
 This reconciliation is limited to the task register, assignment ledger, handover log and specification status line 4. It does not accept the endpoint specification, change D-6/D-7, unblock or assign `STAGE4B-BOOTSTRAP-ENDPOINT`, or authorise application code, routes, SQL/migrations, tests, local/remote D1, Cloudflare configuration/secrets, deployment, billing or paid services. The revised specification remains unaccepted. The endpoint remains blocked and unassigned.
+
+## Handover 2026-12-01 — D-6 and D-7 Owner decisions recorded
+
+**Task:** `STAGE4B-D6-D7-DECISION-RECORD`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base:** `main@389f5b774ba9ec315a0f32479a22d3342f07855a`  
+**Branch:** `docs/stage4b-d6-d7-decisions`  
+**Pull request:** [#43 — docs(stage4b): record D-6 and D-7 decisions](https://github.com/Ituthema/-sa-opportunity-platform/pull/43)  
+**Authority:** Project Owner's completed decision block dated 2026-12-01.
+
+### Decisions
+
+- **D-6 — Option A selected:** the bootstrap request must require numeric `iat`, reject an `iat` more than five seconds in the future (matching `clockTolerance: 5`), and enforce a maximum token age. The maximum-age value is deliberately unset. Before implementation acceptance, the actual Cloudflare Access session and re-authentication policy must be verified and the value separately chosen and approved by the Project Owner.
+- **D-6 limitation:** an `iat` age limit measures time since application-token issuance, not recent identity-provider authentication. Cloudflare documents that Access automatically renews an expired application token while the global session remains valid and the user continues to pass policy, without IdP re-authentication. Cloudflare's documented defaults are 24 hours for application and global session durations; these defaults do not establish the settings on this account. Source: [Cloudflare Access session management](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/).
+- **Implementation gap:** the current verifier still accepts a token without `iat` and does not enforce a bootstrap-specific maximum age. No verifier code was changed. The implementation task must define and test the exact maximum-age boundary: equality with the approved maximum is accepted, greater age is rejected, and clock tolerance does not extend the maximum-age limit.
+- **D-7 — gate accepted:** before any live first-Owner bootstrap, a separately approved, independently reviewed and audited Owner-recovery design and private runbook must exist. Recovery must never reopen first-Owner bootstrap. No recovery design or mechanism is selected, approved or authorised; `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned and needs its own approved scope.
+
+### Continuing restrictions and verification limits
+
+- `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned. The revised endpoint specification remains unaccepted by the Project Owner.
+- No application code, verifier code, routes, SQL/migrations, tests, local or remote D1, Cloudflare dashboard checks/configuration, secrets, staging or production deployment, billing or paid services were changed or authorised.
+- No local tests were run for this documentation-only task. CI does not lint Markdown; passing CI cannot establish Markdown table integrity or specification correctness.
+- The seven-file scope is limited to the ADR, endpoint specification, bootstrap design, feasibility report (line 135 only), task register, assignment ledger and this handover log. Historical probe results and earlier handover entries are retained.
+- PR #42 was already merged at base `389f5b774ba9ec315a0f32479a22d3342f07855a`; its PR #41/K-1 to K-4 reconciliation is not repeated here.
+
+**Submission state:** Review required. Claude is asked to review the exact final diff and the complete endpoint specification against every item in section 10, “Specification acceptance”. The Project Owner retains the separate merge decision; this task does not authorise merging.
+
+### Review corrections — Q-1 to Q-4
+
+The initial PR #43 head `e073b638794c1a5a6af087b837dcce3a8b7b4887` was reviewed by Claude, which requested changes. The corrective commit addresses all four reported items in one documentation-only commit:
+
+- **Q-1:** corrected the PR #42 final-head SHA in the task register and assignment ledger to `81784fcfacd59a0d235cfd3af77b620ecd72309b`.
+- **Q-2:** updated the assignment ledger to state that S-1 to S-4 were merged in PR #41, rather than merely submitted.
+- **Q-3:** reconciled the PR #38 follow-up rows: S-1 to S-4 are complete through PR #41; D-6 Option A and D-7's pre-live recovery gate were recorded in PR #43. The D-6 maximum-age value and D-7 recovery design/runbook remain outstanding, and specification acceptance remains a separate Owner decision.
+- **Q-4:** clarified that the bootstrap handler validates numeric `iat`, the five-second future allowance and the approved maximum age immediately after successful shared-verifier execution, using verified claims. The shared verifier does not currently enforce this bootstrap-specific policy; the maximum-age value remains unset.
+
+No verifier/application code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services were changed. The original PR #43 CI result does not verify this corrective commit; exact-head CI and Claude re-review are required before any merge decision.
