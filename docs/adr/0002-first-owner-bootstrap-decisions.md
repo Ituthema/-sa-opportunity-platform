@@ -113,7 +113,7 @@ The actual Cloudflare dashboard must be checked before any configuration work. P
 
 The current verifier does not yet require `iat` or enforce a maximum token age; this remains an implementation gap. An `iat`-based maximum limits time since the application token was issued; it does **not** prove a recent identity-provider login. Cloudflare documents that an expired application token is automatically renewed while the global session remains valid and the user continues to pass Access policy, without identity-provider re-authentication. Cloudflare's documented defaults are 24 hours for both application and global session duration, but the actual account/application/policy settings must be checked before selecting a value; defaults are not evidence of this account's configuration. See [Cloudflare Access session management](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/).
 
-The five-second future-`iat` allowance is separate from the maximum-age limit. The exact maximum-age comparison boundary and whether clock tolerance applies to that comparison must be explicitly specified and tested in the implementation task after the value is approved; clock tolerance must not be assumed to extend the maximum age.
+The five-second future-`iat` allowance is separate from the maximum-age limit. The maximum-age comparison is inclusive: accept an age equal to the approved maximum and reject an age greater than it. Do not apply clock tolerance to extend the maximum-age limit. The implementation task must test both sides of this exact boundary after the Project Owner approves the value.
 
 ### D-7 — Owner-recovery gate before live bootstrap (accepted 2026-12-01)
 
