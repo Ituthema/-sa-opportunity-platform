@@ -622,11 +622,12 @@ Historical next action superseded by the merge recorded below. Preserve N-3 as a
 **Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude  
-**Status:** In progress; implementation branch created  
+**Status:** Review required; PR #41 opened; CI and independent review pending  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
 **Implementation branch:** `docs/stage4b-s1-s4-corrections`  
-**Pull request:** Pending  
+**Opening PR head:** `85ec9a27bcc094a1537d47300f93cb0e36221e3a`  
+**Pull request:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
 **Owner approval:** Both work packages approved on 2026-12-01, subject to the stated sequence and safeguards
 
 ### Prerequisite verification — PR #40
