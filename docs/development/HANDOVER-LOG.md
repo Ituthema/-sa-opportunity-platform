@@ -770,3 +770,44 @@ The findings below are a structured summary of Claude's report, not a verbatim t
 ### Corrective disposition
 
 The Project Owner requested that ChatGPT correct I-1 and the recommended I-2 to I-6 together in one commit on the existing PR #41 branch, including the omitted evidence-limitation line. The corrective revision remains documentation-only. A fresh Claude review of the new exact PR head and the Project Owner's separate merge decision are required. No endpoint implementation, SQL/migration, D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.
+
+
+## Handover 2026-12-01 — Claude independent re-review of PR #41: CHANGES REQUIRED (J-1 to J-3)
+
+**Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
+**PR:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Reviewed head:** `6c4baf62026d2abda2e13e4e7cc6d66652fb5440`  
+**Base:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
+**CI:** run #175 (`46631083757`) passed on the reviewed head.  
+**Verdict:** **CHANGES REQUIRED**. Claude's report was posted by the Project Owner as PR comment [#7309232360](https://github.com/Ituthema/-sa-opportunity-platform/pull/41#issuecomment-7309232360); it is not a GitHub review submission.
+
+### Required finding
+
+- **J-1 (Medium) — `docs/development/TASK-REGISTER.md`, PR #40 coordination row, Reviewer cell:** the prior wording falsely stated that Claude's pre-merge re-review was supplied in conversation and posted manually by the Owner. PR #40 has no reviews; comment #7293305424 was a review request and comment #7307085674 was a separate post-merge note, posted after the 2026-12-01T07:30:29Z merge. Correct the cell to identify the pre-merge re-review of `e93407ec4707ee7b125afd00496e0da81116b937` as supplied in conversation and not submitted to GitHub, and identify comment #7307085674 separately as the post-merge note.
+
+### Recommended same-commit corrections
+
+| ID | Location | Correction |
+|---|---|---|
+| J-2 | Same PR #40 task row | Call `e93407e...` the previously reviewed head, distinguish merged final head `084d581...`, state N-3 remains non-blocking and N-4 was corrected in PR #41, and remove the stale instruction not to merge a row already marked Merged. |
+| J-3 | `TASK-REGISTER.md` and `AGENT-ASSIGNMENTS.md` status wording | Replace stale H-1 to H-7 / changes-required-pending-correction descriptions with wording that remains accurate after PR #41 merge: S-1 to S-4 corrections are Owner-approved and submitted in PR #41; review history is in this handover; any merge requires exact-final-head review and the Owner's separate decision. |
+
+### Prior findings and acceptance
+
+Claude reported I-1 to I-6 resolved on head `6c4baf62026d2abda2e13e4e7cc6d66652fb5440`. S-1 to S-4 and Work package A were met. Work package B was not met because J-1 contradicted the earlier PR40-P1 correction. J-2 and J-3 were recommended as non-blocking same-commit improvements.
+
+### Verification and limits
+
+- CI run #175 passed on exact reviewed head `6c4baf62026d2abda2e13e4e7cc6d66652fb5440`.
+- Nine Markdown files against `main`; tables parsed without stray rows or column mismatches; full SHAs resolved.
+- No local tests were run; CI does not lint Markdown.
+- Conversation-only Owner approvals and earlier verdicts were not independently verified.
+- Claude noted that the I-1 text adopted wording it proposed, reducing independence of that check; the future-`iat` and reconciliation rules remain specification text only, not implemented or tested.
+- Design G permits at most one successful bootstrap marker; it does not guarantee a sole Owner.
+- D-6 and D-7 remain open; the endpoint remains blocked and unassigned; the specification is not accepted. M-1 remains outside scope and requires separate Owner approval.
+
+### Corrective disposition
+
+The Project Owner assigned ChatGPT to correct J-1 and the recommended J-2/J-3 together in one commit on the existing PR #41 branch. After the corrective commit, wait for CI on the exact new head and request the Project Owner's re-review of that head. Do not merge without the Project Owner's separate decision. No endpoint implementation, SQL/migration, D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.
