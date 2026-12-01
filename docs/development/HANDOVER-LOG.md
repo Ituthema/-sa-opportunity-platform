@@ -879,3 +879,14 @@ This reconciliation is limited to the task register, assignment ledger, handover
 - PR #42 was already merged at base `389f5b774ba9ec315a0f32479a22d3342f07855a`; its PR #41/K-1 to K-4 reconciliation is not repeated here.
 
 **Submission state:** Review required. Claude is asked to review the exact final diff and the complete endpoint specification against every item in section 10, “Specification acceptance”. The Project Owner retains the separate merge decision; this task does not authorise merging.
+
+### Review corrections — Q-1 to Q-4
+
+The initial PR #43 head `e073b638794c1a5a6af087b837dcce3a8b7b4887` was reviewed by Claude, which requested changes. The corrective commit addresses all four reported items in one documentation-only commit:
+
+- **Q-1:** corrected the PR #42 final-head SHA in the task register and assignment ledger to `81784fcfacd59a0d235cfd3af77b620ecd72309b`.
+- **Q-2:** updated the assignment ledger to state that S-1 to S-4 were merged in PR #41, rather than merely submitted.
+- **Q-3:** reconciled the PR #38 follow-up rows: S-1 to S-4 are complete through PR #41; D-6 Option A and D-7's pre-live recovery gate were recorded in PR #43. The D-6 maximum-age value and D-7 recovery design/runbook remain outstanding, and specification acceptance remains a separate Owner decision.
+- **Q-4:** clarified that the bootstrap handler validates numeric `iat`, the five-second future allowance and the approved maximum age immediately after successful shared-verifier execution, using verified claims. The shared verifier does not currently enforce this bootstrap-specific policy; the maximum-age value remains unset.
+
+No verifier/application code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services were changed. The original PR #43 CI result does not verify this corrective commit; exact-head CI and Claude re-review are required before any merge decision.
