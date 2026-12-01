@@ -132,7 +132,7 @@ The role matrix does not change. Enforcement depends on editorial tables that do
 
 ## 7. Decision status
 
-The Owner decisions on bootstrap direction, current guard design, audit actor and temporary-route shutdown are recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md). The token-age policy is not yet decided; see ADR-0002 D-6.
+The Owner decisions on bootstrap direction, current guard design, audit actor and temporary-route shutdown are recorded in [ADR-0002](adr/0002-first-owner-bootstrap-decisions.md). D-6 Option A is recorded: require numeric `iat`, reject values more than five seconds in the future and enforce a maximum token age; the maximum-age value remains pending verification against the actual Access session/re-authentication policy and Project Owner approval. An `iat` age limit does not prove recent IdP login because Access can renew application tokens while the global session remains valid. D-7's pre-live recovery gate is accepted; the recovery design/runbook itself remains unselected, unapproved and unauthorised.
 
 - The current Owner-selected mechanism is Design G: a success-scoped completion marker in `admin_audit_events`, implemented by migrations 0003 and 0004. Design G is not the separate Option E guard table and does not enforce a sole-Owner database invariant.
 - The single-Owner separation-of-duties exception remains undecided. Option 2 in section 6 is a recommendation only and has not been selected.
