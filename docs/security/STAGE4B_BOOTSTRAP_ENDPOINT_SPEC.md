@@ -1,7 +1,7 @@
 # Stage 4B — First-Owner Bootstrap Endpoint Specification
 
 - **Task ID:** `STAGE4B-BOOTSTRAP-ENDPOINT-SPEC`
-- **Status:** Owner-approved S-1 to S-4 documentation corrections are being reconciled under `DOCS-STAGE4B-S1-S4-CORRECTIONS`; Project Owner acceptance has not been granted.
+- **Status:** S-1 to S-4 documentation corrections merged in PR #41; Project Owner acceptance has not been granted.
 - **Specification owner:** ChatGPT
 - **Independent reviewer:** Claude (risk-based mandatory review; reviewer must not implement this specification)
 - **Verified source baseline:** `main@4dce52169533a1e6876a46ddab0c464b11903a25` (PR #37 merge)
