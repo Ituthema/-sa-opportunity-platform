@@ -622,7 +622,7 @@ Historical next action superseded by the merge recorded below. Preserve N-3 as a
 **Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude  
-**Status:** Changes required; Claude's independent review returned H-1 to H-7; corrective changes are being made on the same PR branch and require re-review  
+**Status:** Corrective changes for H-1 to H-7 and H-8/M-2 to M-4 committed on the same PR branch; exact-head CI and Claude re-review pending  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
 **Implementation branch:** `docs/stage4b-s1-s4-corrections`  
