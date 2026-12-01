@@ -72,7 +72,7 @@ Required constraints:
 Account lifecycle:
 
 - After the first Owner exists, provision additional accounts through a future protected Owner-only operation.
-- **Bootstrap requirements (Owner-approved 2026-11-29; the mechanism is not yet selected).** The first Owner is a bootstrap exception because no active Owner exists to approve activation. The bootstrap mechanism must be separately designed and approved; it must bind only to a freshly verified issuer/subject, require an explicit operator-controlled action, create the initial Owner as active, and write an audit event in the same transaction. It must not be an open public endpoint, automatic first-login registration, hard-coded identity or migration containing a real identity.
+- **Bootstrap requirements and selected mechanism.** The first Owner is a bootstrap exception because no active Owner exists to approve activation. The Owner selected Design G on 2026-11-30: a success-scoped `admin.bootstrap_completed` audit marker protected by a partial unique index and triggers, implemented in migrations 0003/0004. The endpoint must bind only to a freshly verified issuer/subject, require an explicit operator-controlled action, create the initial Owner as active, and write the Owner plus completion event in one atomic D1 batch. Design G guarantees at most one successful completion marker; it does not independently enforce a sole-Owner invariant or prove that the marked Owner was first. No public registration, automatic first-login registration, hard-coded identity or real identity in a migration is permitted. Endpoint implementation and live use remain separately gated.
 - Every subsequently provisioned account starts disabled; an active Owner explicitly activates it after confirming the intended issuer, subject, email and role.
 - Role changes and activation/deactivation require an Owner permission check and an audit event in the same transaction.
 - Deactivation takes effect on the next protected request because account status is checked on every request.
@@ -198,7 +198,7 @@ This design originally required the decisions below before any SQL was written. 
 
 | Decision | Current proposal | Owner decision status |
 |---|---|---|
-| Initial owner provisioning | One controlled bootstrap process; no real identity in public docs or migrations | Requirements in section 3.1 approved 2026-11-29; select and review the mechanism before implementation |
+| Initial owner provisioning | One controlled bootstrap process; no real identity in public docs or migrations | Design G selected by the Owner on 2026-11-30 and implemented by migrations 0003/0004; endpoint implementation and live use remain separately gated |
 | Role matrix | Use the Owner / Editor / Reviewer matrix in section 3.2 | Approved as written 2026-11-29 |
 | Separation of duties | A reviewer should not approve their own draft where practical | Rule approved 2026-11-29; single-Owner exception not yet defined |
 | New account activation | Provision disabled, then Owner activates | Approve |
@@ -214,7 +214,7 @@ No actual owner email, provider subject, Access team domain, audience identifier
 
 - [ ] Owner has reviewed and approved the identity key and account lifecycle.
 - [x] Owner has approved or amended the fixed role set and complete permission matrix (2026-11-29).
-- [ ] Owner has decided the initial owner bootstrap mechanism (requirements approved 2026-11-29; mechanism not selected).
+- [x] Owner selected Design G for the first-Owner completion marker on 2026-11-30; migrations 0003/0004 are merged and locally validated. Endpoint implementation and live-use gates remain outstanding.
 - [ ] Owner has approved audit scope, append-only application behaviour and retention decision.
 - [ ] Session/revocation responsibilities are documented consistently with ADR-0001.
 - [ ] The final logical model has been checked against the actual current migration chain before SQL work is proposed.
