@@ -9,7 +9,7 @@
 
 Translate the approved Stage 4B logical model into a concrete, reviewable proposal for a future local D1 migration. This document describes the intended schema shape, constraints, indexes, migration sequence and test evidence. It is not an executable migration and does not authorise application code, local D1 writes, remote D1 access, Cloudflare configuration or deployment.
 
-The current migration chain was inspected on `main`: it contains only `migrations/0001_initial_opportunities.sql`, which creates the existing `opportunities` table and three indexes. The next migration number would therefore be `0002` if the chain remains unchanged at implementation time. Recheck the branch and migration directory immediately before writing SQL; do not rely on this proposed number if another migration has since been added.
+At the time this proposal was originally written, the inspected migration chain contained only `migrations/0001_initial_opportunities.sql`; that statement and the tentative `0002` numbering below are historical and are superseded. The current chain contains `0001_initial_opportunities.sql`, `0002_admin_users_and_audit_events.sql`, `0003_bootstrap_completion_guard.sql` and `0004_admin_audit_events_without_rowid.sql`. Any future migration number must be selected only after rechecking the active branch and migration directory immediately before implementation; do not rely on the original `0002` proposal.
 
 ## 2. Scope
 
