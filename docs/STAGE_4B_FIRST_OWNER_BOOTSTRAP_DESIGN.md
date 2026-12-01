@@ -141,12 +141,20 @@ The following must be completed before any live bootstrap:
 6. Complete local-only tests for success, wrong identity, missing/malformed JWT, wrong issuer/audience, expired JWT, missing configuration, repeated request, concurrent request, audit failure, rollback and disabled bootstrap.
 7. Obtain explicit approval for any Cloudflare Access configuration, remote D1 migration, secret creation, or deployment. This design document grants none of those permissions.
 
-## 7. Open decisions for Owner review
+## 7. Decision status and remaining Owner gates
 
-- Approve or reject the temporary Access-protected, exact-subject-allowlisted bootstrap direction.
-- Approve the database-enforced one-time guard candidate (unique partial index on the bootstrap-completion audit action), subject to D1 compatibility tests.
-- Approve whether the new Owner is recorded as the actor of `admin.bootstrap_completed`, with explicit bootstrap semantics, or whether the audit model needs a separate system-initiated actor convention.
-- Decide whether the temporary bootstrap route should be removed after successful use or retained in permanently disabled, database-guarded form.
+The four decisions originally listed for Owner review have since been resolved by the Owner and are superseded by ADR-0002:
+
+1. **Access-protected exact-identity bootstrap direction:** approved as the design direction in ADR-0002 D-1. This does not authorise Access configuration, secrets or deployment.
+2. **Database one-time guard:** Design G was selected on 2026-11-30 and implemented through migrations 0003/0004. It protects one successful completion marker; it is not a universal sole-Owner database invariant.
+3. **Audit actor attribution:** the newly created Owner is recorded as the actor of `admin.bootstrap_completed`, explicitly identified as a bootstrap exception and not as approval by a pre-existing Owner (ADR-0002 D-3).
+4. **Route shutdown/removal:** after success, disable the bootstrap setting and remove the temporary allowlist immediately; remove the temporary route in a later reviewed change after normal Owner authentication and role lookup are verified (ADR-0002 D-4).
+
+The following decisions and operational gates remain outstanding:
+
+- **D-6 — token age:** the Project Owner has not decided whether numeric `iat` and a maximum token age are required. If numeric `iat` is selected, reject values more than five seconds in the future, consistent with the verifier's configured clock tolerance. No maximum age is selected here.
+- **D-7 — Owner recovery:** a separately approved and independently reviewed recovery design and private runbook remain mandatory before live bootstrap. No recovery mechanism is selected or authorised.
+- Project Owner acceptance of the revised endpoint specification, Static Assets staging proof, measured Workers Free CPU margin and any required Access configuration approval remain separate gates.
 
 ## 8. Scope boundary
 
