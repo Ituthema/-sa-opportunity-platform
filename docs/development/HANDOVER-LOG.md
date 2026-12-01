@@ -521,7 +521,7 @@ This task changes only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-
 
 - Initial PR #39 review: **CHANGES REQUIRED (C-1 to C-3)**.
   - **C-1:** PR #39 task status was incorrectly recorded as In progress after submission; correct all three records to Review required.
-  - **C-2:** stale pre-merge head `199d2370…` was recorded; replace it with the final merged PR head `55e415095786e49e64d4178338b81ae948c8f83e` (the earlier review examined head `2910633514107a958ffe4da7005d27af0f6c64b8`).
+  - **C-2:** the initial PR #39 handover used stale pre-merge head `199d2370b847cf47d58633cd5202e8f37c5c624e`. The post-merge correction recorded the final PR #39 head as `55e415095786e49e64d4178338b81ae948c8f83e`; the earlier review examined head `2910633514107a958ffe4da7005d27af0f6c64b8`.
   - **C-3:** the assignment ledger retained a stale STAGE4B-BOOTSTRAP-ENDPOINT-SPEC entry describing the PR #38 corrective documentation task as active after PR #38 had merged; update/remove that stale status.
 - Re-review at final head `55e415095786e49e64d4178338b81ae948c8f83e`: **APPROVE — records-only**.
 - Both reviews were supplied in conversation and were pre-merge. Neither was submitted to GitHub because Claude had no review-write permission. Do not represent either as a GitHub review record.
@@ -589,13 +589,13 @@ This is documentation-only and changes only `TASK-REGISTER.md`, `AGENT-ASSIGNMEN
 
 **Verdict: APPROVE (records-only).**
 
-The Project Owner supplied Claude's completed independent re-review in conversation and posted it manually. This is a comment review, not a GitHub formal approval or review submission; Claude had no write permission.
+The Project Owner supplied Claude's pre-merge independent re-review in conversation. It was not submitted as a GitHub review, and no PR review submission recording that approval was found. A distinct post-merge Claude review note was posted manually by the Project Owner as PR #40 comment [#7307085674](https://github.com/Ituthema/-sa-opportunity-platform/pull/40#issuecomment-7307085674); that note explicitly states the final head had not been reviewed before merge.
 
 - Findings **F-1 to F-4** are fixed.
 - Improvements **N-1 and N-2** are incorporated.
 - No blocking issues were identified.
 - **N-3 (non-blocking):** the R-2 status wording is unchanged; this was outside the corrective scope.
-- **N-4 (low):** `docs/development/HANDOVER-LOG.md` line 524's C-2 note says the stale head was to be replaced with `55e415095786e49e64d4178338b81ae948c8f83e`. The PR #39 correction actually recorded “final head recorded after merge”; PR #40 supplies the full SHA. The stale SHA `199d2370b847cf47d58633cd5202e8f37c5c624e` is also abbreviated in that historical note. This remains a low, non-blocking observation and was not changed in the corrective scope.
+- **N-4 (low; corrected by DOCS-STAGE4B-S1-S4-CORRECTIONS):** the historical C-2 note now records the full stale pre-merge SHA `199d2370b847cf47d58633cd5202e8f37c5c624e` and distinguishes it from the actual merged PR #39 head `55e415095786e49e64d4178338b81ae948c8f83e`. The earlier review examined `2910633514107a958ffe4da7005d27af0f6c64b8`.
 
 ### Verification reported by Claude
 
@@ -610,8 +610,62 @@ The exact-head CI result was also checked against GitHub Actions: run #157 compl
 
 ### Scope, status and decision boundary
 
-PR #40 remains open and unmerged. This re-review approval applies only to the exact head above and only to the records-only scope. It is not a Project Owner merge approval. The Project Owner retains final authority over whether and when PR #40 is merged. No specification, application, SQL/migration, test, remote D1, Cloudflare configuration/secrets, deployment, billing or paid-service work is authorised by this review record.
+At the time this handover entry was written, PR #40 was awaiting the Project Owner's merge decision. It was later merged on 2026-12-01T07:30:29Z as `c01cbcac3156e515f602647fe2bc79ea9ec58868` from final head `084d58141e9e3fbfb387091cd89941dd87fd7b67`. Claude's pre-merge approval applied only to the earlier head `e93407ec4707ee7b125afd00496e0da81116b937`; the final head was not reviewed pre-merge. See the subsequent post-merge handover below for exact evidence and findings. No specification acceptance, endpoint implementation, SQL/migration, remote D1, Cloudflare configuration/secrets, deployment, billing or paid-service approval is implied.
 
 ### Next handover
 
-Await the Project Owner's separate merge decision. Do not merge PR #40 or broaden its scope based on Claude's records-only approval. Preserve the N-3 and N-4 observations as non-blocking review notes; any changes beyond the already approved corrective scope require separate coordination.
+Historical next action superseded by the merge recorded below. Preserve N-3 as a non-blocking observation; N-4's SHA wording is corrected in the subsequent approved documentation task.
+
+
+## Handover 2026-12-01 — DOCS-STAGE4B-S1-S4-CORRECTIONS started
+
+**Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Status:** In progress; implementation branch created  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
+**Implementation branch:** `docs/stage4b-s1-s4-corrections`  
+**Pull request:** Pending  
+**Owner approval:** Both work packages approved on 2026-12-01, subject to the stated sequence and safeguards
+
+### Prerequisite verification — PR #40
+
+- PR #40 merged at `2026-12-01T07:30:29Z` as `c01cbcac3156e515f602647fe2bc79ea9ec58868`.
+- Final PR #40 head: `084d58141e9e3fbfb387091cd89941dd87fd7b67`.
+- Exact-final-head CI run [#46598476689](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46598476689), run #158, completed successfully.
+- Claude's pre-merge **APPROVE (records-only)** was supplied in conversation for earlier head `e93407ec4707ee7b125afd00496e0da81116b937`; it was not submitted as a GitHub review and did not cover final head `084d581...`.
+- Claude's separate post-merge review note is PR #40 comment [#7307085674](https://github.com/Ituthema/-sa-opportunity-platform/pull/40#issuecomment-7307085674). It identified three corrective findings:
+  - **PR40-P1:** the coordination records inaccurately said the pre-merge re-review was posted manually; no such pre-merge review/comment was found. Distinguish the conversation-supplied pre-merge verdict from the separate post-merge comment.
+  - **PR40-P2:** the merged records still described PR #40 as open/unmerged and awaiting the Owner decision.
+  - **PR40-P3:** verification reporting omitted limits and evidence, including the C-1 to C-3 finding record, prior conversation verdicts/Owner approvals and PR #39 CI run #152. Record what is verifiable and clearly distinguish GitHub evidence from conversation-supplied decisions.
+- Claude's post-merge note verified three coordination Markdown files only, Markdown tables parse, CI #158 passed on the final head, and no local tests were run.
+
+### Work package A — approved S-1 to S-4 corrections
+
+1. **S-1 — gate order:** evaluate the bootstrap feature gate before the method gate. Disabled means 404 with no D1 access and no route-method disclosure.
+2. **S-2 — future `iat`:** if the Owner's still-open D-6 decision selects numeric `iat`, reject a value more than five seconds in the future, matching the verifier's configured `clockTolerance: 5`. Do not decide whether `iat` is required or choose a maximum age in this task.
+3. **S-3 — stale design records:** reconcile the roadmap's migration-chain description, logical/schema design bootstrap-mechanism status, original bootstrap design's superseded open-decision list and ADR-0002 formatting/decision consistency with the selected and implemented Design G.
+4. **S-4 — ambiguous D1 timeout:** a single reconciliation read finding neither row is not proof of rollback. Require a deliberate delay, a second reconciliation read and operator review before any retry is considered; no automatic retry. Partial, failed, inconsistent or indeterminate states stop for controlled investigation.
+
+### Work package B — records reconciliation
+
+- **PR37-P1:** preserve the historical fact that PR #37 merged without a submitted pre-merge review; Claude's review was post-merge. This process failure cannot be retroactively undone.
+- **PR37-P2:** verify and preserve one correct `In progress` status definition and one `Review required` definition; do not introduce duplicates.
+- **PR37-P3:** ensure the task register, assignment ledger and handover accurately record PR #37/38/39 outcomes and evidence without stale open/review-pending states.
+- **PR40-P1 to PR40-P3:** correct the review-attribution, merged-status and verification-completeness errors described above.
+- **N-4:** correct the historical C-2 note to distinguish the full stale PR #39 SHA from the final merged PR #39 head.
+- Preserve PR #40's actual merge evidence and the limits of the Claude review/CI evidence. Keep N-3 as a non-blocking observation.
+
+### Acceptance criteria
+
+- S-1 to S-4 are implemented in the relevant specification/design documents without changing the D-6/D-7 decisions.
+- Design G is consistently identified as selected and implemented through migrations 0003/0004; its limited guarantee is not overstated.
+- PR #37 and PR #40 review/merge histories distinguish pre-merge and post-merge reviews, GitHub submissions and conversation-supplied reports.
+- PR #40 merge commit, final head, merge time and exact-head CI #158 are recorded accurately.
+- The task register and assignment ledger identify one implementation owner and independent reviewer; the final PR diff remains documentation-only.
+- Claude independently reviews the exact final PR head; Project Owner reviews and separately decides whether to merge.
+
+### Scope and safeguards
+
+Only Markdown documentation is in scope. No application code, routes, SQL/migrations, tests, local or remote D1, Cloudflare Access configuration, secrets/environment settings, staging or production deployment, billing or paid services. No endpoint implementation or live bootstrap is authorised. D-6 token-age and D-7 Owner-recovery remain open; `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned. The Owner's acceptance of the revised endpoint specification remains outstanding.
