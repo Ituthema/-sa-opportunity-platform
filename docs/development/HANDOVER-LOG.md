@@ -644,7 +644,6 @@ Historical next action superseded by the merge recorded below. Preserve N-3 as a
 - **Review and approval limits:** Claude's initial PR #39 verdict was CHANGES REQUIRED (C-1 to C-3), followed by APPROVE (records-only) on the final PR #39 head; both were supplied in conversation, not submitted as GitHub reviews. Claude's PR #40 pre-merge APPROVE (records-only) applied only to `e93407ec4707ee7b125afd00496e0da81116b937`, was supplied in conversation and not submitted as a GitHub review. The final PR #40 head `084d581...` was not reviewed before merge; comment #7307085674 is a separate post-merge review note.
 - **Owner decisions:** the PR #40 body records Owner approval of F-1 to F-4 plus N-1/N-2 corrections; the Owner separately approved S-1 to S-4 for a later documentation-only PR on 2026-11-30 and approved both work packages in DOCS-STAGE4B-S1-S4-CORRECTIONS on 2026-12-01. These approvals are not GitHub review submissions.
 - **Verification limits:** Claude's post-merge note reports three coordination Markdown files only, valid Markdown tables, exact-head CI #158 success and no local tests. Do not imply that the CI run validates local D1, production, deployment or operational behaviour.
-- Claude's post-merge note verified three coordination Markdown files only, Markdown tables parse, CI #158 passed on the final head, and no local tests were run.
 
 ### Work package A — approved S-1 to S-4 corrections
 
