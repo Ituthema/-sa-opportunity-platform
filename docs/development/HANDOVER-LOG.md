@@ -622,7 +622,7 @@ Historical next action superseded by the merge recorded below. Preserve N-3 as a
 **Task:** `DOCS-STAGE4B-S1-S4-CORRECTIONS`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude  
-**Status:** Review required; PR #41 opened; CI and independent review pending  
+**Status:** Changes required; Claude's independent review returned H-1 to H-7; corrective changes are being made on the same PR branch and require re-review  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
 **Implementation branch:** `docs/stage4b-s1-s4-corrections`  
@@ -674,3 +674,55 @@ Historical next action superseded by the merge recorded below. Preserve N-3 as a
 ### Scope and safeguards
 
 Only Markdown documentation is in scope. No application code, routes, SQL/migrations, tests, local or remote D1, Cloudflare Access configuration, secrets/environment settings, staging or production deployment, billing or paid services. No endpoint implementation or live bootstrap is authorised. D-6 token-age and D-7 Owner-recovery remain open; `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned. The Owner's acceptance of the revised endpoint specification remains outstanding.
+
+## Handover 2026-12-01 — Claude independent review of PR #41: CHANGES REQUIRED
+
+**PR:** [#41 — docs(stage4b): correct S-1 to S-4 and reconcile PR records](https://github.com/Ituthema/-sa-opportunity-platform/pull/41)  
+**Reviewed head:** `7aec98ca3c5f78b1386bb017e19fcc80c09b225e`  
+**Base:** `main@c01cbcac3156e515f602647fe2bc79ea9ec58868`  
+**Reviewer:** Claude; written by Claude and posted through the Project Owner's account. This is not a GitHub approval or formal review submission.  
+**Verdict:** **CHANGES REQUIRED**. The review applies only to the exact head above; any new commit requires a new independent review.
+
+### Required findings — recorded from Claude's report
+
+| ID | Severity | Location | Finding and required correction |
+|---|---|---|---|
+| H-1 | Blocking | `docs/development/TASK-REGISTER.md` line 41 | A blank line split the active task table, causing only 13 rows to parse while the final five rendered as raw text. Remove the blank line and restore the PR #40 task row in that position. |
+| H-2 | Blocking | `docs/development/HANDOVER-LOG.md` line 645 | The statement that PR #40's body records Owner approval of F-1 to F-4 and N-1/N-2 was unsupported. Cite PR #40 comment #7293305424, which says the corrective scope addresses F-1 to F-4 and incorporates approved optional improvements N-1/N-2. |
+| H-3 | Required | `HANDOVER-LOG.md` lines 642-646 | PR40-P3 omitted the fact that the original C-1 to C-3 review text, earlier conversation verdicts, Owner approvals and run #152 were not verified at the time of Claude's post-merge note. Record that limitation; run #152 was subsequently confirmed during this review. |
+| H-4 | Required | `docs/STAGE_4B_ADMIN_DATA_DESIGN.md` lines 75, 201, 217; `docs/STAGE_4B_ADMIN_SCHEMA_IMPLEMENTATION_PROPOSAL.md` line 161 | S-3 edits removed the 2026-11-29 Owner approval of bootstrap requirements and explicit prohibition on an open public endpoint. Preserve the dated requirements approval and prohibition, adding the later Design G selection/status beside them. |
+| H-5 | Required | `docs/STAGE_4B_FIRST_OWNER_BOOTSTRAP_DESIGN.md` lines 3, 41, 62-64, 112, 139 | Section 7 marked decisions resolved while earlier sections still described a proposal, no guard, a candidate guard, route retention and approvals already given. Mark sections 4-6 as historical/superseded by ADR-0002 and section 7, or correct each inconsistency. |
+| H-6 | Required | `TASK-REGISTER.md` lines 42, 44; `AGENT-ASSIGNMENTS.md` lines 14, 39 | S-1 to S-4 were still described as awaiting a future/separate PR or pending implementation. State that they are submitted in PR #41 and awaiting review. |
+| H-7 | Required | `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` line 158 | The response for two reconciliation reads both finding neither row was undefined, and the handler cannot wait for operator review before responding. Return generic indeterminate, do not retry, and require operator review after the response; set and test the delay at implementation. |
+
+### Non-blocking notes
+
+- **H-8:** restore `COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION` as a Merged row in the active task table, retaining dependencies, acceptance criteria and N-3. A shorter completed row alone dropped this information.
+- **M-1:** `docs/AI_AGENT_COORDINATION.md` line 139 still describes bootstrap decisions as open. It is outside PR #41's approved file list; no edit is authorised without separate Owner approval.
+- **M-2:** add specification tests for disabled plus non-POST returning 404 without `Allow`, future `iat` if D-6 selects it, and a first empty reconciliation read followed by a second read finding rows.
+- **M-3:** clarify that missing required configuration returns 404 before method/origin gates, consistently with the feature-first ordering.
+- **M-4:** correct the reference to a 'subsequent post-merge handover' because no entry has that exact title.
+
+### Claude's acceptance assessment
+
+- S-1 gate order: met.
+- S-2 conditional future `iat`: met; D-6 remains undecided.
+- S-3 stale records: partly met (H-4 and H-5).
+- S-4 ambiguous timeout: partly met (H-7).
+- PR40-P1, PR40-P2 and N-4: met.
+- PR40-P3: not met (H-3).
+- PR #37 history and one each of `In progress` / `Review required`: met.
+- Work package A: **not met**. Work package B: **not met** (H-1, H-2, H-3, H-6).
+
+### Verification and residual-risk notes
+
+- Claude verified nine Markdown files only; no code, SQL or test changes were present.
+- CI run #163 (`46621618541`) passed on reviewed head `7aec98ca3c5f78b1386bb017e19fcc80c09b225e`; CI #158 (`46598476689`) passed on PR #40 final head `084d581...`; CI #152 (`46514582538`) passed on PR #39 final head `55e4150...`.
+- No local tests were run. CI did not detect the Markdown table break.
+- The verifier sets `clockTolerance: 5` and no `maxTokenAge`; future-`iat` library behaviour was not tested.
+- D-6 and D-7 remain open; the endpoint remains blocked; the specification remains unaccepted.
+- The Project Owner retains the merge decision. Any corrective commit must receive a fresh independent review of its exact new head.
+
+### Corrective disposition
+
+ChatGPT is retaining implementation ownership and will correct H-1 to H-7 in this same documentation-only PR, restore H-8, and address M-2 to M-4 where they are directly within the approved specification/record scope. M-1 is excluded pending separate Owner approval. No application code, routes, SQL/migrations, tests, local/remote D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised.
