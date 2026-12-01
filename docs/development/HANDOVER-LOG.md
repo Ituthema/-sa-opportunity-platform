@@ -860,6 +860,7 @@ This reconciliation is limited to the task register, assignment ledger, handover
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base:** `main@389f5b774ba9ec315a0f32479a22d3342f07855a`  
 **Branch:** `docs/stage4b-d6-d7-decisions`  
+**Pull request:** [#43 — docs(stage4b): record D-6 and D-7 decisions](https://github.com/Ituthema/-sa-opportunity-platform/pull/43)  
 **Authority:** Project Owner's completed decision block dated 2026-12-01.
 
 ### Decisions
