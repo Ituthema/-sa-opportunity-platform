@@ -450,7 +450,7 @@ This follow-up is documentation-only. No application code, verifier code, routes
 **Base branch / SHA:** `main@10c41d1b11eb3082e8805f5c2f609d0117db65be`  
 **Branch:** `docs/reconcile-pr37-pr38-postmerge-review`  
 **Pull request:** [#39 — reconcile PR37 and PR38 post-merge review](https://github.com/Ituthema/-sa-opportunity-platform/pull/39)  
-**PR head reference:** final head recorded after merge  
+**PR head reference:** `55e415095786e49e64d4178338b81ae948c8f83e`  
 **Claude review:** Supplied in conversation on 2026-11-30; post-merge only, not submitted to GitHub
 
 ### Verified PR #38 evidence
@@ -496,3 +496,122 @@ This task changes only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-
 - Obtain Project Owner acceptance or amendments to the revised specification and an explicit D-6 token-age decision.
 - Create the separate D-7 recovery-design task only after the Project Owner approves its scope.
 - Keep the endpoint task blocked and unassigned until its specification and required gates are accepted.
+
+
+## Handover 2026-11-30 — PR #39 post-merge records reconciliation
+
+**Task:** `COORD-PR37-PR38-POSTMERGE-REVIEW-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Status:** Merged; records-only review approved  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main@10c41d1b11eb3082e8805f5c2f609d0117db65be` (PR #39 base; PR #38 merge commit)  
+**Implementation branch:** `docs/reconcile-pr37-pr38-postmerge-review`  
+**Pull request:** [#39 — reconcile PR37 and PR38 post-merge review](https://github.com/Ituthema/-sa-opportunity-platform/pull/39)  
+**Final PR head:** `55e415095786e49e64d4178338b81ae948c8f83e`  
+**Merge commit:** `8d8e191aec8180c76ed61005f7517b2c623e280d`  
+**Merged at:** `2026-11-30T21:47:09Z`
+
+### Verified GitHub evidence
+
+- PR #39 is closed and merged; current `main` was verified at the merge commit.
+- CI run [#46514582538](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46514582538), workflow run #152, completed successfully. Its `head_sha` exactly matches `55e415095786e49e64d4178338b81ae948c8f83e`.
+
+### Claude review record
+
+- Initial PR #39 review: **CHANGES REQUIRED (C-1 to C-3)**.
+  - **C-1:** PR #39 task status was incorrectly recorded as In progress after submission; correct all three records to Review required.
+  - **C-2:** stale pre-merge head `199d2370…` was recorded; replace it with the final merged PR head `55e415095786e49e64d4178338b81ae948c8f83e` (the earlier review examined head `2910633514107a958ffe4da7005d27af0f6c64b8`).
+  - **C-3:** the assignment ledger retained a stale STAGE4B-BOOTSTRAP-ENDPOINT-SPEC entry describing the PR #38 corrective documentation task as active after PR #38 had merged; update/remove that stale status.
+- Re-review at final head `55e415095786e49e64d4178338b81ae948c8f83e`: **APPROVE — records-only**.
+- Both reviews were supplied in conversation and were pre-merge. Neither was submitted to GitHub because Claude had no review-write permission. Do not represent either as a GitHub review record.
+
+### Scope and disposition
+
+- PR #39 changed only `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md` and `docs/development/HANDOVER-LOG.md`.
+- The PR #39 task status is **Merged**.
+- No specification or design text was changed in PR #39.
+- Project Owner separately approved S-1 to S-4 specification text corrections on 2026-11-30. They are excluded from PR #39 and must be prepared in a separate documentation-only PR from the then-current `main`, with Claude reviewing the actual diff before merge.
+- D-6 token-age and D-7 Owner-recovery remain open decisions. `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned.
+- No endpoint implementation, application code, SQL/migration, tests, remote D1, Cloudflare configuration/secrets, deployment, billing or paid services are authorised by this records reconciliation.
+
+### Next handover
+
+Prepare the separately Owner-approved S-1 to S-4 text corrections in a distinct documentation-only task/branch from current `main`. Preserve D-6, D-7 and the endpoint block. Claude must independently review the actual correction PR before any merge; the Project Owner retains merge authority.
+
+## Handover 2026-11-30 — PR #40 corrective records reconciliation
+
+**Task:** `COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Status:** Review required; corrective changes implemented, independent re-review pending  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main@8d8e191aec8180c76ed61005f7517b2c623e280d`  
+**Implementation branch:** `docs/reconcile-pr39-postmerge-records`  
+**Pull request:** [#40 — reconcile PR #39 post-merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/40)  
+**Claude-reviewed starting head:** `3320ed36f4ab8211f2d0309a4eb5f49170696ad1`  
+**Pre-correction CI:** run [#46521236239](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46521236239), workflow run #155, passed on the starting head above
+
+### Review findings and corrective work
+
+- **F-1:** Removed blank lines interrupting the task-register and assignment-ledger Markdown tables so their historical rows remain part of the tables. The current assignment table now contains the active PR #40 task.
+- **F-2:** Corrected PR #39's historical base in its handover to `main@10c41d1b11eb3082e8805f5c2f609d0117db65be`; retained PR #40's own base as `main@8d8e191aec8180c76ed61005f7517b2c623e280d`.
+- **F-3:** Corrected the PR #39 completed-task description to state that it reconciled Claude's post-merge review of PRs #37 and #38.
+- **F-4:** Registered this PR #40 task as Review required with owner, reviewer, base, branch and PR; corrected the active-assignment and handover references and removed the misleading empty-table spacing.
+- **N-1:** Added concise descriptions of C-1, C-2 and C-3 to the PR #39 handover review record.
+- **N-2:** Preserved the original PR #39 task dependencies and acceptance criteria and added the verified outcome rather than replacing the criteria with outcomes.
+
+### Scope and safety
+
+This is documentation-only and changes only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md`. No specification/design text, application code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services are changed or authorised. PR #40 is not merged. Claude must independently review the corrected actual diff and final-head CI; the Project Owner retains merge authority.
+
+### Next actions
+
+- Verify the final PR #40 diff and exact-head CI.
+- Obtain Claude's independent re-review of the corrected head; preserve any findings verbatim and address them before merge.
+- Do not merge until the Project Owner separately approves.
+- Keep S-1 to S-4 in a distinct documentation-only PR after this reconciliation is accepted; preserve D-6/D-7 and the bootstrap endpoint block.
+
+
+## Handover 2026-12-01 — PR #40 independent re-review returned
+
+**Task:** `COORD-PR39-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Status:** Claude re-review approved (records-only); awaiting Project Owner merge decision  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main@8d8e191aec8180c76ed61005f7517b2c623e280d`  
+**Implementation branch:** `docs/reconcile-pr39-postmerge-records`  
+**Pull request:** [#40 — reconcile PR #39 post-merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/40)  
+**Reviewed head:** `e93407ec4707ee7b125afd00496e0da81116b937`
+
+### Claude independent re-review
+
+**Verdict: APPROVE (records-only).**
+
+The Project Owner supplied Claude's completed independent re-review in conversation and posted it manually. This is a comment review, not a GitHub formal approval or review submission; Claude had no write permission.
+
+- Findings **F-1 to F-4** are fixed.
+- Improvements **N-1 and N-2** are incorporated.
+- No blocking issues were identified.
+- **N-3 (non-blocking):** the R-2 status wording is unchanged; this was outside the corrective scope.
+- **N-4 (low):** `docs/development/HANDOVER-LOG.md` line 524's C-2 note says the stale head was to be replaced with `55e415095786e49e64d4178338b81ae948c8f83e`. The PR #39 correction actually recorded “final head recorded after merge”; PR #40 supplies the full SHA. The stale SHA `199d2370b847cf47d58633cd5202e8f37c5c624e` is also abbreviated in that historical note. This remains a low, non-blocking observation and was not changed in the corrective scope.
+
+### Verification reported by Claude
+
+- Three coordination Markdown files only.
+- Markdown tables parse correctly.
+- Full SHAs in added lines resolve.
+- CI run [#157](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46523078055), workflow run ID `46523078055`, passed on this exact head.
+- CI run [#155](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46521236239) passed on the previously reviewed head.
+- Tests were not run locally.
+
+The exact-head CI result was also checked against GitHub Actions: run #157 completed with conclusion `success` for commit `e93407ec4707ee7b125afd00496e0da81116b937`.
+
+### Scope, status and decision boundary
+
+PR #40 remains open and unmerged. This re-review approval applies only to the exact head above and only to the records-only scope. It is not a Project Owner merge approval. The Project Owner retains final authority over whether and when PR #40 is merged. No specification, application, SQL/migration, test, remote D1, Cloudflare configuration/secrets, deployment, billing or paid-service work is authorised by this review record.
+
+### Next handover
+
+Await the Project Owner's separate merge decision. Do not merge PR #40 or broaden its scope based on Claude's records-only approval. Preserve the N-3 and N-4 observations as non-blocking review notes; any changes beyond the already approved corrective scope require separate coordination.
