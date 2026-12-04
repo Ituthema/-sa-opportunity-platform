@@ -890,3 +890,98 @@ The initial PR #43 head `e073b638794c1a5a6af087b837dcce3a8b7b4887` was reviewed 
 - **Q-4:** clarified that the bootstrap handler validates numeric `iat`, the five-second future allowance and the approved maximum age immediately after successful shared-verifier execution, using verified claims. The shared verifier does not currently enforce this bootstrap-specific policy; the maximum-age value remains unset.
 
 No verifier/application code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services were changed. The original PR #43 CI result does not verify this corrective commit; exact-head CI and Claude re-review are required before any merge decision.
+
+
+## Handover 2026-12-03 — PR #43 merged; post-merge coordination reconciliation
+
+**Completed task:** `STAGE4B-D6-D7-DECISION-RECORD`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**PR:** [#43 — docs(stage4b): record D-6 and D-7 decisions](https://github.com/Ituthema/-sa-opportunity-platform/pull/43)  
+**Reviewed final head:** `a65b4fb305d85ad4511a65ee140f970d193aad83`  
+**Merge:** `2026-12-01T22:53:07Z`, commit `7014a0dd51e39a93893213972a6e91f48219327d`  
+**Base before merge:** `389f5b774ba9ec315a0f32479a22d3342f07855a`
+
+### Independent review and CI evidence
+
+- Claude's exact-head verdict: **APPROVE (documentation only)**, no blocking findings, on `a65b4fb305d85ad4511a65ee140f970d193aad83`. Report posted as PR comment [#7328373191](https://github.com/Ituthema/-sa-opportunity-platform/pull/43#issuecomment-7328373191); it is not a GitHub review submission.
+- Claude confirmed R-1 resolved, Q-1 to Q-4 remained resolved, all seven files' Markdown tables had no stray rows or column mismatches, and the complete Section 10 acceptance checklist's technical items 1–12 were met by the documentation review. Item 13 remains the Project Owner's decision; the specification remains unaccepted.
+- CI run #187 (`46755836473`) completed successfully on the exact reviewed head. CI run #188 (`46764365922`) completed successfully on the merge commit `7014a0dd51e39a93893213972a6e91f48219327d`.
+- No local tests were run. CI does not lint Markdown. The `iat` and maximum-age requirements remain specification text only; the verifier still accepts tokens without `iat`, and the maximum-age value remains unset and unverified against the live Access settings.
+
+### Review correction note (Claude S-1)
+
+Claude's final review identified one non-blocking follow-up: the handover's earlier “Review corrections — Q-1 to Q-4” section did not mention R-1 or that the first corrective commit had missed the Markdown table break. The defect was subsequently fixed before final approval by removing the blank line in `TASK-REGISTER.md`, setting the task to `Review required`, and rechecking all seven authorised files. This post-merge handover records that sequence; no further amendment to PR #43 was requested.
+
+### Merge outcome and continuing boundaries
+
+- PR #43 is merged; its seven-file documentation scope is complete.
+- D-6 Option A remains recorded. The bootstrap-specific maximum token-age value remains unset pending verification of actual Cloudflare Access session/re-authentication policy and separate Project Owner approval.
+- D-7's pre-live Owner-recovery gate is accepted. `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned; no recovery design or runbook is selected, approved or authorised.
+- `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned. The revised endpoint specification remained unaccepted by the Project Owner as of 2026-12-03; see the 2026-12-04 handover below for the subsequent acceptance.
+- No endpoint/verifier implementation, routes, SQL/migrations, tests, local or remote D1, Cloudflare configuration/secrets, staging or production deployment, billing or paid services are authorised by this merge.
+
+### Follow-up coordination task
+
+**Task:** `COORD-PR43-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Base:** `main@7014a0dd51e39a93893213972a6e91f48219327d`  
+**Branch:** `docs/reconcile-pr43-postmerge-records`  
+**Scope:** task register, assignment ledger and this handover log only.  
+**Submission:** [PR #44](https://github.com/Ituthema/-sa-opportunity-platform/pull/44), initial head `fe6e537ecd68faa9a1d9c502f64fcd2f97e5186b`; status **Review required**. Exact final-head re-review and Project Owner's separate merge decision are required.  
+
+The next substantive decision is not endpoint implementation. The Project Owner must separately decide whether to approve a scoped design task for `STAGE4B-OWNER-RECOVERY-DESIGN`, and the actual Cloudflare Access session/re-authentication settings must be verified before choosing the D-6 maximum-age value. Endpoint specification acceptance and implementation authorisation remain separate decisions.
+
+
+## Handover 2026-12-04 — Project Owner acceptance of Stage 4B specification and Design G
+
+**Decision authority:** Project Owner  
+**Decision date:** 2026-12-04  
+**Related PR:** [#43 — docs(stage4b): record D-6 and D-7 decisions](https://github.com/Ituthema/-sa-opportunity-platform/pull/43)  
+**Formal acceptance record:** [PR #43 comment #7420694067](https://github.com/Ituthema/-sa-opportunity-platform/pull/43#issuecomment-7420694067)  
+**Reviewed specification head:** `a65b4fb305d85ad4511a65ee140f970d193aad83`  
+**Claude full-spec review:** APPROVE (documentation only), comment #7328373191.
+
+### Separate Owner decisions
+
+1. **Stage 4B bootstrap endpoint specification — ACCEPT.** The Project Owner accepts the revised specification following Claude's full-specification review. This satisfies Section 10, item 13, as a Project Owner decision. Claude's approval remains a technical/documentation review, not Owner acceptance.
+2. **ADR-0002 Design G — ACCEPT, with the narrower guarantee explicitly preserved.** The accepted guarantee is that the success-scoped partial unique index and associated triggers enforce at most one successful `admin.bootstrap_completed` marker and protect that marker against the specified subsequent mutations. Design G does **not** guarantee that only one Owner account can exist. Additional Owner accounts and bootstrap when another Owner exists are not prevented by this design.
+
+### Continuing boundaries and outstanding decisions
+
+- Acceptance of the specification and Design G does not approve or assign endpoint/verifier implementation. `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned pending a separately scoped implementation approval and completion of its prerequisites.
+- D-6 Option A remains selected, but the maximum token-age value is still unset. The actual Cloudflare Access session/re-authentication settings must be verified and the value separately chosen and approved.
+- D-7's requirement for a separately approved, independently reviewed and audited Owner-recovery design and private runbook before live bootstrap remains in force. `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned.
+- No application/verifier code, routes, SQL execution, migrations, local or remote D1 changes, Cloudflare configuration/secrets, staging or production deployment, billing or paid services are authorised by this acceptance.
+- PR #43 remains a documentation-only merged change; this acceptance is a separate Owner decision recorded in its conversation and reconciled here through PR #44.
+
+**Design G wording control:** Do not describe Design G as enforcing a sole Owner, first Owner, or one Owner account. Its accepted guarantee is limited to at most one successful bootstrap-completion marker.
+
+## Handover 2026-12-04 — PR #44 second corrective review
+
+**Task:** `COORD-PR43-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT (current documentation-only corrective scope)  
+**Independent reviewer:** Claude  
+**PR:** [#44 — docs(coordination): reconcile PR #43 merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/44)  
+**Base:** `main@7014a0dd51e39a93893213972a6e91f48219327d`  
+**Reviewed head before this correction:** `c605103ccb59476871987b9d1bd7c04d3035fa58`  
+**Claude verdict:** CHANGES REQUIRED; one required correction and two documentation follow-ups, supplied by the Project Owner in conversation (not a GitHub review submission).
+
+### Owner-authorised corrective scope
+
+The Project Owner approved the following actions on 2026-12-04:
+
+1. Correct the stale `STAGE4B-BOOTSTRAP-ENDPOINT` gate in `AGENT-ASSIGNMENTS.md`: specification acceptance is already recorded, so the remaining approval gate is separate implementation approval. D-6/D-7 prerequisites and the blocked/unassigned status remain unchanged.
+2. Add a Proposed, unassigned task to `TASK-REGISTER.md` for a separate documentation-only reconciliation of the endpoint specification's stale acceptance status line and Section 10 item 13 checklist. The specification itself is outside PR #44's three-file scope and is not edited here.
+3. Record the review-ID ambiguity as a follow-up: future coordination references should qualify finding IDs by PR (for example, `PR38-R-1` and `PR43-R-1`) so identically numbered findings are not confused. Existing historical review identifiers are preserved.
+
+### Review finding and continuing boundaries
+
+Claude's required finding was that the assignment ledger still said to wait for Project Owner acceptance of the revised specification, contradicting the 2026-12-04 acceptance recorded in PR #43 comment #7420694067 and the task register/handover. The corrected wording now waits only for separate implementation approval. This does not unblock or assign endpoint implementation.
+
+Claude also identified the endpoint specification's stale status line and unchecked Section 10 item 13 as outside PR #44 scope. The new Proposed task tracks that separate reconciliation; no edit to `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` is authorised by this corrective scope. D-6 maximum token-age remains unset pending Access-policy verification and separate Owner approval. D-7's approved recovery design/private runbook remains a prerequisite for live bootstrap and is still Proposed / unassigned.
+
+Finding identifiers are contextual, not globally unique: earlier `R-1` to `R-3` refer to PR #38; the later `R-1` table-break finding refers to PR #43. Future references should use PR-qualified identifiers; historical records are not silently renumbered.
+
+No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services are changed or authorised. PR #44 remains open; exact-new-head Claude re-review, CI evidence and the Project Owner's separate merge decision are required. Do not merge as part of this task.
