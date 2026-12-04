@@ -1026,8 +1026,7 @@ No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare conf
 
 ## Handover 2026-12-04 — PR #45 independent review and corrective follow-ups
 
-**Completed task:** `COORD-PR44-POSTMERGE-RECORDS-RECONCILIATION`  
-**Post-merge reconciliation task:** `COORD-PR45-POSTMERGE-RECORDS-RECONCILIATION` — [PR #47](https://github.com/Ituthema/-sa-opportunity-platform/pull/47), review required  
+**Task:** `COORD-PR44-POSTMERGE-RECORDS-RECONCILIATION`  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
@@ -1063,7 +1062,8 @@ No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare conf
 
 ## Handover 2026-12-04 — PR #45 and PR #46 merge reconciliation
 
-**Task:** `COORD-PR44-POSTMERGE-RECORDS-RECONCILIATION`  
+**Completed task:** `COORD-PR44-POSTMERGE-RECORDS-RECONCILIATION`  
+**Post-merge reconciliation task:** `COORD-PR45-POSTMERGE-RECORDS-RECONCILIATION` — [PR #47](https://github.com/Ituthema/-sa-opportunity-platform/pull/47), review required  
 **Implementation owner:** ChatGPT  
 **Independent reviewer:** Claude  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
