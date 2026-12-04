@@ -1009,7 +1009,7 @@ No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare conf
 
 ### PR-qualified review follow-ups
 
-- **PR44-G-1 — proposed-task ledger completeness:** add `STAGE4B-BOOTSTRAP-SPEC-ACCEPTANCE-STATUS-RECONCILIATION` to the ledger's **Proposed / unassigned work** table, matching the task-register entry. The task remains Proposed / unassigned.
+- **PR44-G-1 — proposed-task ledger completeness:** addressed in PR #45 by adding `STAGE4B-BOOTSTRAP-SPEC-ACCEPTANCE-STATUS-RECONCILIATION` to the ledger's **Proposed / unassigned work** table, matching the task-register entry. The task remains Proposed / unassigned; PR #45 merge is pending.
 - **PR44-G-2 — unresolved scope decision:** the Project Owner must decide whether Section 10 items 1–12 and Section 11 wording are included in `STAGE4B-BOOTSTRAP-SPEC-ACCEPTANCE-STATUS-RECONCILIATION`. This is an open scope note, not an assumption or delegated decision. The specification remains outside PR #44's scope and was not edited.
 - Historical finding identifiers are retained unchanged. New references use PR-qualified identifiers to avoid ambiguity.
 
@@ -1022,3 +1022,39 @@ No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare conf
 - D-7's Owner-recovery design and private runbook remain a hard pre-live prerequisite; `STAGE4B-OWNER-RECOVERY-DESIGN` remains **Proposed / unassigned**.
 - Design G's guarantee remains limited to **at most one successful `admin.bootstrap_completed` marker**. It does not enforce a sole Owner or one Owner account.
 - No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services were changed or authorised.
+
+
+## Handover 2026-12-04 — PR #45 independent review and corrective follow-ups
+
+**Task:** `COORD-PR44-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base:** `main@f843c1fb78eaa43b4be7550c0c64f0ce05621531`  
+**Original branch / PR:** `docs/coord-pr44-postmerge-reconciliation` / [PR #45 — docs(coordination): reconcile PR #44 post-merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/45)  
+**Exact reviewed head:** `c4f0c55a2d7363f5b03d79bb04db4ab28a53f271`  
+**Corrective branch / PR:** `docs/coord-pr45-review-followups` / [PR #46 — docs(coordination): address PR45 review follow-ups](https://github.com/Ituthema/-sa-opportunity-platform/pull/46)  
+**Successor base:** exact PR #45 head `c4f0c55a2d7363f5b03d79bb04db4ab28a53f271`
+
+### Independent review and CI evidence
+
+- Claude's exact-head verdict on PR #45: **APPROVE (documentation only)**, no blocking findings. The verdict applies only to `c4f0c55a2d7363f5b03d79bb04db4ab28a53f271`; it is supplied in conversation, not a GitHub review submission and not merge approval.
+- CI run #201 (`47408732683`) completed successfully on the exact PR #45 head.
+- PR #45 changes exactly the task register, assignment ledger and handover log. Its base is PR #44 merge commit `f843c1fb78eaa43b4be7550c0c64f0ce05621531`.
+
+### PR45-qualified findings and disposition
+
+- **PR45-G-1 — missing PR #45 task tracking:** this corrective update adds `COORD-PR44-POSTMERGE-RECORDS-RECONCILIATION` to the task register and assignment ledger as **Review required**, identifying ChatGPT as implementation owner, Claude as independent reviewer, the original PR #45 branch/head and the corrective successor branch. The current-assignment table now contains a populated row without a blank line between its header and data row.
+- **PR45-G-2 — PR44-G-1 wording:** the earlier PR #44 handover now states that PR44-G-1 was addressed in PR #45 by adding the proposed task to the ledger, with PR #45 merge still pending. PR44-G-2 remains open: the Project Owner must decide whether Section 10 items 1–12 and Section 11 wording belong in the proposed task's scope. No scope assumption is made.
+- **PR45-G-3 — evidence limitations:** Claude could not independently confirm merge-commit CI #200 (`47407374121`) with the tools available to that review. The PR #44 Claude APPROVE verdict and PR44-G-1/G-2 findings are conversation-supplied, not present as GitHub review submissions/comments; this follows the existing project convention. Markdown table inspection was structural, not a full CommonMark validation. These limits are recorded without overstating the evidence.
+
+### Verification and continuing boundaries
+
+- The successor change is documentation-only and limited to `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md` and `docs/development/HANDOVER-LOG.md`.
+- No local tests were run. CI does not lint Markdown; structural table checks do not constitute full CommonMark validation.
+- No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services are changed or authorised.
+- `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned pending separate implementation approval and prerequisites.
+- D-6 maximum token-age remains unset pending live Access settings verification and separate Project Owner approval.
+- D-7 Owner-recovery design and private runbook remain a hard pre-live prerequisite; `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned.
+- Design G remains limited to at most one successful `admin.bootstrap_completed` marker; it does not enforce a sole Owner or one Owner account.
+- No PR is merged by this handover. Claude must review the successor's exact final head; the Project Owner retains the separate merge decision.
