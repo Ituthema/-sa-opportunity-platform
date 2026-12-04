@@ -932,3 +932,28 @@ Claude's final review identified one non-blocking follow-up: the handover's earl
 **Submission:** [PR #44](https://github.com/Ituthema/-sa-opportunity-platform/pull/44), initial head `fe6e537ecd68faa9a1d9c502f64fcd2f97e5186b`; status **Review required**. Exact final-head re-review and Project Owner's separate merge decision are required.  
 
 The next substantive decision is not endpoint implementation. The Project Owner must separately decide whether to approve a scoped design task for `STAGE4B-OWNER-RECOVERY-DESIGN`, and the actual Cloudflare Access session/re-authentication settings must be verified before choosing the D-6 maximum-age value. Endpoint specification acceptance and implementation authorisation remain separate decisions.
+
+
+## Handover 2026-12-04 — Project Owner acceptance of Stage 4B specification and Design G
+
+**Decision authority:** Project Owner  
+**Decision date:** 2026-12-04  
+**Related PR:** [#43 — docs(stage4b): record D-6 and D-7 decisions](https://github.com/Ituthema/-sa-opportunity-platform/pull/43)  
+**Formal acceptance record:** [PR #43 comment #7420694067](https://github.com/Ituthema/-sa-opportunity-platform/pull/43#issuecomment-7420694067)  
+**Reviewed specification head:** `a65b4fb305d85ad4511a65ee140f970d193aad83`  
+**Claude full-spec review:** APPROVE (documentation only), comment #7328373191.
+
+### Separate Owner decisions
+
+1. **Stage 4B bootstrap endpoint specification — ACCEPT.** The Project Owner accepts the revised specification following Claude's full-specification review. This satisfies Section 10, item 13, as a Project Owner decision. Claude's approval remains a technical/documentation review, not Owner acceptance.
+2. **ADR-0002 Design G — ACCEPT, with the narrower guarantee explicitly preserved.** The accepted guarantee is that the success-scoped partial unique index and associated triggers enforce at most one successful `admin.bootstrap_completed` marker and protect that marker against the specified subsequent mutations. Design G does **not** guarantee that only one Owner account can exist. Additional Owner accounts and bootstrap when another Owner exists are not prevented by this design.
+
+### Continuing boundaries and outstanding decisions
+
+- Acceptance of the specification and Design G does not approve or assign endpoint/verifier implementation. `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned pending a separately scoped implementation approval and completion of its prerequisites.
+- D-6 Option A remains selected, but the maximum token-age value is still unset. The actual Cloudflare Access session/re-authentication settings must be verified and the value separately chosen and approved.
+- D-7's requirement for a separately approved, independently reviewed and audited Owner-recovery design and private runbook before live bootstrap remains in force. `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned.
+- No application/verifier code, routes, SQL execution, migrations, local or remote D1 changes, Cloudflare configuration/secrets, staging or production deployment, billing or paid services are authorised by this acceptance.
+- PR #43 remains a documentation-only merged change; this acceptance is a separate Owner decision recorded in its conversation and reconciled here through PR #44.
+
+**Design G wording control:** Do not describe Design G as enforcing a sole Owner, first Owner, or one Owner account. Its accepted guarantee is limited to at most one successful bootstrap-completion marker.
