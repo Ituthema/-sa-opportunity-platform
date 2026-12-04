@@ -61,7 +61,7 @@ export async function resolveAdminAccount(db, identity) {
   if (
     !db ||
     typeof identity?.issuer !== "string" ||
-    identity.issuer.length === 0 ||
+    identity.issuer.trim().length === 0 ||
     typeof identity?.subject !== "string" ||
     identity.subject.trim().length === 0
   ) {
