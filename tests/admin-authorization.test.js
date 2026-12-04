@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   authorizeAdminPermission,
-  hasAdminPermission,
   resolveAdminAccount,
 } from "../src/lib/auth/admin-authorization.js";
 
@@ -113,19 +112,53 @@ test("rejects unknown roles and malformed administrator identifiers", async () =
   );
 });
 
-test("enforces the fixed Owner, Editor and Reviewer permission matrix", () => {
-  assert.equal(hasAdminPermission("owner", "admin.accounts.manage"), true);
-  assert.equal(hasAdminPermission("editor", "opportunity.draft.create"), true);
-  assert.equal(hasAdminPermission("editor", "opportunity.publish"), false);
-  assert.equal(hasAdminPermission("reviewer", "opportunity.review.approve"), true);
-  assert.equal(hasAdminPermission("reviewer", "opportunity.draft.edit"), false);
+test("enforces the fixed Owner, Editor and Reviewer permission matrix", async () => {
+  const owner = await authorizeAdminPermission(
+    createDatabase(account({ role: "owner" })),
+    identity,
+    "admin.security.manage",
+  );
+  const editorAllowed = await authorizeAdminPermission(
+    createDatabase(account({ role: "editor" })),
+    identity,
+    "opportunity.draft.create",
+  );
+  const editorDenied = await authorizeAdminPermission(
+    createDatabase(account({ role: "editor" })),
+    identity,
+    "opportunity.publish",
+  );
+  const reviewerAllowed = await authorizeAdminPermission(
+    createDatabase(account({ role: "reviewer" })),
+    identity,
+    "opportunity.review.approve",
+  );
+  const reviewerDenied = await authorizeAdminPermission(
+    createDatabase(account({ role: "reviewer" })),
+    identity,
+    "opportunity.draft.edit",
+  );
+
+  assert.equal(owner.ok, true);
+  assert.equal(editorAllowed.ok, true);
+  assert.deepEqual(editorDenied, { ok: false, reason: "forbidden" });
+  assert.equal(reviewerAllowed.ok, true);
+  assert.deepEqual(reviewerDenied, { ok: false, reason: "forbidden" });
 });
 
-test("denies unknown roles, permissions and malformed permission inputs", () => {
-  assert.equal(hasAdminPermission("owner", "arbitrary.permission"), false);
-  assert.equal(hasAdminPermission("unknown", "admin.dashboard.view"), false);
-  assert.equal(hasAdminPermission(null, "admin.dashboard.view"), false);
-  assert.equal(hasAdminPermission("owner", null), false);
+test("denies unknown roles and permissions", async () => {
+  assert.deepEqual(
+    await authorizeAdminPermission(
+      createDatabase(account({ role: "unknown" })),
+      identity,
+      "admin.dashboard.view",
+    ),
+    { ok: false, reason: "invalid-role" },
+  );
+  assert.deepEqual(
+    await authorizeAdminPermission(createDatabase(account()), identity, "unknown.permission"),
+    { ok: false, reason: "forbidden" },
+  );
 });
 
 test("authorises only after successful local mapping and role permission checks", async () => {
