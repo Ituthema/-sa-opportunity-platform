@@ -111,7 +111,7 @@ export async function resolveAdminAccount(db, identity) {
  * @param {string} role
  * @param {string} permission
  */
-export function hasAdminPermission(role, permission) {
+function hasAdminPermission(role, permission) {
   if (typeof role !== "string" || typeof permission !== "string") {
     return false;
   }
