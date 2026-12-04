@@ -1058,3 +1058,47 @@ No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare conf
 - D-7 Owner-recovery design and private runbook remain a hard pre-live prerequisite; `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned.
 - Design G remains limited to at most one successful `admin.bootstrap_completed` marker; it does not enforce a sole Owner or one Owner account.
 - No PR is merged by this handover. Claude must review the successor's exact final head; the Project Owner retains the separate merge decision.
+
+
+## Handover 2026-12-04 — PR #45 and PR #46 merge reconciliation
+
+**Completed task:** `COORD-PR44-POSTMERGE-RECORDS-RECONCILIATION`  
+**Post-merge reconciliation task:** `COORD-PR45-POSTMERGE-RECORDS-RECONCILIATION` — [PR #47](https://github.com/Ituthema/-sa-opportunity-platform/pull/47), review required  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Original base:** `main@f843c1fb78eaa43b4be7550c0c64f0ce05621531`  
+**PR #45 branch / reviewed head:** `docs/coord-pr44-postmerge-reconciliation` / `c4f0c55a2d7363f5b03d79bb04db4ab28a53f271`  
+**PR #46 branch / reviewed head:** `docs/coord-pr45-review-followups` / `072293a53155690bf25aba62c70f7f4c783526da`  
+**Verified target after both merges:** `main@85d4c330c6a58192dffb550308932a08a70de50d`
+
+### Merge sequence and ancestry verification
+
+- The Project Owner approved the sequence PR #45 first, followed by PR #46 only after retargeting and verifying its base and complete diff.
+- PR #45 merged at `2026-12-04T20:23:49Z` as `c5577d3a4d86e039348896ee9590a11d733449f6` from exact reviewed head `c4f0c55a2d7363f5b03d79bb04db4ab28a53f271`.
+- Before retargeting PR #46, GitHub compare showed merge-base `c4f0c55a2d7363f5b03d79bb04db4ab28a53f271`, exactly PR #45's reviewed head. The comparison from updated `main` to PR #46 head contained only the three intended files: `docs/development/AGENT-ASSIGNMENTS.md`, `docs/development/HANDOVER-LOG.md`, and `docs/development/TASK-REGISTER.md`; 39 additions and 2 deletions. No PR #45 changes were duplicated in the PR #46 diff.
+- PR #46 was retargeted to `main@c5577d3a4d86e039348896ee9590a11d733449f6`. After GitHub refreshed mergeability, it was mergeable and retained the exact reviewed head and three-file diff.
+- PR #46 merged at `2026-12-04T20:24:14Z` as `85d4c330c6a58192dffb550308932a08a70de50d` from exact reviewed head `072293a53155690bf25aba62c70f7f4c783526da`.
+- The current `main` HEAD was verified as `85d4c330c6a58192dffb550308932a08a70de50d`.
+
+### Independent review and CI evidence
+
+- PR #45: Claude's exact-head verdict was **APPROVE (documentation only)**, no blocking findings. CI run #201 (`47408732683`) passed on the exact reviewed head.
+- PR #46: Claude's exact-head verdict was **APPROVE (documentation only)**, no blocking findings; PR45-G-1, PR45-G-2 and PR45-G-3 were all addressed. The report is recorded in PR comment [#7423133888](https://github.com/Ituthema/-sa-opportunity-platform/pull/46#issuecomment-7423133888), not as a formal GitHub review submission. CI run #204 (`47415606749`) passed on the exact reviewed head.
+- CI run #205 (`47418162307`) passed on PR #45 merge commit `c5577d3a4d86e039348896ee9590a11d733449f6`.
+- CI run #206 (`47418233645`) passed on PR #46 merge commit `85d4c330c6a58192dffb550308932a08a70de50d`.
+- CI validates the configured build, tests and local D1 migration workflow; it does not lint Markdown. No local tests were run for these documentation-only changes.
+
+### PR46-qualified non-blocking observations
+
+- **PR46-G-1 — post-merge reconciliation:** addressed by this handover, task-register and assignment-ledger update. Both PRs are merged in the required order, and their exact merge SHAs, timestamps, reviewed heads, CI evidence and current main target are recorded.
+- **PR46-G-2 — cosmetic spacing:** the two blank lines before the PR #46 handover section were retained; no corrective change was necessary.
+- **PR46-G-3 — evidence limitation:** run IDs are recorded as verified. The earlier review's limitation that run numbers and full CommonMark validation were not independently established is not retroactively overstated.
+
+### Continuing security and approval boundaries
+
+- `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned pending separate implementation approval and completion of prerequisites.
+- D-6 maximum token-age remains unset pending live Cloudflare Access session/re-authentication settings verification and separate Project Owner approval.
+- D-7 Owner-recovery design and private runbook remain a hard pre-live prerequisite and Proposed / unassigned.
+- Design G remains limited to at most one successful `admin.bootstrap_completed` marker; it does not enforce a sole Owner or one Owner account.
+- PR #45 and PR #46 were documentation-only. No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services were changed or authorised.
