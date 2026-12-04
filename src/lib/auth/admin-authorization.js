@@ -63,7 +63,7 @@ export async function resolveAdminAccount(db, identity) {
     typeof identity?.issuer !== "string" ||
     identity.issuer.length === 0 ||
     typeof identity?.subject !== "string" ||
-    identity.subject.length === 0
+    identity.subject.trim().length === 0
   ) {
     return { ok: false, reason: "invalid-identity" };
   }
