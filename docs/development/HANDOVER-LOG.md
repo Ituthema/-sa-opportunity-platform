@@ -1033,7 +1033,7 @@ No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare conf
 **Base:** `main@f843c1fb78eaa43b4be7550c0c64f0ce05621531`  
 **Original branch / PR:** `docs/coord-pr44-postmerge-reconciliation` / [PR #45 — docs(coordination): reconcile PR #44 post-merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/45)  
 **Exact reviewed head:** `c4f0c55a2d7363f5b03d79bb04db4ab28a53f271`  
-**Corrective branch:** `docs/coord-pr45-review-followups` (successor PR pending creation)  
+**Corrective branch / PR:** `docs/coord-pr45-review-followups` / [PR #46 — docs(coordination): address PR45 review follow-ups](https://github.com/Ituthema/-sa-opportunity-platform/pull/46)  
 **Successor base:** exact PR #45 head `c4f0c55a2d7363f5b03d79bb04db4ab28a53f271`
 
 ### Independent review and CI evidence
