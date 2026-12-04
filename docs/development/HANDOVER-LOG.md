@@ -985,3 +985,40 @@ Claude also identified the endpoint specification's stale status line and unchec
 Finding identifiers are contextual, not globally unique: earlier `R-1` to `R-3` refer to PR #38; the later `R-1` table-break finding refers to PR #43. Future references should use PR-qualified identifiers; historical records are not silently renumbered.
 
 No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services are changed or authorised. PR #44 remains open; exact-new-head Claude re-review, CI evidence and the Project Owner's separate merge decision are required. Do not merge as part of this task.
+
+## Handover 2026-12-04 — PR #44 post-merge records reconciliation
+
+**Task:** `COORD-PR43-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base:** `main@7014a0dd51e39a93893213972a6e91f48219327d`  
+**Branch:** `docs/reconcile-pr43-postmerge-records`  
+**PR:** [#44 — docs(coordination): reconcile PR #43 merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/44)  
+**Final reviewed head:** `6779ba9df23f102905707514ec53ada9da36796c`  
+**Merge:** `2026-12-04T19:21:00Z`, commit `f843c1fb78eaa43b4be7550c0c64f0ce05621531`  
+**Verified target after merge:** `main@f843c1fb78eaa43b4be7550c0c64f0ce05621531`
+
+### Independent review and CI evidence
+
+- Claude's exact-head verdict: **APPROVE (documentation only)**, no blocking findings; non-blocking findings **PR44-G-1** and **PR44-G-2**. The report was supplied in conversation, not submitted as a GitHub review.
+- CI run #199 (`47404898455`) passed on the exact reviewed head `6779ba9df23f102905707514ec53ada9da36796c`.
+- CI run #200 (`47407374121`) passed on merge commit `f843c1fb78eaa43b4be7550c0c64f0ce05621531`.
+- The merge commit and merge timestamp were verified from live GitHub. The current `main` HEAD is the merge commit above.
+- No local tests were run. CI does not lint Markdown; table integrity and documentation structure were checked separately for this submission.
+
+### PR-qualified review follow-ups
+
+- **PR44-G-1 — proposed-task ledger completeness:** add `STAGE4B-BOOTSTRAP-SPEC-ACCEPTANCE-STATUS-RECONCILIATION` to the ledger's **Proposed / unassigned work** table, matching the task-register entry. The task remains Proposed / unassigned.
+- **PR44-G-2 — unresolved scope decision:** the Project Owner must decide whether Section 10 items 1–12 and Section 11 wording are included in `STAGE4B-BOOTSTRAP-SPEC-ACCEPTANCE-STATUS-RECONCILIATION`. This is an open scope note, not an assumption or delegated decision. The specification remains outside PR #44's scope and was not edited.
+- Historical finding identifiers are retained unchanged. New references use PR-qualified identifiers to avoid ambiguity.
+
+### Merge outcome and continuing controls
+
+- PR #44 is merged. The completed task is recorded as **Merged** in the task register and assignment ledger.
+- The only changed files are `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md` and `docs/development/HANDOVER-LOG.md`.
+- `STAGE4B-BOOTSTRAP-ENDPOINT` remains **Blocked / unassigned** pending separate implementation approval and completion of prerequisites. Specification acceptance does not authorise implementation.
+- D-6's maximum token-age value remains unset pending verification of the actual Cloudflare Access session/re-authentication settings and separate Project Owner approval.
+- D-7's Owner-recovery design and private runbook remain a hard pre-live prerequisite; `STAGE4B-OWNER-RECOVERY-DESIGN` remains **Proposed / unassigned**.
+- Design G's guarantee remains limited to **at most one successful `admin.bootstrap_completed` marker**. It does not enforce a sole Owner or one Owner account.
+- No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services were changed or authorised.
