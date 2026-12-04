@@ -69,10 +69,10 @@ test("does not query when the external identity is missing or malformed", async 
     issuer: " ",
     subject: identity.subject,
   }), {
-    ok: true,
-    admin: { id: "admin-1", role: "editor" },
+    ok: false,
+    reason: "invalid-identity",
   });
-  assert.equal(db.calls.length, 1);
+  assert.equal(db.calls.length, 0);
 });
 
 test("rejects an identity that has no local account", async () => {
