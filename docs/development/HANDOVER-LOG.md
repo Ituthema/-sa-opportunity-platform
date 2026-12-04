@@ -1143,3 +1143,15 @@ The record now distinguishes GitHub-persisted evidence from evidence supplied in
 - PR #47 remains unmerged. This corrective successor is based on its exact reviewed head; the Project Owner retains the separate decision on the merge order and whether to merge either PR.
 - The bootstrap endpoint remains blocked and unassigned pending separate implementation approval. D-6 maximum token-age remains unset pending live Access settings verification and separate Owner approval. D-7 Owner-recovery design/private runbook remains a hard pre-live prerequisite and Proposed/unassigned. Design G remains limited to at most one successful `admin.bootstrap_completed` marker and does not enforce a sole Owner or one Owner account.
 - Documentation-only scope. No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services are changed or authorised.
+
+
+## Post-merge update 2026-12-04 — PR #47 merged; PR #48 retargeted
+
+- PR #47 was merged at `2026-12-04T21:02:24Z` as merge commit `995bd505e625a58aa133e001190d3e3758c18d9d`, from the independently reviewed head `c15a51de9644297c1b81609bd81b0bfaa4c2b192`.
+- Claude's exact-head verdict was **APPROVE (documentation only), no blocking findings**, persisted in PR #47 conversation comment [#7423879353](https://github.com/Ituthema/-sa-opportunity-platform/pull/47#issuecomment-7423879353). PR #47 head CI run #212 (`47419348378`) passed.
+- Merge-commit CI run #214 (`47424622210`) was in progress when this update was prepared; do not record it as passed until its final result is checked.
+- PR #48 was retargeted from PR #47's branch to `main@995bd505e625a58aa133e001190d3e3758c18d9d`. Its head remains `45bdb5045ca6c380a7f710be72fd3db6a69dbdab`; the merge-base is PR #47's reviewed head `c15a51de9644297c1b81609bd81b0bfaa4c2b192`. The post-retarget compare is three commits ahead, one merge commit behind, with exactly the intended three coordination Markdown files changed: `AGENT-ASSIGNMENTS.md`, `HANDOVER-LOG.md`, and `TASK-REGISTER.md`.
+- PR #48 CI run #213 (`47423079283`) passed on the unchanged head before retargeting. A fresh CI run is required after the post-merge documentation reconciliation commit described in this PR.
+- PR47 review finding N-3 is resolved: the task register and assignment ledger now record PR #47 as merged and update the verified `main` baseline. PR #48 remains open and requires a fresh independent review of its post-retarget, post-update exact head.
+- The Project Owner has delegated standing merge authority to ChatGPT for PRs with an independent APPROVE on the exact final head, passing required CI, verified scope and no unresolved blockers. This delegation does not authorise production deployment, remote D1 operations, paid services, billing, destructive actions or bypassing separate approval gates.
+- Existing bootstrap endpoint, D-6, D-7 and Design G security/approval boundaries remain unchanged. This documentation-only work does not authorise application changes, remote database operations or deployment.
