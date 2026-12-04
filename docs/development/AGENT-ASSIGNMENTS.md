@@ -2,7 +2,7 @@
 
 - Last reconciled: 2026-12-04.
 - Repository: `Ituthema/-sa-opportunity-platform`.
-- Verified target after PR #44 merge: `main@85d4c330c6a58192dffb550308932a08a70de50d`.
+- Verified target after PR #46 merge: `main@85d4c330c6a58192dffb550308932a08a70de50d`.
 - This ledger supplements, and does not override, the task register or live GitHub state.
 
 ## Current assignments
