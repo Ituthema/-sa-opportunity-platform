@@ -918,7 +918,7 @@ Claude's final review identified one non-blocking follow-up: the handover's earl
 - PR #43 is merged; its seven-file documentation scope is complete.
 - D-6 Option A remains recorded. The bootstrap-specific maximum token-age value remains unset pending verification of actual Cloudflare Access session/re-authentication policy and separate Project Owner approval.
 - D-7's pre-live Owner-recovery gate is accepted. `STAGE4B-OWNER-RECOVERY-DESIGN` remains Proposed / unassigned; no recovery design or runbook is selected, approved or authorised.
-- `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned. The revised endpoint specification remains unaccepted by the Project Owner.
+- `STAGE4B-BOOTSTRAP-ENDPOINT` remains blocked and unassigned. The revised endpoint specification remained unaccepted by the Project Owner as of 2026-12-03; see the 2026-12-04 handover below for the subsequent acceptance.
 - No endpoint/verifier implementation, routes, SQL/migrations, tests, local or remote D1, Cloudflare configuration/secrets, staging or production deployment, billing or paid services are authorised by this merge.
 
 ### Follow-up coordination task
