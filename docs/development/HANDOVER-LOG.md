@@ -957,3 +957,31 @@ The next substantive decision is not endpoint implementation. The Project Owner 
 - PR #43 remains a documentation-only merged change; this acceptance is a separate Owner decision recorded in its conversation and reconciled here through PR #44.
 
 **Design G wording control:** Do not describe Design G as enforcing a sole Owner, first Owner, or one Owner account. Its accepted guarantee is limited to at most one successful bootstrap-completion marker.
+
+## Handover 2026-12-04 — PR #44 second corrective review
+
+**Task:** `COORD-PR43-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT (current documentation-only corrective scope)  
+**Independent reviewer:** Claude  
+**PR:** [#44 — docs(coordination): reconcile PR #43 merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/44)  
+**Base:** `main@7014a0dd51e39a93893213972a6e91f48219327d`  
+**Reviewed head before this correction:** `c605103ccb59476871987b9d1bd7c04d3035fa58`  
+**Claude verdict:** CHANGES REQUIRED; one required correction and two documentation follow-ups, supplied by the Project Owner in conversation (not a GitHub review submission).
+
+### Owner-authorised corrective scope
+
+The Project Owner approved the following actions on 2026-12-04:
+
+1. Correct the stale `STAGE4B-BOOTSTRAP-ENDPOINT` gate in `AGENT-ASSIGNMENTS.md`: specification acceptance is already recorded, so the remaining approval gate is separate implementation approval. D-6/D-7 prerequisites and the blocked/unassigned status remain unchanged.
+2. Add a Proposed, unassigned task to `TASK-REGISTER.md` for a separate documentation-only reconciliation of the endpoint specification's stale acceptance status line and Section 10 item 13 checklist. The specification itself is outside PR #44's three-file scope and is not edited here.
+3. Record the review-ID ambiguity as a follow-up: future coordination references should qualify finding IDs by PR (for example, `PR38-R-1` and `PR43-R-1`) so identically numbered findings are not confused. Existing historical review identifiers are preserved.
+
+### Review finding and continuing boundaries
+
+Claude's required finding was that the assignment ledger still said to wait for Project Owner acceptance of the revised specification, contradicting the 2026-12-04 acceptance recorded in PR #43 comment #7420694067 and the task register/handover. The corrected wording now waits only for separate implementation approval. This does not unblock or assign endpoint implementation.
+
+Claude also identified the endpoint specification's stale status line and unchecked Section 10 item 13 as outside PR #44 scope. The new Proposed task tracks that separate reconciliation; no edit to `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` is authorised by this corrective scope. D-6 maximum token-age remains unset pending Access-policy verification and separate Owner approval. D-7's approved recovery design/private runbook remains a prerequisite for live bootstrap and is still Proposed / unassigned.
+
+Finding identifiers are contextual, not globally unique: earlier `R-1` to `R-3` refer to PR #38; the later `R-1` table-break finding refers to PR #43. Future references should use PR-qualified identifiers; historical records are not silently renumbered.
+
+No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services are changed or authorised. PR #44 remains open; exact-new-head Claude re-review, CI evidence and the Project Owner's separate merge decision are required. Do not merge as part of this task.
