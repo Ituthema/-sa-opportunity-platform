@@ -113,5 +113,4 @@ test("unexpected gate exceptions fail closed with a generic service-unavailable 
 
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: "Access denied" });
-  assert.equal((await response.text().catch(() => "")), "");
 });
