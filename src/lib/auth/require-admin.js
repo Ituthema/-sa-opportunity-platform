@@ -17,7 +17,7 @@ import { authorizeAdminPermission } from "./admin-authorization.js";
  *   verify?: typeof verifyCloudflareAccessRequest
  * }} input
  * @returns {Promise<
- *   | { ok: true, admin: Readonly<{ id: string, role: string }> }
+ *   | { ok: true }
  *   | { ok: false, status: 401 | 403 | 503 }
  * >}
  */
@@ -26,22 +26,23 @@ export async function requireAdminPermission({
   db,
   accessConfig,
   permission,
+  // Test-only dependency seam. Never select this function from request data.
   verify = verifyCloudflareAccessRequest,
 }) {
-  const authentication = await verify(request, accessConfig);
-
-  if (!authentication.ok) {
-    return {
-      ok: false,
-      status: authentication.reason === "not-configured" ? 503 : 401,
-    };
-  }
-
-  if (!db || typeof db.prepare !== "function") {
-    return { ok: false, status: 503 };
-  }
-
   try {
+    const authentication = await verify(request, accessConfig);
+
+    if (!authentication.ok) {
+      return {
+        ok: false,
+        status: authentication.reason === "not-configured" ? 503 : 401,
+      };
+    }
+
+    if (!db || typeof db.prepare !== "function") {
+      return { ok: false, status: 503 };
+    }
+
     const authorization = await authorizeAdminPermission(
       db,
       {
@@ -58,9 +59,12 @@ export async function requireAdminPermission({
       };
     }
 
-    return { ok: true, admin: authorization.admin };
+    // The route needs only an allow/deny decision. Keep internal admin
+    // identifiers and role names out of the request-gate result.
+    return { ok: true };
   } catch {
-    // Database/JWKS details must never escape through an HTTP response.
+    // Fixed marker only: never log tokens, claims, database errors or secrets.
+    console.error("[admin-gate] unavailable");
     return { ok: false, status: 503 };
   }
 }
