@@ -1085,8 +1085,8 @@ No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare conf
 
 - PR #45: Claude's exact-head verdict was **APPROVE (documentation only)**, no blocking findings. CI run #201 (`47408732683`) passed on the exact reviewed head.
 - PR #46: Claude's exact-head verdict was **APPROVE (documentation only)**, no blocking findings; PR45-G-1, PR45-G-2 and PR45-G-3 were all addressed. The report is recorded in PR comment [#7423133888](https://github.com/Ituthema/-sa-opportunity-platform/pull/46#issuecomment-7423133888), not as a formal GitHub review submission. CI run #204 (`47415606749`) passed on the exact reviewed head.
-- CI run #205 (`47418162307`) passed on PR #45 merge commit `c5577d3a4d86e039348896ee9590a11d733449f6`.
-- CI run #206 (`47418233645`) passed on PR #46 merge commit `85d4c330c6a58192dffb550308932a08a70de50d`.
+- CI run #205 (`47418162307`) was reported by the implementation workflow as successful on PR #45 merge commit `c5577d3a4d86e039348896ee9590a11d733449f6`; Claude did not independently confirm the run or its run-number association.
+- CI run #206 (`47418233645`) was reported by the implementation workflow as successful on PR #46 merge commit `85d4c330c6a58192dffb550308932a08a70de50d`; Claude did not independently confirm the run or its run-number association.
 - CI validates the configured build, tests and local D1 migration workflow; it does not lint Markdown. No local tests were run for these documentation-only changes.
 
 ### PR46-qualified non-blocking observations
@@ -1102,3 +1102,83 @@ No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare conf
 - D-7 Owner-recovery design and private runbook remain a hard pre-live prerequisite and Proposed / unassigned.
 - Design G remains limited to at most one successful `admin.bootstrap_completed` marker; it does not enforce a sole Owner or one Owner account.
 - PR #45 and PR #46 were documentation-only. No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services were changed or authorised.
+
+
+## Handover 2026-12-04 — PR #47 independent review and N-1/N-2 corrections
+
+**Task:** `COORD-PR45-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Original PR:** [#47 — reconcile PR #45 and #46 merges](https://github.com/Ituthema/-sa-opportunity-platform/pull/47)  
+**Original reviewed head:** `c15a51de9644297c1b81609bd81b0bfaa4c2b192`  
+**Corrective branch:** `docs/coord-pr47-review-followups`  
+**Successor PR:** #48 (created after the corrective documentation commit)  
+**Successor base:** PR #47 exact reviewed head `c15a51de9644297c1b81609bd81b0bfaa4c2b192`  
+**Files:** `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md`, `docs/development/HANDOVER-LOG.md` only.
+
+**Historical-status note:** This planning section is superseded by the later “Post-merge update 2026-12-04 — PR #47 merged; PR #48 retargeted” section below. The successor PR has been opened, PR #47 has merged, and the merge-order decision described here is no longer current.  
+
+
+### Exact-head review
+
+- Claude reviewed PR #47 at exact head `c15a51de9644297c1b81609bd81b0bfaa4c2b192` and returned **APPROVE (documentation only), no blocking findings**. The report was posted as PR conversation comment [#7423879353](https://github.com/Ituthema/-sa-opportunity-platform/pull/47#issuecomment-7423879353); it is not a formal GitHub review submission.
+- Claude verified the three-file docs-only scope and reported PR #47 CI run ID `47419348378` completed successfully at `2026-12-04T20:32:20Z`. The API evidence available to Claude did not expose the run number, so the identification as run #212 was not independently confirmed by Claude.
+- Claude raised no blocking findings. N-1 and N-2 are low-priority evidence wording/provenance corrections. N-3 is informational and requires the PR #47 task status to be updated during post-merge reconciliation.
+
+### N-1 — CI evidence and verification limits
+
+The earlier PR #45/#46 merge handover records CI run numbers #205/#206 and associates run IDs `47418162307` and `47418233645` with the respective merge commits. Claude could not independently verify those merge-commit runs or the run-number mappings through the API evidence available to that review. Run numbers #199–#206 and the merge-commit associations for #205/#206 therefore remain recorded from the Project Owner/ChatGPT workflow evidence and are **not independently confirmed by Claude**. Claude independently confirmed the PR-head run IDs `47408732683` (PR #45), `47415606749` (PR #46) and `47419348378` (PR #47); the API response available to Claude did not expose the run numbers. Neither Claude's review nor the configured CI establishes full CommonMark validity; no full CommonMark validator was run.
+
+### N-2 — provenance of conversation-supplied evidence
+
+The record now distinguishes GitHub-persisted evidence from evidence supplied in the project conversation or recorded from the implementation workflow:
+
+- Claude's PR #45 exact-head APPROVE verdict was supplied in conversation and was not posted as a GitHub review/comment (the posting attempt returned HTTP 403).
+- The Project Owner's approval of the PR #45-then-PR #46 merge sequence was given in conversation; it is not a GitHub PR review/comment.
+- The pre-retarget PR #46 compare/merge-base and no-duplicate-diff result was captured by ChatGPT from the GitHub workflow tools and is recorded in the handover; it was not separately posted as a PR comment at the time.
+- Claude's PR #46 exact-head APPROVE is persisted as PR #46 comment [#7423133888](https://github.com/Ituthema/-sa-opportunity-platform/pull/46#issuecomment-7423133888), not a formal review submission.
+- Claude's PR #47 exact-head APPROVE and N-1/N-2/N-3 findings are persisted as PR #47 comment [#7423879353](https://github.com/Ituthema/-sa-opportunity-platform/pull/47#issuecomment-7423879353), not a formal review submission.
+- Merge SHAs, timestamps and current main baseline are verified GitHub repository metadata; CI run-number mappings and merge-commit CI associations above retain the stated provenance limitation.
+
+### N-3 and continuing controls
+
+- PR #47's current status is correctly **Review required** while it remains open. If PR #47 is merged, its task/assignment status and verified main baseline must be reconciled in a subsequent post-merge update.
+- PR #47 remains unmerged. This corrective successor is based on its exact reviewed head; the Project Owner retains the separate decision on the merge order and whether to merge either PR.
+- The bootstrap endpoint remains blocked and unassigned pending separate implementation approval. D-6 maximum token-age remains unset pending live Access settings verification and separate Owner approval. D-7 Owner-recovery design/private runbook remains a hard pre-live prerequisite and Proposed/unassigned. Design G remains limited to at most one successful `admin.bootstrap_completed` marker and does not enforce a sole Owner or one Owner account.
+- Documentation-only scope. No application/verifier code, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services are changed or authorised.
+
+
+## Post-merge update 2026-12-04 — PR #47 merged; PR #48 retargeted
+
+- PR #47 was merged at `2026-12-04T21:02:24Z` as merge commit `995bd505e625a58aa133e001190d3e3758c18d9d`, from the independently reviewed head `c15a51de9644297c1b81609bd81b0bfaa4c2b192`.
+- Claude's exact-head verdict was **APPROVE (documentation only), no blocking findings**, persisted in PR #47 conversation comment [#7423879353](https://github.com/Ituthema/-sa-opportunity-platform/pull/47#issuecomment-7423879353). PR #47 head CI run #212 (`47419348378`) passed.
+- Merge-commit CI run #214 (`47424622210`) was reported by the implementation workflow as successful on PR #47 merge commit `995bd505e625a58aa133e001190d3e3758c18d9d`; it was not independently confirmed by Claude.
+- PR #48 was retargeted from PR #47's branch to `main@995bd505e625a58aa133e001190d3e3758c18d9d`. The current PR #48 head is tracked by live GitHub metadata; its exact SHA must be taken from the PR at review time. The merge-base is PR #47's reviewed head `c15a51de9644297c1b81609bd81b0bfaa4c2b192`. The post-retarget compare confirms exactly the intended three coordination Markdown files changed: `AGENT-ASSIGNMENTS.md`, `HANDOVER-LOG.md`, and `TASK-REGISTER.md`.
+- PR #48 CI run #213 (`47423079283`) was reported by the implementation workflow as successful on its unchanged pre-retarget head; it was not independently confirmed by Claude and does not verify the retargeted or later PR #48 head. CI run #216 (`47424994094`) was triggered on superseded head `dda2d1909b9137ba6f25f5b39e7b58a024688360` and does not verify later PR #48 commits. Review request comment [#7424206059](https://github.com/Ituthema/-sa-opportunity-platform/pull/48#issuecomment-7424206059) is superseded because the head changed. The current PR head and its CI state must be checked from live GitHub metadata before review or merge.
+- PR47 review finding N-3 is resolved: the task register and assignment ledger now record PR #47 as merged and update the verified `main` baseline. PR #48 remains open and requires a fresh independent review of its post-retarget, post-update exact head.
+- The Project Owner granted ChatGPT standing authority to merge qualifying PRs in a project conversation on **2026-12-04 at 21:01:52 UTC**. This is conversation-supplied authority, not a GitHub-persisted comment. The authority predates this PR; this PR and its eventual merge only document it and do not create or renew it. It requires independent APPROVE of the exact final head, passing required CI on that head, verified authorised scope, and no unresolved blocker or separate approval gate. Required CI means repository-required status checks, if configured, plus the configured GitHub Actions build, test and local D1 migration-validation workflow; it does not include Markdown lint or full CommonMark validation. Explicit exclusions: production deployment/live-use activation; remote D1 or other remote database operations; paid services, subscriptions, upgrades and billing; destructive actions; implementing the blocked bootstrap endpoint; approving/changing D-6 or D-7 decisions; changing Project Owner decision records; and changing the delegation or its merge criteria. No separate approval gate may be bypassed.
+- Existing bootstrap endpoint, D-6, D-7 and Design G security/approval boundaries remain unchanged. This documentation-only work does not authorise application changes, remote database operations or deployment.
+
+
+## Corrective update 2026-12-04 — PR #48 findings N-A to N-D
+
+**Task:** `COORD-PR45-POSTMERGE-RECORDS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**PR:** [#48 — docs(coordination): clarify PR47 evidence provenance](https://github.com/Ituthema/-sa-opportunity-platform/pull/48)  
+**Corrective scope:** the same three coordination Markdown files only.
+
+### Finding dispositions
+
+- **N-A (Medium) — delegated-authority provenance:** recorded the Project Owner's standing delegation instruction in the project conversation on 2026-12-04 at 21:01:52 UTC, explicitly marked as conversation-supplied and not a GitHub comment. The record states that this documentation update and PR #48's eventual merge do not create or renew the authority.
+- **N-B (Low) — delegation boundaries and required CI:** explicitly excluded bootstrap endpoint implementation; D-6/D-7 decisions; Owner-decision records; and edits to the delegation or merge criteria, in addition to the previously listed operational and financial exclusions. Defined required CI as repository-required checks, if configured, plus the configured GitHub Actions build, test and local D1 migration-validation workflow on the exact final head. Markdown lint/CommonMark validation is not implied.
+- **N-C (Low) — CI evidence qualification:** labelled merge-commit runs #205/#206, #213 and #214 as implementation-workflow-reported and not independently confirmed by Claude. Clarified that #213 was on the pre-retarget PR #48 head and does not verify the retargeted/current head. Existing N-1 caveats remain.
+- **N-D (Low) — stale handover section:** marked the earlier PR #47 planning section as historical and superseded by the post-merge update below it; corrected its successor PR wording.
+
+### Verification limits and boundaries
+
+- Documentation-only changes to `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md`.
+- No application/verifier code, endpoint implementation, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services changed.
+- No local tests were run. The configured CI does not lint Markdown; no full CommonMark validation is claimed.
+- PR #48 remains open pending CI on the corrected exact head and fresh independent Claude review. No merge is performed by this corrective commit.
+- The bootstrap endpoint remains blocked/unassigned; D-6 remains unset pending the required verification and Owner decision; D-7 remains a hard pre-live prerequisite and Proposed/unassigned; Design G remains limited to at most one successful `admin.bootstrap_completed` marker.
