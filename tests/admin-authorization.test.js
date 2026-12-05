@@ -18,6 +18,7 @@ function createDatabase(account = null) {
           return this;
         },
         async first() {
+          if (account instanceof Error) throw account;
           return account;
         },
       };
@@ -83,22 +84,74 @@ test("rejects an identity that has no local account", async () => {
   });
 });
 
-test("rejects a database row that does not exactly match the verified identity", async () => {
-  const db = createDatabase(account({ identity_subject: "different-subject" }));
+test("rejects a database row whose issuer or subject differs from the verified identity", async () => {
+  const wrongSubject = createDatabase(account({ identity_subject: "different-subject" }));
+  const wrongIssuer = createDatabase(account({ identity_issuer: "https://other.example.invalid" }));
 
-  assert.deepEqual(await resolveAdminAccount(db, identity), {
+  assert.deepEqual(await resolveAdminAccount(wrongSubject, identity), {
+    ok: false,
+    reason: "not-mapped",
+  });
+  assert.deepEqual(await resolveAdminAccount(wrongIssuer, identity), {
     ok: false,
     reason: "not-mapped",
   });
 });
 
-test("rejects disabled administrators", async () => {
-  const db = createDatabase(account({ status: "disabled" }));
+test("rejects a blank subject before querying the database", async () => {
+  const db = createDatabase(account());
 
-  assert.deepEqual(await resolveAdminAccount(db, identity), {
+  assert.deepEqual(await resolveAdminAccount(db, {
+    issuer: identity.issuer,
+    subject: "  ",
+  }), {
+    ok: false,
+    reason: "invalid-identity",
+  });
+  assert.equal(db.calls.length, 0);
+});
+
+test("reports an unavailable database separately from an invalid identity", async () => {
+  assert.deepEqual(await resolveAdminAccount(null, identity), {
+    ok: false,
+    reason: "unavailable",
+  });
+  assert.deepEqual(await resolveAdminAccount({}, identity), {
+    ok: false,
+    reason: "unavailable",
+  });
+});
+
+test("accepts only the exact active status and rejects every other status", async () => {
+  const disabled = createDatabase(account({ status: "disabled" }));
+  const pending = createDatabase(account({ status: "pending" }));
+  const unexpected = createDatabase(account({ status: "unexpected" }));
+  const missing = createDatabase(account({ status: undefined }));
+
+  assert.deepEqual(await resolveAdminAccount(disabled, identity), {
     ok: false,
     reason: "disabled",
   });
+  assert.deepEqual(await resolveAdminAccount(pending, identity), {
+    ok: false,
+    reason: "disabled",
+  });
+  assert.deepEqual(await resolveAdminAccount(unexpected, identity), {
+    ok: false,
+    reason: "disabled",
+  });
+  assert.deepEqual(await resolveAdminAccount(missing, identity), {
+    ok: false,
+    reason: "disabled",
+  });
+});
+
+test("propagates database query failures so callers can fail closed", async () => {
+  const failure = new Error("synthetic database failure");
+  await assert.rejects(
+    resolveAdminAccount(createDatabase(failure), identity),
+    /synthetic database failure/,
+  );
 });
 
 test("rejects unknown roles and malformed administrator identifiers", async () => {
@@ -112,38 +165,34 @@ test("rejects unknown roles and malformed administrator identifiers", async () =
   );
 });
 
-test("enforces the fixed Owner, Editor and Reviewer permission matrix", async () => {
-  const owner = await authorizeAdminPermission(
-    createDatabase(account({ role: "owner" })),
-    identity,
-    "admin.security.manage",
-  );
-  const editorAllowed = await authorizeAdminPermission(
-    createDatabase(account({ role: "editor" })),
-    identity,
-    "opportunity.draft.create",
-  );
-  const editorDenied = await authorizeAdminPermission(
-    createDatabase(account({ role: "editor" })),
-    identity,
-    "opportunity.publish",
-  );
-  const reviewerAllowed = await authorizeAdminPermission(
-    createDatabase(account({ role: "reviewer" })),
-    identity,
-    "opportunity.review.approve",
-  );
-  const reviewerDenied = await authorizeAdminPermission(
-    createDatabase(account({ role: "reviewer" })),
-    identity,
-    "opportunity.draft.edit",
-  );
+test("matrix: every role and permission cell", async () => {
+  const matrix = {
+    "admin.dashboard.view": "OER",
+    "admin.accounts.manage": "O",
+    "admin.security.manage": "O",
+    "opportunity.draft.create": "OE",
+    "opportunity.draft.edit": "OE",
+    "opportunity.source.manage": "OER",
+    "opportunity.verification.record": "OR",
+    "opportunity.review.approve": "OR",
+    "opportunity.review.reject": "OR",
+    "opportunity.publish": "OR",
+    "opportunity.unpublish": "OR",
+    "opportunity.close": "OR",
+    "opportunity.archive": "OR",
+  };
+  const roles = { O: "owner", E: "editor", R: "reviewer" };
 
-  assert.equal(owner.ok, true);
-  assert.equal(editorAllowed.ok, true);
-  assert.deepEqual(editorDenied, { ok: false, reason: "forbidden" });
-  assert.equal(reviewerAllowed.ok, true);
-  assert.deepEqual(reviewerDenied, { ok: false, reason: "forbidden" });
+  for (const [permission, allowed] of Object.entries(matrix)) {
+    for (const [code, role] of Object.entries(roles)) {
+      const result = await authorizeAdminPermission(
+        createDatabase(account({ role })),
+        identity,
+        permission,
+      );
+      assert.equal(result.ok, allowed.includes(code), `${role} ${permission}`);
+    }
+  }
 });
 
 test("denies unknown roles and permissions", async () => {
