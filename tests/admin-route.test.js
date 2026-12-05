@@ -114,3 +114,27 @@ test("unexpected gate exceptions fail closed with a generic service-unavailable 
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: "Access denied" });
 });
+
+test("an undefined gate result fails closed instead of granting access", async () => {
+  const handler = createAdminGetHandler({
+    env: makeEnvironment(),
+    requirePermission: async () => undefined,
+  });
+
+  const response = await handler({ request });
+
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "Access denied" });
+});
+
+test("an unknown gate status is normalised to service unavailable", async () => {
+  const handler = createAdminGetHandler({
+    env: makeEnvironment(),
+    requirePermission: async () => ({ ok: false, status: 418 }),
+  });
+
+  const response = await handler({ request });
+
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "Access denied" });
+});
