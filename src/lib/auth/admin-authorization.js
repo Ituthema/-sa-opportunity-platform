@@ -54,18 +54,21 @@ const VALID_ROLES = new Set(Object.keys(ROLE_PERMISSIONS));
  * @param {{ issuer: string, subject: string }} identity
  * @returns {Promise<
  *   | { ok: true, admin: Readonly<{ id: string, role: string }> }
- *   | { ok: false, reason: "invalid-identity" | "not-mapped" | "disabled" | "invalid-role" }
+ *   | { ok: false, reason: "invalid-identity" | "unavailable" | "not-mapped" | "disabled" | "invalid-role" }
  * >}
  */
 export async function resolveAdminAccount(db, identity) {
   if (
-    !db ||
     typeof identity?.issuer !== "string" ||
     identity.issuer.trim().length === 0 ||
     typeof identity?.subject !== "string" ||
     identity.subject.trim().length === 0
   ) {
     return { ok: false, reason: "invalid-identity" };
+  }
+
+  if (!db || typeof db.prepare !== "function") {
+    return { ok: false, reason: "unavailable" };
   }
 
   const account = await db
