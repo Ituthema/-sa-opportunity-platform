@@ -1,8 +1,13 @@
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
-import { requireAdminPermission } from "../../../lib/auth/require-admin.js";
+import { requireAdminPermission } from "../../lib/auth/require-admin.js";
 
 export const prerender = false;
+
+const runtimeEnv = env as typeof env & {
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUDIENCE?: string;
+};
 
 const responseHeaders = {
   "content-type": "application/json; charset=utf-8",
@@ -26,10 +31,10 @@ function denied(status: number) {
 export const GET: APIRoute = async ({ request }) => {
   const result = await requireAdminPermission({
     request,
-    db: env.DB,
+    db: runtimeEnv.DB,
     accessConfig: {
-      teamDomain: env.ACCESS_TEAM_DOMAIN,
-      audience: env.ACCESS_AUDIENCE,
+      teamDomain: runtimeEnv.ACCESS_TEAM_DOMAIN,
+      audience: runtimeEnv.ACCESS_AUDIENCE,
     },
     permission: "admin.dashboard.view",
   });
