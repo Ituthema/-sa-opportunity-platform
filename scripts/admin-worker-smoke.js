@@ -64,8 +64,7 @@ async function startWorker(extraArgs = []) {
 
     return { child, response, output: () => output };
   } catch (error) {
-    child.kill("SIGTERM");
-    await once(child, "close");
+    await stopWorker(child);
     throw error;
   }
 }
