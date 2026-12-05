@@ -127,9 +127,17 @@ function hasAdminPermission(role, permission) {
  * Resolve the account and authorise one named server-side permission.
  * Unknown roles and permissions always fail closed.
  *
+ * `reason` is for internal use only. Routes must never pass it to a client;
+ * return the same generic denial for every `ok: false` result.
+ * Database query failures reject. Callers must catch them and deny.
+ *
  * @param {D1Database} db
  * @param {{ issuer: string, subject: string }} identity
  * @param {string} permission
+ * @returns {Promise<
+ *   | { ok: true, admin: Readonly<{ id: string, role: string }> }
+ *   | { ok: false, reason: "invalid-identity" | "unavailable" | "not-mapped" | "disabled" | "invalid-role" | "forbidden" }
+ * >}
  */
 export async function authorizeAdminPermission(db, identity, permission) {
   const resolved = await resolveAdminAccount(db, identity);
