@@ -61,7 +61,7 @@ test("allows an active mapped administrator with the required permission", async
     admin: { id: "admin-local-1", role: "owner" },
   });
   assert.deepEqual(db.calls[0].values, [identity.issuer, identity.subject]);
-  assert.doesNotMatch(db.calls[0].sql, /email\\s*=/i);
+  assert.doesNotMatch(db.calls[0].sql, /email\s*=/i);
 });
 
 test("maps invalid or missing Access tokens to a generic unauthenticated denial", async () => {
