@@ -56,36 +56,38 @@ test("allows an active mapped administrator with the required permission", async
     verify: verified(),
   });
 
-  assert.deepEqual(result, {
-    ok: true,
-    admin: { id: "admin-local-1", role: "owner" },
-  });
+  assert.deepEqual(result, { ok: true });
   assert.deepEqual(db.calls[0].values, [identity.issuer, identity.subject]);
   assert.doesNotMatch(db.calls[0].sql, /email\s*=/i);
 });
 
-test("maps invalid or missing Access tokens to a generic unauthenticated denial", async () => {
+test("invalid or missing Access tokens are denied before any database lookup", async () => {
   for (const reason of ["missing-or-invalid-token", "invalid-token"]) {
+    const db = createDatabase(account());
     const result = await requireAdminPermission({
       request,
-      db: createDatabase(account()),
+      db,
       accessConfig: {},
       permission: "admin.dashboard.view",
       verify: async () => ({ ok: false, reason }),
     });
+
     assert.deepEqual(result, { ok: false, status: 401 });
+    assert.equal(db.calls.length, 0);
   }
 });
 
 test("fails closed with service unavailable when Access is not configured", async () => {
+  const db = createDatabase(account());
   const result = await requireAdminPermission({
     request,
-    db: createDatabase(account()),
+    db,
     accessConfig: {},
     permission: "admin.dashboard.view",
     verify: async () => ({ ok: false, reason: "not-configured" }),
   });
   assert.deepEqual(result, { ok: false, status: 503 });
+  assert.equal(db.calls.length, 0);
 });
 
 test("denies unmapped, disabled and insufficiently privileged accounts", async () => {
@@ -141,4 +143,32 @@ test("does not accept caller-supplied role data as an authorization input", asyn
   });
 
   assert.deepEqual(result, { ok: false, status: 403 });
+  assert.deepEqual(db.calls[0].values, [identity.issuer, identity.subject]);
+});
+
+test("a throwing verifier is caught, logged with a fixed marker and never reaches D1", async () => {
+  const db = createDatabase(account());
+  const messages = [];
+  const originalError = console.error;
+  console.error = (...args) => messages.push(args);
+
+  let result;
+  try {
+    result = await requireAdminPermission({
+      request,
+      db,
+      accessConfig: {},
+      permission: "admin.dashboard.view",
+      verify: async () => {
+        throw new Error("private verifier detail");
+      },
+    });
+  } finally {
+    console.error = originalError;
+  }
+
+  assert.deepEqual(result, { ok: false, status: 503 });
+  assert.equal(db.calls.length, 0);
+  assert.deepEqual(messages, [["[admin-gate] unavailable"]]);
+  assert.equal(JSON.stringify(messages).includes("private verifier detail"), false);
 });
