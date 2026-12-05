@@ -11,7 +11,7 @@ import { authorizeAdminPermission } from "./admin-authorization.js";
  *
  * @param {{
  *   request: Request,
- *   db: D1Database,
+ *   db: D1Database | undefined,
  *   accessConfig: { teamDomain?: string, audience?: string },
  *   permission: string,
  *   verify?: typeof verifyCloudflareAccessRequest
