@@ -1180,5 +1180,73 @@ The record now distinguishes GitHub-persisted evidence from evidence supplied in
 - Documentation-only changes to `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md`.
 - No application/verifier code, endpoint implementation, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services changed.
 - No local tests were run. The configured CI does not lint Markdown; no full CommonMark validation is claimed.
-- PR #48 remains open pending CI on the corrected exact head and fresh independent Claude review. No merge is performed by this corrective commit.
+- **Historical status, superseded by the 2026-12-05 merge record below:** PR #48 was still open at the time of this earlier handover entry; it subsequently merged to `main` as `20a8205b8820ddf4631afba7f2c3685336227568`.
 - The bootstrap endpoint remains blocked/unassigned; D-6 remains unset pending the required verification and Owner decision; D-7 remains a hard pre-live prerequisite and Proposed/unassigned; Design G remains limited to at most one successful `admin.bootstrap_completed` marker.
+
+
+## Handover 2026-12-05 — PR #48 merged; PR #50 and stacked follow-ups reconciled
+
+**Coordination task:** `COORD-PR48-POSTMERGE-PR50-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base:** `main@20a8205b8820ddf4631afba7f2c3685336227568`  
+**Scope:** `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md`, and `HANDOVER-LOG.md` only.
+
+### PR #48 completion
+
+- PR #48 was merged to `main` on 2026-12-05 at 12:18:06Z as merge commit `20a8205b8820ddf4631afba7f2c3685336227568`, from exact reviewed head `c4efd959002ac6a3227d3ec2b50910a47449e866`.
+- Exact-head CI run #226 (`47428343750`) completed successfully.
+- Claude independently approved the exact head with no blocking findings in PR #48 comments [#7424802156](https://github.com/Ituthema/-sa-opportunity-platform/pull/48#issuecomment-7424802156) and [#7424830704](https://github.com/Ituthema/-sa-opportunity-platform/pull/48#issuecomment-7424830704). These are conversation-relayed comment verdicts, not formal GitHub review submissions. Claude independently confirmed the run ID; GitHub workflow metadata identifies it as run #226.
+- Project Owner confirmed the delegated-merge wording and explicitly authorized merging PR #48 on 2026-12-05. The confirmation was recorded in PR #48 comment [#7437836422](https://github.com/Ituthema/-sa-opportunity-platform/pull/48#issuecomment-7437836422), with provenance stated as an instruction supplied in conversation and posted by ChatGPT. This resolved N-E. The Owner confirmation did not expand the delegation's operational exclusions.
+- PR #48 changed exactly the three coordination Markdown files. No application, SQL/migration, test, D1, Cloudflare configuration/secrets, deployment, billing or paid-service changes.
+
+### PR #50 parent task — current state
+
+- PR #50: [protected read-only admin entry route](https://github.com/Ituthema/-sa-opportunity-platform/pull/50).
+- Task ID: `STAGE4B-PROTECTED-ADMIN-ENTRY`; implementation owner ChatGPT; independent reviewer Claude.
+- Base: `main@ab4b8ee5f8b2955a8768ce539fe088e7098aa5e7`.
+- Branch: `feature/protected-admin-entry-route`.
+- Exact current head: `d30148cc7045111ad402ba9e048e6cc6aac72331`.
+- PR #50 remains **open and Draft**, unmerged to `main`.
+- Claude independently reviewed the complete seven-file diff at this exact head and returned **APPROVE**, no blocking or new findings, in comment [#7437773222](https://github.com/Ituthema/-sa-opportunity-platform/pull/50#issuecomment-7437773222). This is a comment verdict, not a formal GitHub review submission.
+- CI run #241 (`47517168300`) passed on the exact current head; its sole job completed successfully. Claude reported 159/159 tests, 0 errors, 0 warnings, 21 hints and passing built-Worker smoke checks.
+- The parent PR includes the original route/gate implementation plus PR #51 and PR #52 follow-ups. Its seven-file scope is documented in PR #50.
+- **Remaining pre-merge gate:** Project Owner confirmation is required on whether a Cloudflare dashboard Git integration is configured to auto-deploy from `main`. Repository workflow inspection cannot establish dashboard integration state. The PR remains Draft and is not approved for merge to `main` until this gate and the separate merge decision are resolved.
+- No production deployment, Cloudflare Access application/policy configuration, secrets, remote D1 operation, billing or paid service is authorised or performed.
+
+### Stacked PR #51 and PR #52
+
+- PR #51 ([corrective follow-ups](https://github.com/Ituthema/-sa-opportunity-platform/pull/51)), task `STAGE4B-PROTECTED-ADMIN-ENTRY-REVIEW-FOLLOWUPS`, was merged into the PR #50 feature branch on 2026-12-05 at 11:10:42Z. Its exact reviewed/integrated head was `3c65de8401911c7950527426ab6b9683abad8f96`; CI run #237 (`47484934820`) passed on that head. Its changes address findings N-B through N-H and are included in the later parent PR #50 exact-head review.
+- PR #52 ([route wiring and defensive gate tests](https://github.com/Ituthema/-sa-opportunity-platform/pull/52)), task `STAGE4B-PROTECTED-ADMIN-ENTRY-TEST-FOLLOWUPS`, was merged into the PR #50 feature branch on 2026-12-05 at 11:58:21Z as merge commit `d30148cc7045111ad402ba9e048e6cc6aac72331`. Its exact reviewed head was `ddeda8bf3b5c95de7c32bc064286c636d2264525`; CI run #240 (`47515444019`) passed. Claude approved that exact head in comment [#7437476568](https://github.com/Ituthema/-sa-opportunity-platform/pull/52#issuecomment-7437476568). PR #52's approval is distinct from, and does not replace, the later full-parent PR #50 review.
+- Neither stacked merge changed `main`; they only advanced the PR #50 feature branch.
+
+### Preserved controls and next steps
+
+1. This reconciliation updates the task register, assignment ledger and handover only. It does not authorize new application implementation or change the PR #50 scope.
+2. Keep PR #50 Draft until the Project Owner confirms the Cloudflare dashboard Git integration/auto-deployment state and separately decides whether to merge it to `main`.
+3. Before live use, D-6 maximum token-age policy and D-7 recovery design/private runbook remain hard gates; specification acceptance does not satisfy these outstanding decisions.
+4. No production deployment, Access configuration, remote D1, billing, paid services, destructive action, bootstrap endpoint implementation or live-use activation is authorised.
+5. PR #48's three-file reviewed diff is not edited in place after merge. This is a new successor coordination PR based on the updated `main` commit.
+6. No local tests were run for this Markdown-only reconciliation. The configured CI workflow does not lint Markdown or establish full CommonMark validity; only the changed regions and table structure should be reviewed explicitly.
+
+## Review follow-up 2026-12-06 — PR #53 findings and corrections
+
+**PR:** [#53 — reconcile PR #48 merge and protected-admin task state](https://github.com/Ituthema/-sa-opportunity-platform/pull/53)  
+**Initial reviewed head:** `8f5c3d23b811d58a888eb5049426d6fd70152760`  
+**Base:** `main@20a8205b8820ddf4631afba7f2c3685336227568`  
+**Independent reviewer:** Claude (review report supplied in conversation and posted as comment #7458689360; not a formal GitHub review submission)
+
+### Findings and dispositions
+
+- **B-1 (blocking) — malformed assignment-ledger row:** corrected the `COORD-PR45-POSTMERGE-RECORDS-RECONCILIATION` row in `AGENT-ASSIGNMENTS.md` by restoring its sixth `Status` cell as `Merged`. The row now has the same six columns as the table header.
+- **P53-1 (non-blocking) — current PR #53 task missing from the register and assignment ledger:** added `COORD-PR48-POSTMERGE-PR50-RECONCILIATION` to both files with ChatGPT as the single implementation owner, Claude as independent reviewer, exact branch/PR/base context, three-file scope and `Review required` status.
+- **P53-2 (non-blocking) — undefined stacked-PR status wording:** changed the PR #51 and PR #52 task-register status cells from `Merged into parent feature branch` to the existing defined status `Merged`. Their outcome/evidence text continues to state explicitly that each was merged into PR #50's feature branch and did not merge to `main`.
+- **P53-3 (non-blocking, outside this PR's source scope) — duplicate PR #50 review comment:** the duplicate comment is a PR conversation-record issue, not a defect in these three coordination files. It is not necessary to duplicate or rewrite review evidence in this reconciliation; the original exact-head review remains the authoritative reference.
+
+### Verification boundaries
+
+- This corrective commit remains limited to the same three coordination Markdown files.
+- The initial PR #53 CI run #243 (`47519134484`) passed on the initial head only; it does not verify the corrective commit. A fresh CI run and independent review must complete on the new exact head.
+- No application code, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing, paid services or remote operations were changed or performed.
+- CI does not lint Markdown or establish full CommonMark validity. Review was limited to changed table rows, table structure and the recorded repository state.
