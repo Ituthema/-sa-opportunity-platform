@@ -10,8 +10,9 @@
     "preview": "astro preview",
     "check": "wrangler types && astro check",
     "test": "node --test",
+    "test:admin-worker": "node scripts/admin-worker-smoke.js",
     "db:migrate:local": "wrangler d1 migrations apply careeropportunities --local --config wrangler.jsonc",
-    "validate": "npm run check && npm test && npm run db:migrate:local && npm run build"
+    "validate": "npm run check && npm test && npm run db:migrate:local && npm run build && npm run test:admin-worker"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.8",
