@@ -1180,7 +1180,7 @@ The record now distinguishes GitHub-persisted evidence from evidence supplied in
 - Documentation-only changes to `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md`.
 - No application/verifier code, endpoint implementation, routes, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing or paid services changed.
 - No local tests were run. The configured CI does not lint Markdown; no full CommonMark validation is claimed.
-- PR #48 remains open pending CI on the corrected exact head and fresh independent Claude review. No merge is performed by this corrective commit.
+- **Historical status, superseded by the 2026-12-05 merge record below:** PR #48 was still open at the time of this earlier handover entry; it subsequently merged to `main` as `20a8205b8820ddf4631afba7f2c3685336227568`.
 - The bootstrap endpoint remains blocked/unassigned; D-6 remains unset pending the required verification and Owner decision; D-7 remains a hard pre-live prerequisite and Proposed/unassigned; Design G remains limited to at most one successful `admin.bootstrap_completed` marker.
 
 
@@ -1229,3 +1229,24 @@ The record now distinguishes GitHub-persisted evidence from evidence supplied in
 4. No production deployment, Access configuration, remote D1, billing, paid services, destructive action, bootstrap endpoint implementation or live-use activation is authorised.
 5. PR #48's three-file reviewed diff is not edited in place after merge. This is a new successor coordination PR based on the updated `main` commit.
 6. No local tests were run for this Markdown-only reconciliation. The configured CI workflow does not lint Markdown or establish full CommonMark validity; only the changed regions and table structure should be reviewed explicitly.
+
+## Review follow-up 2026-12-06 — PR #53 findings and corrections
+
+**PR:** [#53 — reconcile PR #48 merge and protected-admin task state](https://github.com/Ituthema/-sa-opportunity-platform/pull/53)  
+**Initial reviewed head:** `8f5c3d23b811d58a888eb5049426d6fd70152760`  
+**Base:** `main@20a8205b8820ddf4631afba7f2c3685336227568`  
+**Independent reviewer:** Claude (review report supplied in conversation and posted as comment #7458689360; not a formal GitHub review submission)
+
+### Findings and dispositions
+
+- **B-1 (blocking) — malformed assignment-ledger row:** corrected the `COORD-PR45-POSTMERGE-RECORDS-RECONCILIATION` row in `AGENT-ASSIGNMENTS.md` by restoring its sixth `Status` cell as `Merged`. The row now has the same six columns as the table header.
+- **P53-1 (non-blocking) — current PR #53 task missing from the register and assignment ledger:** added `COORD-PR48-POSTMERGE-PR50-RECONCILIATION` to both files with ChatGPT as the single implementation owner, Claude as independent reviewer, exact branch/PR/base context, three-file scope and `Review required` status.
+- **P53-2 (non-blocking) — undefined stacked-PR status wording:** changed the PR #51 and PR #52 task-register status cells from `Merged into parent feature branch` to the existing defined status `Merged`. Their outcome/evidence text continues to state explicitly that each was merged into PR #50's feature branch and did not merge to `main`.
+- **P53-3 (non-blocking, outside this PR's source scope) — duplicate PR #50 review comment:** the duplicate comment is a PR conversation-record issue, not a defect in these three coordination files. It is not necessary to duplicate or rewrite review evidence in this reconciliation; the original exact-head review remains the authoritative reference.
+
+### Verification boundaries
+
+- This corrective commit remains limited to the same three coordination Markdown files.
+- The initial PR #53 CI run #243 (`47519134484`) passed on the initial head only; it does not verify the corrective commit. A fresh CI run and independent review must complete on the new exact head.
+- No application code, SQL/migrations, tests, D1, Cloudflare configuration/secrets, deployment, billing, paid services or remote operations were changed or performed.
+- CI does not lint Markdown or establish full CommonMark validity. Review was limited to changed table rows, table structure and the recorded repository state.
