@@ -1326,3 +1326,57 @@ The record now distinguishes GitHub-persisted evidence from evidence supplied in
 
 - Task `COORD-PR54-POSTMERGE-RECONCILIATION` is assigned to ChatGPT with Claude as independent reviewer, on branch `docs/coord-pr54-postmerge-reconciliation`, based on `main@db7bc7e7f42b5dd0b9cf9938a0994afaff395f4a`.
 - The follow-up will pin PR #54's reviewed head and merge evidence in the task register, assignment ledger and handover. It does not reopen PR #54 or change its merged diff.
+
+
+## Post-merge reconciliation 2026-12-06 — PR #55 merged; PR #56/#57 and production D1 evidence recorded
+
+**Completed task:** `COORD-PR54-POSTMERGE-RECONCILIATION`  
+**Follow-up task:** `COORD-PR55-POSTMERGE-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base / verified main before this follow-up:** `main@44ad52524eccdfc8b525053ebc4e96364cb3bfe9`  
+**Scope:** `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md`, and `docs/development/HANDOVER-LOG.md` only.
+
+### PR #55 completion evidence
+
+- PR #55 merged on 2026-12-06 at 16:43:52Z as `44ad52524eccdfc8b525053ebc4e96364cb3bfe9`; the PR's exact reviewed head was `fc4868d75032e9de1bc919ed0ca68d716c3b1ef8`, base `main@db7bc7e7f42b5dd0b9cf9938a0994afaff395f4a`.
+- Claude supplied **APPROVE — no blocking findings** for that exact head. ChatGPT posted the complete review report as PR comment [#7460971837](https://github.com/Ituthema/-sa-opportunity-platform/pull/55#issuecomment-7460971837). It is a conversation-relayed review comment, not a formal GitHub review submission by Claude.
+- CI run #254 (`47661573837`) completed successfully when workflow runs were queried by the exact reviewed commit SHA.
+- PR #55 changed exactly three coordination Markdown files. Its reviewed scope did not include application code, SQL, D1 operations, Cloudflare configuration, deployment or billing.
+- Claude's N-1 (record PR #55 reviewed head and merge SHA at the next reconciliation), N-2 (PR #54 merge method not independently verified), and N-3 (re-check main before merging) are addressed here. GitHub's latest-commit lookup after merge returned `44ad52524eccdfc8b525053ebc4e96364cb3bfe9` as the newest commit, confirming this follow-up's base includes PR #55. The prior merge action was protected by expected head `fc4868d75032e9de1bc919ed0ca68d716c3b1ef8`.
+
+### PR #56 — Cloudflare Codespaces MCP configuration
+
+- PR #56 remains **open and Draft**, branch `setup/cloudflare-codespaces-agent`, exact head `b22bb21d95f6e0858c1a8331a2e15a77008fc38d`, based on `main@db7bc7e7f42b5dd0b9cf9938a0994afaff395f4a`.
+- CI run #255 (`47669457258`) succeeded when queried for that exact commit.
+- Claude's independent review was requested in PR comment #7460219957. No Claude verdict is present in the fetched PR conversation; keep status **Review required**. Do not merge PR #56 until Claude reviews the exact final head and acceptance criteria are met.
+- The PR adds the portable root `.mcp.json` Cloudflare HTTP MCP entry. Codespaces runtime installation of Cloudflare Skills and OAuth/tool verification remain pending; no claim is made that those runtime steps are complete.
+
+### PR #57 — real D1 database ID
+
+- PR #57 merged at `2026-12-06T16:26:17Z`, from reviewed head `3cae56e057fddb4c8ac13a7fb79997c2204281c9`, as merge commit `869422f4441c3333fb5b81b796b8ddc1013c7146`.
+- The production D1 database UUID is present in the main-branch Wrangler configuration. This config change does not itself apply migrations or deploy a Worker.
+
+### Production D1 migrations — verified facts and limitations
+
+- Target: Cloudflare D1 `careeropportunities`, UUID `41618209-acbd-4038-85a1-acca8799b9a5`, production environment.
+- Before migration, Cloudflare inspection found no `d1_migrations` table and no application schema. The database was empty of application records.
+- Migrations `0001_initial_opportunities.sql` through `0004_admin_audit_events_without_rowid.sql` were applied sequentially using Cloudflare's SQL API. The four `d1_migrations` history rows were inserted manually through that API. This was not run using Wrangler.
+- Post-migration inspection found four records in `d1_migrations`, the three application tables (`opportunities`, `admin_users`, `admin_audit_events`), expected indexes/triggers, and no opportunity, administrator or audit records. The foreign-key check returned no violations. Cloudflare metadata reported 96 KB.
+- **Wrangler compatibility is not yet verified.** The required read-only command is `wrangler d1 migrations list careeropportunities --remote` in the actual Codespaces terminal. Confirm it lists migrations 0001–0004 as applied and no pending migrations. The connector cannot execute commands inside the live Codespace.
+- **Database integrity check is not verified.** Cloudflare rejected `PRAGMA integrity_check` with `SQLITE_AUTH`; do not record it as passed.
+- No further remote D1 writes, migration runs, Worker creation/deployment, Access configuration, bootstrap/first-Owner provisioning, secrets, billing or paid-service actions are authorised by this reconciliation.
+
+### Preserved PR #50 gates
+
+- PR #50 remains open and Draft at exact head `d30148cc7045111ad402ba9e048e6cc6aac72331`; no merge decision is made here.
+- Project Owner confirmation of Cloudflare dashboard Git auto-deployment status and a separate PR #50 merge decision remain outstanding.
+- D-6 maximum Access-token age policy/value, D-7 recovery design/private runbook, Cloudflare Access application/policy, first-Owner/bootstrap implementation and live-use verification remain separate pre-live gates.
+- No deployment, Access configuration, remote D1 operation beyond the previously explicit migration authorization, bootstrap implementation, billing, paid services or live-use activation is authorized by this documentation task.
+
+### Verification limits
+
+- Documentation-only; three coordination Markdown files.
+- No local tests or Markdown lint/full CommonMark validation were run. The configured CI does not establish Markdown conformance.
+- PR #56 review remains pending; this reconciliation does not imply its approval.
