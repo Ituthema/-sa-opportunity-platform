@@ -144,7 +144,7 @@ Any later change to the Phase 1 foundation must continue to prove that:
 
 ## 6. Validation commands
 
-Run commands from the repository root in the GitHub Codespaces terminal, another compatible Node.js 22.23.4+ environment, or the standard GitHub Actions runner. Do not assume an Android terminal has the required Node/Wrangler environment.
+The standard project validation is executed by the GitHub Actions hosted runner using the repository's pinned Node.js toolchain. A compatible Node.js 22.23.4+ environment may be used optionally for local investigation, but no local terminal or interactive development workspace is required. Do not assume an Android device has the required Node/Wrangler environment; when local execution is unavailable, use the exact-commit CI result and report unrun local checks honestly.
 
 ### 6.1 Install dependencies
 

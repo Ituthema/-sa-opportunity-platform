@@ -174,7 +174,7 @@ Before a migration implementation stage begins:
 - [ ] Owner reviews this proposal and resolves the open decisions that affect schema or security behaviour.
 - [ ] Recheck `main`, the latest migration number, `wrangler.jsonc` and local D1 conventions.
 - [ ] Prepare a separate implementation branch containing only the approved migration and its local tests.
-- [ ] Run the complete project validation in GitHub Codespaces and confirm CI passes.
+- [ ] Confirm the complete project validation passes in GitHub Actions CI on the exact implementation commit. Optional local execution is supplementary only.
 - [ ] Review the exact SQL diff and test evidence before merging.
 
 Even after migration implementation is approved, the scope is local-only. Remote D1 operations, Access account configuration, deployment, real identity provisioning, production data and paid services remain separate approval gates.

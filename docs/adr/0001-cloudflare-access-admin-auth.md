@@ -70,9 +70,8 @@ Removing the assets block from `wrangler.jsonc` should not be assumed to make `c
 
 ## Validation and approval gates
 
-- [ ] Run npm install in the project Codespace.
-- [ ] Run npm test and resolve any local failures.
-- [ ] Run npm run check and the full local-only npm run validate.
+- [ ] Confirm GitHub Actions installs the declared dependencies and runs `npm run validate` successfully on the exact commit. This includes `npm run check`, `npm test`, local-only D1 migration validation, build and Worker smoke tests. Optional local installation is not an acceptance prerequisite.
+- [ ] Resolve any failures reported by that workflow before merge.
 - [ ] Review the resolved dependency and CI result before merge.
 - [ ] Complete code/security review before merge.
 - [ ] Obtain separate explicit approval before Access account configuration or staging deployment.

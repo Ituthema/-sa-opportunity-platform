@@ -1,6 +1,6 @@
 # Stage 4 — Secure Admin Foundation Plan
 
-**Status: Isolated Cloudflare Access JWT verifier and local cryptographic tests merged into `main` (PR #11). They pass in GitHub Actions; a project Codespace run is not recorded. The admin schema migration (`0002`) is merged and tested on local D1 only (PR #16). No admin routes, identity-mapping code, role enforcement, Cloudflare Access application, remote D1 migration, deployment or account configuration has been created.**
+**Status: The isolated Cloudflare Access JWT verifier and local cryptographic tests are merged into `main` (PR #11). The protected, read-only `GET /admin` entry route and its D1-backed `admin.dashboard.view` permission check are also merged (PR #50), but have not been deployed or activated. The admin schema migration (`0002`) is merged and tested on local D1 only (PR #16). Account provisioning/management, editorial admin workflows, a Cloudflare Access application/policy, remote D1 migration, deployment and account configuration remain unimplemented or unconfigured. GitHub Actions is the standard validation environment; no interactive development workspace is required.**
 
 Design artefacts: [Admin threat model](ADMIN_THREAT_MODEL.md) · [ADR-0001: Cloudflare Access JWT verification](adr/0001-cloudflare-access-admin-auth.md). The ADR is accepted for isolated implementation and local tests only; account configuration and deployment remain unapproved.
 
@@ -45,7 +45,7 @@ A valid Access JWT proves a provider identity, not an application permission. Th
 
 ### Current implementation boundary
 
-The isolated helper is src/lib/auth/cloudflare-access-jwt.js. It authenticates the signed request assertion but does not create routes, sessions, accounts, roles, permissions, CSRF controls, audit events or a complete admin login flow. It is not wired into the Astro application and must not be described as production-ready authentication.
+The signed-assertion verifier in `src/lib/auth/cloudflare-access-jwt.js` is now called by `src/lib/auth/require-admin.js`, which maps the verified issuer and subject to a local active admin account and checks the requested permission through D1. `src/lib/auth/admin-route.js` provides the fail-closed route handler, and `src/pages/admin/index.ts` wires it to the protected, read-only `GET /admin` route (PR #50). This is an entry response only: it does not provide account provisioning/management, admin mutations, editorial workflows, a complete login flow or a full administration interface. The route has not been deployed or activated, and no real Cloudflare Access application/policy or production header delivery has been verified. Do not describe it as production-ready authentication.
 
 The helper uses the maintained jose library, pins its version in package.json, restricts algorithms to RS256 and uses a per-issuer remote JWKS resolver. Tests inject an ephemeral local JWKS generated at test time. No real Cloudflare key, account, user, token or secret is used.
 
@@ -215,6 +215,6 @@ The selected application-side approach is independent verification of the signed
 
 The local verifier tests use ephemeral RSA keys and an injected local JWKS. They do not contact Cloudflare, use a real Access account, verify a real Cloudflare token or prove deployed header delivery. The helper is not connected to any route and grants no admin permissions.
 
-The project Codespace must run npm install, npm test and npm run validate before this work is considered locally validated. The full validation script uses the local D1 migration path only. GitHub Actions has passed dependency installation and `npm run validate` on `main` ([run](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46182713718)); no Codespace run is recorded here.
+No interactive development workspace is required for validation. GitHub Actions installs dependencies and runs `npm run validate` on hosted runners; that workflow is the repeatable acceptance evidence. Its D1 migration path is local and disposable only. GitHub Actions passed dependency installation and `npm run validate` on `main` ([run](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46182713718)).
 
 A real deployed Static Assets Worker must still be tested with a real Access application and valid/invalid JWTs before relying on this authentication mechanism. That staging test requires separate explicit approval. No deployment, Access account configuration, remote D1 operation or paid-service activation is authorised by the current decision.
