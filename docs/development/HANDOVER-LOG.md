@@ -1471,3 +1471,31 @@ No production D1 writes, migrations, Cloudflare account changes, Worker creation
 ## PR #60 review assignment update — 2026-12-07
 
 The Project Owner selected ChatGPT to conduct the PR #60 review. ChatGPT is also the implementation owner, so this is a fresh second-pass review, **not an independent review** under the normal separation-of-duties rule. The initial review target `6a4222a91d5c0f60c6fb3794d7999936e154eb33` was superseded by corrective documentation commits after table-integrity issues were identified. CI run #282 (`47827941661`) passed on the earlier target only; the final corrected head must have its own passing CI run. The final review target is the exact current PR #60 head and is recorded in the review comment. This second-pass review must not be represented as satisfying the independent-review prerequisite for delegated merge authority.
+
+
+## PR #50 admin-route documentation correction — 2026-12-07
+
+**Task:** `DOCS-PR50-ADMIN-ROUTE-STATUS-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Reviewer:** ChatGPT (Project Owner-directed second-pass review; same agent as implementer, not independent)  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base:** `main@6c5eed80247c157fabe31ab9a3733c11a8cbd4f4`  
+**Branch:** `docs/pr50-admin-route-status-reconciliation`  
+**Status:** In progress; pull request not yet created.
+
+### Scope and reason
+
+- Correct `README.md` statements that still said the Access JWT verifier was not connected to a route, no admin route existed, and no remote D1 migration had been run.
+- Correct `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md` statements that no admin route or local identity/permission mapping existed.
+- Distinguish the merged, protected, read-only `GET /admin` dashboard entry (PR #50) from the separate first-Owner bootstrap endpoint specified by this document. The bootstrap endpoint remains unimplemented and must not reuse `/admin`.
+- Record the verified current boundary: PR #50's route has not been deployed or activated; a real Cloudflare Access application/policy and production assertion delivery have not been verified. Production D1 migrations 0001–0004 were applied under separate Project Owner authorisation; this documentation task performs no database operation.
+
+### Assignment and review
+
+The Project Owner directed that ChatGPT perform the review. ChatGPT is also implementing this task, so the assigned review is an Owner-requested second pass and **is not organisationally independent**. It must be labelled honestly and must not be counted as an independent review. Any merge decision must follow the Project Owner's explicit direction if the normal independent-review requirement is not met.
+
+### Verification boundary
+
+- Intended changed files: `README.md`, `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md`, `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md` and this handover log.
+- No application code, tests, SQL/migrations, D1, Cloudflare resources/configuration, deployment, Access policy, secrets, billing or paid services are in scope.
+- Run GitHub Actions validation and review the complete diff on the exact final head. CI does not validate all Markdown semantics; inspect the changed prose and tables directly.
