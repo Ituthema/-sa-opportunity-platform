@@ -1328,6 +1328,34 @@ The record now distinguishes GitHub-persisted evidence from evidence supplied in
 - The follow-up will pin PR #54's reviewed head and merge evidence in the task register, assignment ledger and handover. It does not reopen PR #54 or change its merged diff.
 
 
+## PR #59 review correction and PR #58 supersession — 2026-12-07
+
+**Task:** `COORD-PR55-PRODUCTION-D1-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude  
+**PR #59 initial reviewed head:** `c2a932bab79333348ad88d9ee83d7c7239302cbb`  
+**Review record:** Claude's CHANGES REQUESTED report was relayed to PR #59 as comment [#7479730858](https://github.com/Ituthema/-sa-opportunity-platform/pull/59#issuecomment-7479730858). The comment is a conversation-relayed review, not a formal GitHub review submission.
+
+### Blocking and non-blocking review dispositions
+
+- **B-1:** The task register and assignment ledger incorrectly referred to an independent review of PR #58. Corrected to identify PR #59 as the review target and to require Claude's re-review of the corrected exact PR #59 head.
+- **N-1:** Removed the stray `; |` from the task-register Base / branch / PR cell.
+- **N-2 to N-5:** Recorded as review observations, not implementation blockers. The production D1 evidence remains relayed rather than independently re-executed; Wrangler CLI migration-state verification remains outstanding. The public database ID is an identifier, not a credential. No claim is made that Markdown lint or full CommonMark validation ran.
+
+### PR #58 disposition — superseded
+
+- PR #58 (`docs/coord-pr55-postmerge-reconciliation`, original base `44ad52524eccdfc8b525053ebc4e96364cb3bfe9`) covered the same three coordination records and substantially the same PR #55 / PR #56 / PR #57 / production D1 reconciliation.
+- PR #59 is the designated successor because it reconciles the later `main@5e38e73c0ffee1ebdb55f064da6e28154a1b7199` baseline and includes the PR #50 merge outcome plus the production D1 evidence and limitations.
+- PR #58 was closed as a duplicate/superseded pull request after preserving its branch and commit history. No branch deletion, force-push, or merged-history rewrite was performed.
+- PR #59 remains open and must receive Claude's independent re-review on its corrected exact head before it can be considered for merge.
+
+### Verification boundaries
+
+- Changes are restricted to `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md`, and `HANDOVER-LOG.md` on the existing PR #59 branch.
+- No application code, SQL/migrations, production D1, Cloudflare configuration, deployment, Access, secrets, billing, paid services or destructive actions were changed or performed.
+- The Wrangler command `wrangler d1 migrations list careeropportunities --remote` remains unrun; no CLI compatibility claim is made.
+- The existing PR #59 CI result applies to the earlier head only. CI must complete on the corrected head, and Claude must independently review that exact head.
+
 ## Production D1 and coordination reconciliation — 2026-12-07
 
 **Task:** `COORD-PR55-PRODUCTION-D1-RECONCILIATION`  
