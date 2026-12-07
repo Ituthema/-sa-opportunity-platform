@@ -1481,7 +1481,7 @@ The Project Owner selected ChatGPT to conduct the PR #60 review. ChatGPT is also
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base:** `main@6c5eed80247c157fabe31ab9a3733c11a8cbd4f4`  
 **Branch:** `docs/pr50-admin-route-status-reconciliation`  
-**Status:** In progress; pull request not yet created.
+**Status:** Open for review as [PR #61](https://github.com/Ituthema/-sa-opportunity-platform/pull/61); latest exact head is recorded by live GitHub state.
 
 ### Scope and reason
 
