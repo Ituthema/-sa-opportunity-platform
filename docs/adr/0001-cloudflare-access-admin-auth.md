@@ -70,7 +70,7 @@ Removing the assets block from `wrangler.jsonc` should not be assumed to make `c
 
 ## Validation and approval gates
 
-- [ ] Run npm install in the project Codespace.
+- [ ] Confirm GitHub Actions installs the locked dependencies and passes the required validation on the exact commit. Optional local installation is not an acceptance prerequisite.
 - [ ] Run npm test and resolve any local failures.
 - [ ] Run npm run check and the full local-only npm run validate.
 - [ ] Review the resolved dependency and CI result before merge.
