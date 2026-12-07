@@ -31,7 +31,7 @@
 - Before proposing or starting work, inspect the live repository state and read the task register, assignment ledger and relevant architecture/security documents.
 - Register every task with a unique ID, exactly one implementation owner, a reviewer, scope, dependencies, acceptance criteria, verification evidence and status.
 - Claude is the default implementation agent; ChatGPT is the lead coordinator and independent reviewer. A task may explicitly assign either agent, but never permit competing implementations.
-- Do not let both agents edit the same branch, Codespace working directory or overlapping files concurrently. Use a task-specific branch and record the base commit SHA.
+- Do not let both agents edit the same branch, shared working directory or overlapping files concurrently. Use a task-specific branch and record the base commit SHA.
 - Do not start an unassigned task or duplicate work already in an existing task or Pull Request.
 - Require an evidence-based handover listing exact branch/commit SHAs, changed files, tests actually run, CI results, limitations and next action.
 - The authoring agent must not be the sole reviewer. Review the actual GitHub diff; CI passing alone is not approval.
