@@ -151,7 +151,7 @@ Update the coordination records to the actual PR #20 merge baseline, record PR #
 
 **Task:** `STAGE4B-BOOTSTRAP-ROWID-CORRECTION`  
 **Implementation owner:** ChatGPT  
-**Independent reviewer:** Claude  
+**Reviewer:** ChatGPT (Owner-requested second-pass; same implementation agent, not independent)  
 **Status:** In progress; migration and regression tests submitted in PR #33; first CI run failed on two test expectation gaps, corrected; second CI run #116 in progress  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main` / `72a79977493c3456cb27d05b488c917d6ba0a582`  
@@ -444,7 +444,7 @@ This follow-up is documentation-only. No application code, verifier code, routes
 
 **Task:** `COORD-PR37-PR38-POSTMERGE-REVIEW-RECONCILIATION`  
 **Implementation owner:** ChatGPT  
-**Independent reviewer:** Claude  
+**Reviewer:** ChatGPT (Owner-requested second-pass; same implementation agent, not independent)  
 **Status:** Review required  
 **Repository:** `Ituthema/-sa-opportunity-platform`  
 **Base branch / SHA:** `main@10c41d1b11eb3082e8805f5c2f609d0117db65be`  
@@ -1470,4 +1470,4 @@ No production D1 writes, migrations, Cloudflare account changes, Worker creation
 
 ## PR #60 review assignment update — 2026-12-07
 
-The Project Owner selected ChatGPT to conduct the PR #60 review instead of Claude. ChatGPT is also the implementation owner. Accordingly, this is a fresh second-pass review by the same agent, **not an independent review** under the normal separation-of-duties rule. The distinction is recorded explicitly; the review must not be represented as satisfying the independent-review prerequisite for delegated merge authority. The exact review target is PR #60 head `6a4222a91d5c0f60c6fb3794d7999936e154eb33`, base `main@020a0ae91b57f5dbcb4b8bbc9814b284c4f2d134`. CI run #282 (`47827941661`) passed on that exact head. The review will assess the complete ten-file diff and report findings to the Project Owner. Any merge decision requiring an independent approval remains subject to the Project Owner's explicit direction.
+The Project Owner selected ChatGPT to conduct the PR #60 review. ChatGPT is also the implementation owner, so this is a fresh second-pass review, **not an independent review** under the normal separation-of-duties rule. The initial review target `6a4222a91d5c0f60c6fb3794d7999936e154eb33` was superseded by corrective documentation commits after table-integrity issues were identified. CI run #282 (`47827941661`) passed on the earlier target only; the final corrected head must have its own passing CI run. The final review target is the exact current PR #60 head and is recorded in the review comment. This second-pass review must not be represented as satisfying the independent-review prerequisite for delegated merge authority.
