@@ -50,7 +50,7 @@ Do not infer current status from old chat messages, old handovers or a remembere
 - Only the named implementation owner may write implementation changes for that task.
 - The other agent may investigate or review, but must not start a competing implementation.
 - Check the task register and open PRs before creating or assigning a task.
-- Assign one task branch per implementation task. Do not have both agents edit the same branch, Codespace working directory or file set concurrently.
+- Assign one task branch per implementation task. Do not have both agents edit the same branch, shared working directory or file set concurrently.
 - If parallel work is necessary, separate it by non-overlapping files and branches, and record the boundaries before either agent starts.
 - A newly discovered adjacent task must be registered and assigned separately; do not silently expand scope.
 - If a task's status, owner or base SHA is unclear, pause and reconcile it before editing.
@@ -114,7 +114,7 @@ Findings must identify severity, affected file/area, evidence, impact and requir
 ## 9. Project-specific non-negotiable constraints
 
 - Initial development budget remains R0.00. No paid API, hosting, subscription, add-on, billing activation or billable resource without explicit Owner approval.
-- GitHub Codespaces is the primary development environment; instructions must remain usable from Android/browser workflows and must not assume a desktop computer.
+- No interactive cloud IDE or hosted development workspace is required. GitHub Actions hosted runners are the standard execution environment for repeatable validation. Agents may use their available GitHub integrations or another compatible environment; the Project Owner must not be required to open a development workspace or run terminal commands. Keep the workflow usable from Android through GitHub, ChatGPT and Claude integrations.
 - Cloudflare Workers Free and the existing D1 project are the established direction. No new resource provisioning or account configuration without approval.
 - Keep this repository completely independent from `seta-careers-platform`.
 - Human editorial control is permanent. No AI-dependent opportunity discovery, extraction, factual verification, editorial decisions or automatic publishing.
@@ -123,7 +123,16 @@ Findings must identify severity, affected file/area, evidence, impact and requir
 - Never commit secrets, real identities, production data, private evidence or private backups.
 - Keep security checks server-side and deny by default.
 
-## 10. Current verified coordination baseline
+## 10. Development and validation environment
+
+- No interactive workspace dependency: do not ask the Project Owner to open a hosted IDE, install tools there, or run terminal commands there.
+- GitHub Actions hosted runners execute the standard install, test, Astro diagnostics, build and local-only D1 migration-validation workflow. Record the exact commit SHA and run URL for CI evidence.
+- ChatGPT and Claude may use available GitHub integrations, connected tools or another compatible environment. Preserve one implementation owner per task, a separate reviewer where required, and task-specific branches/PRs.
+- The Project Owner can review PRs, CI results, comments and approvals through GitHub mobile and communicate with either agent. A desktop or local terminal is not a prerequisite.
+- Local execution is optional. If a command cannot be executed with available tools, report it as not run; never claim local or remote verification without observed evidence.
+- Hosted CI must use local disposable D1 for migration tests and must not access production secrets, remote D1, deployment or billing without separate explicit approval.
+
+## 11. Current verified coordination baseline
 
 As of 2026-11-29:
 
