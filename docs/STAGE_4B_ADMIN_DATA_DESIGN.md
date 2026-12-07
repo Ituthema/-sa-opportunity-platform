@@ -189,7 +189,7 @@ Progress: steps 1, 2 and the database-level tests in step 4 were delivered by PR
 3. Add parameterised data-access functions with no client-side D1 binding exposure.
 4. Add migration tests for constraints, unique issuer/subject, foreign keys, role/status rejection, account disablement and audit transaction behaviour.
 5. Add server-side unit tests for identity mapping, role resolution and deny-by-default behaviour using simulated identities and local D1 only.
-6. Run the complete project validation in Codespaces and CI.
+6. Require the complete project validation to pass in GitHub Actions CI; optional local execution may supplement but never replace the exact-commit CI result.
 7. Review the migration diff and test evidence before any merge.
 
 This design originally required the decisions below before any SQL was written. PR #16 was merged while some remain open. Later schema changes should use a new ordered migration that follows the repository's actual numbering and conventions.
