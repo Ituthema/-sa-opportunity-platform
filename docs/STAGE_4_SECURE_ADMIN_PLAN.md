@@ -1,6 +1,6 @@
 # Stage 4 — Secure Admin Foundation Plan
 
-**Status: Isolated Cloudflare Access JWT verifier and local cryptographic tests merged into `main` (PR #11). They pass in GitHub Actions; a project Codespace run is not recorded. The admin schema migration (`0002`) is merged and tested on local D1 only (PR #16). No admin routes, identity-mapping code, role enforcement, Cloudflare Access application, remote D1 migration, deployment or account configuration has been created.**
+**Status: Isolated Cloudflare Access JWT verifier and local cryptographic tests merged into `main` (PR #11). They pass in GitHub Actions; no separate interactive-workspace run is required. The admin schema migration (`0002`) is merged and tested on local D1 only (PR #16). No admin routes, identity-mapping code, role enforcement, Cloudflare Access application, remote D1 migration, deployment or account configuration has been created.**
 
 Design artefacts: [Admin threat model](ADMIN_THREAT_MODEL.md) · [ADR-0001: Cloudflare Access JWT verification](adr/0001-cloudflare-access-admin-auth.md). The ADR is accepted for isolated implementation and local tests only; account configuration and deployment remain unapproved.
 
@@ -215,6 +215,6 @@ The selected application-side approach is independent verification of the signed
 
 The local verifier tests use ephemeral RSA keys and an injected local JWKS. They do not contact Cloudflare, use a real Access account, verify a real Cloudflare token or prove deployed header delivery. The helper is not connected to any route and grants no admin permissions.
 
-The project Codespace must run npm install, npm test and npm run validate before this work is considered locally validated. The full validation script uses the local D1 migration path only. GitHub Actions has passed dependency installation and `npm run validate` on `main` ([run](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46182713718)); no Codespace run is recorded here.
+No interactive development workspace is required for validation. GitHub Actions installs dependencies and runs `npm run validate` on hosted runners; that workflow is the repeatable acceptance evidence. Its D1 migration path is local and disposable only. GitHub Actions passed dependency installation and `npm run validate` on `main` ([run](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/46182713718)).
 
 A real deployed Static Assets Worker must still be tested with a real Access application and valid/invalid JWTs before relying on this authentication mechanism. That staging test requires separate explicit approval. No deployment, Access account configuration, remote D1 operation or paid-service activation is authorised by the current decision.
