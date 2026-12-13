@@ -40,7 +40,7 @@ Relevant facts:
 4. Design G guarantees at most one successful `admin.bootstrap_completed` audit marker. It does **not** guarantee a sole Owner or prove that an existing Owner was the first Owner.
 5. The first-Owner bootstrap endpoint remains unimplemented and separately gated.
 6. D-7 makes an independently reviewed, audited recovery design and private runbook a prerequisite for **live first-Owner bootstrap**. D-7 does not select or authorise a recovery mechanism.
-7. The repository is public. The private operator runbook must be stored separately in an access-restricted system; no credentials, tokens, recovery codes, private contacts, identity evidence, or secret operational values belong in this repository.
+7. Repository visibility is not a security boundary for the recovery runbook. The private operator runbook must remain in a separate, access-restricted system regardless of whether this repository is private, public, or shared with additional collaborators; it must never be committed to this repository. No credentials, tokens, recovery codes, private contacts, identity evidence, or secret operational values belong in source control.
 
 ## 3. Recovery categories
 
@@ -204,7 +204,7 @@ If any postcondition fails or cannot be proven, suspend further recovery actions
 
 ## 9. Private operator runbook specification
 
-The actual runbook must be a separate, access-restricted operational artifact. It must not be committed to this public repository, pasted into public issues/PRs, or stored in a public project file.
+The actual runbook must be a separate, access-restricted operational artifact. It must not be committed to this repository or another source-controlled project location, regardless of repository visibility or collaborator access; it must not be pasted into public issues/PRs or stored in a public project file.
 
 ### Storage and access
 - Store in an Owner-approved encrypted password manager, secure document vault, or equivalent access-controlled system.
