@@ -1499,3 +1499,30 @@ The Project Owner directed that ChatGPT perform the review. ChatGPT is also impl
 - Intended changed files: `README.md`, `docs/security/STAGE4B_BOOTSTRAP_ENDPOINT_SPEC.md`, `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md` and this handover log.
 - No application code, tests, SQL/migrations, D1, Cloudflare resources/configuration, deployment, Access policy, secrets, billing or paid services are in scope.
 - Run GitHub Actions validation and review the complete diff on the exact final head. CI does not validate all Markdown semantics; inspect the changed prose and tables directly.
+
+
+## PR #59–#61 merge reconciliation — 2026-12-07
+
+**Task:** `COORD-PR59-PR61-POSTMERGE-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude (requested for this reconciliation)  
+**Base:** `main@a72eb521596826cc890258f6645954f82852f3dc`  
+**Branch:** `docs/coord-pr59-pr61-postmerge-reconciliation`  
+**Pull request:** [#62 — reconcile PR59–61 merge records](https://github.com/Ituthema/-sa-opportunity-platform/pull/62)  
+**Scope:** `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md`, and this handover log only.
+
+### Verified merge outcomes
+
+- **PR #59** — exact Claude-approved head `d64cf7f627b0019c4d1051a4db951ebdebd6153a`; Claude's independent APPROVE is relayed in comment [#7480022330](https://github.com/Ituthema/-sa-opportunity-platform/pull/59#issuecomment-7480022330); CI #269 (`47804840251`) passed on that exact head. Merged at `2026-12-07T11:05:44Z` as `eeb67bfe74adba29f451d9c182d3fa285f13a9fd`. The initial B-1 finding and N-1 table typo were corrected; PR #58 was closed as superseded. Wrangler CLI migration-state verification remains outstanding.
+- **PR #60** — Claude reviewed earlier head `6a4222a91d5c0f60c6fb3794d7999936e154eb33` and returned **CHANGES REQUESTED** for duplicated/corrupted coordination-record content and the missing Task 1 registration. Claude supplied that verdict in conversation; it was not posted to GitHub, and it did not review the later merged head. PR #60 ultimately merged from exact head `a11319f242180e14ef5c403f577b954c67230212`; ChatGPT second-pass review comment [#6227463375](https://github.com/Ituthema/-sa-opportunity-platform/pull/60#pullrequestreview-6227463375) found no blocking content findings; CI #294 (`47893469228`) passed. The Project Owner explicitly waived independent review for PR #60. Merged at `2026-12-07T19:01:55Z` as `6c5eed80247c157fabe31ab9a3733c11a8cbd4f4`.
+- **PR #61** — exact head `4fb45367121e01ba8bbabab452d7e363d6874cec`; ChatGPT second-pass review comment [#6227941709](https://github.com/Ituthema/-sa-opportunity-platform/pull/61#pullrequestreview-6227941709) found no blocking documentation findings; CI #299 (`47899311850`) passed. The Project Owner explicitly waived independent review for PR #61. Merged at `2026-12-07T19:22:07Z` as `a72eb521596826cc890258f6645954f82852f3dc`.
+
+### Current status and boundaries
+
+- The task register and assignment ledger now record PRs #59, #60 and #61 as merged, including their exact reviewed heads, CI evidence and review qualifications. The verified base for this reconciliation is the PR #61 merge commit.
+- PR #60's and PR #61's same-agent second-pass reviews are not described as independent approvals. Their merges relied on the Project Owner's explicit, PR-specific waivers.
+- PR #61 corrected the README and bootstrap specification's stale PR #50 route descriptions, but the specification's top-level Owner-acceptance status line still needs a separate correction. The existing `STAGE4B-BOOTSTRAP-SPEC-ACCEPTANCE-STATUS-RECONCILIATION` task remains proposed because its scope asks the Project Owner to decide whether Section 10 items 1–12 and Section 11 wording are included.
+- `STAGE4B-OWNER-RECOVERY-DESIGN` remains proposed/unassigned. D-7 requires a separately approved, independently reviewed recovery design and private runbook before live bootstrap. No recovery mechanism is selected or authorised.
+- Wrangler's `wrangler d1 migrations list careeropportunities --remote` remains unrun; the manual SQL API insertion of migration-history rows must not be represented as proof of Wrangler CLI compatibility.
+- This reconciliation performs no application changes, tests, SQL/migrations, D1 operations, Cloudflare resource/configuration changes, deployment, Access setup, secret changes, billing or paid services.
+
