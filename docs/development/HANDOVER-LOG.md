@@ -1514,15 +1514,57 @@ The Project Owner directed that ChatGPT perform the review. ChatGPT is also impl
 ### Verified merge outcomes
 
 - **PR #59** — exact Claude-approved head `d64cf7f627b0019c4d1051a4db951ebdebd6153a`; Claude's independent APPROVE is relayed in comment [#7480022330](https://github.com/Ituthema/-sa-opportunity-platform/pull/59#issuecomment-7480022330); CI #269 (`47804840251`) passed on that exact head. Merged at `2026-12-07T11:05:44Z` as `eeb67bfe74adba29f451d9c182d3fa285f13a9fd`. The initial B-1 finding and N-1 table typo were corrected; PR #58 was closed as superseded. Wrangler CLI migration-state verification remains outstanding.
-- **PR #60** — Claude reviewed earlier head `6a4222a91d5c0f60c6fb3794d7999936e154eb33` and returned **CHANGES REQUESTED** for duplicated/corrupted coordination-record content and the missing Task 1 registration. Claude supplied that verdict in conversation; it was not posted to GitHub, and it did not review the later merged head. PR #60 ultimately merged from exact head `a11319f242180e14ef5c403f577b954c67230212`; ChatGPT second-pass review comment [#6227463375](https://github.com/Ituthema/-sa-opportunity-platform/pull/60#pullrequestreview-6227463375) found no blocking content findings; CI #294 (`47893469228`) passed. The Project Owner explicitly waived independent review for PR #60. Merged at `2026-12-07T19:01:55Z` as `6c5eed80247c157fabe31ab9a3733c11a8cbd4f4`.
-- **PR #61** — exact head `4fb45367121e01ba8bbabab452d7e363d6874cec`; ChatGPT second-pass review comment [#6227941709](https://github.com/Ituthema/-sa-opportunity-platform/pull/61#pullrequestreview-6227941709) found no blocking documentation findings; CI #299 (`47899311850`) passed. The Project Owner explicitly waived independent review for PR #61. Merged at `2026-12-07T19:22:07Z` as `a72eb521596826cc890258f6645954f82852f3dc`.
+- **PR #60** — Claude reviewed earlier head `6a4222a91d5c0f60c6fb3794d7999936e154eb33` and returned **CHANGES REQUESTED** for duplicated/corrupted coordination-record content and the missing Task 1 registration. Claude supplied that verdict in conversation; it was not posted to GitHub, and it did not review the later merged head. PR #60 ultimately merged from exact head `a11319f242180e14ef5c403f577b954c67230212`; ChatGPT second-pass review [#6227463375](https://github.com/Ituthema/-sa-opportunity-platform/pull/60#pullrequestreview-6227463375) found no blocking content findings; CI #294 (`47893469228`) passed. The Project Owner waived independent review for PR #60 in conversation on 2026-12-07; the waiver was not persisted as a GitHub comment. Merged at `2026-12-07T19:01:55Z` as `6c5eed80247c157fabe31ab9a3733c11a8cbd4f4`.
+- **PR #61** — exact head `4fb45367121e01ba8bbabab452d7e363d6874cec`; ChatGPT second-pass review [#6227941709](https://github.com/Ituthema/-sa-opportunity-platform/pull/61#pullrequestreview-6227941709) found no blocking documentation findings; CI #299 (`47899311850`) passed. The Project Owner waived independent review for PR #61 in conversation on 2026-12-07; the waiver was not persisted as a GitHub comment. Merged at `2026-12-07T19:22:07Z` as `a72eb521596826cc890258f6645954f82852f3dc`.
 
 ### Current status and boundaries
 
 - The task register and assignment ledger now record PRs #59, #60 and #61 as merged, including their exact reviewed heads, CI evidence and review qualifications. The verified base for this reconciliation is the PR #61 merge commit.
 - PR #60's and PR #61's same-agent second-pass reviews are not described as independent approvals. Their merges relied on the Project Owner's explicit, PR-specific waivers.
 - PR #61 corrected the README and bootstrap specification's stale PR #50 route descriptions, but the specification's top-level Owner-acceptance status line still needs a separate correction. The existing `STAGE4B-BOOTSTRAP-SPEC-ACCEPTANCE-STATUS-RECONCILIATION` task remains proposed because its scope asks the Project Owner to decide whether Section 10 items 1–12 and Section 11 wording are included.
-- `STAGE4B-OWNER-RECOVERY-DESIGN` remains proposed/unassigned. D-7 requires a separately approved, independently reviewed recovery design and private runbook before live bootstrap. No recovery mechanism is selected or authorised.
+- PR #64 has since merged the proposed `STAGE4B-OWNER-RECOVERY-DESIGN` document. Issue #63 records Owner approval of the design-task scope; separate Owner acceptance of the design, selection/approval of a recovery mechanism, and creation of a private operator runbook remain outstanding. D-7 remains a hard pre-live gate.
 - Wrangler's `wrangler d1 migrations list careeropportunities --remote` remains unrun; the manual SQL API insertion of migration-history rows must not be represented as proof of Wrangler CLI compatibility.
 - This reconciliation performs no application changes, tests, SQL/migrations, D1 operations, Cloudflare resource/configuration changes, deployment, Access setup, secret changes, billing or paid services.
+
+## PR #62 and PR #64 merge reconciliation — 2026-12-13
+
+**Task:** `COORD-PR62-PR64-POSTMERGE-RECONCILIATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude (requested for exact final PR head)  
+**Verified base before this reconciliation:** `main@1449697faaeb8f7dd11471f27b50519637f3f9a0`  
+**Scope:** `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md`, and this handover log only.
+
+### PR #62 and #64 merge evidence
+
+- **PR #62 — coordination reconciliation:** exact Claude-approved head `3dce1a2065f498d5ab0da68dabc53ad3f806a7dc`; Claude APPROVE posted as conversation comment #7680602215; CI run #303 (ID `49165231995`) completed successfully on that exact head. Merged at `2026-12-13T21:21:44Z` as `3b90de35f64ffd61283248af30e258334a6904fc`.
+- **PR #64 — Stage 4B Owner-recovery design proposal:** exact Claude-approved head `aca02df78a3e7cb4b1557ff622b655cd95ce0a5e`; Claude APPROVE posted as conversation comment #7680602646; CI run #302 (ID `49165195393`) completed successfully on that exact head. Merged at `2026-12-13T21:21:47Z` as `1449697faaeb8f7dd11471f27b50519637f3f9a0`. Its one-file scope was `docs/security/STAGE4B_OWNER_RECOVERY_DESIGN.md`.
+- Both exact-head verdicts were successfully posted as PR conversation comments after the Owner reported that their own comment writes returned 403. These are posted comments, not formal GitHub review submissions.
+
+### PR #62 non-blocking findings reconciled
+
+1. Added the PR #60 Claude review-history sentence to the assignment ledger, including the earlier reviewed head, CHANGES REQUESTED verdict, conversation-only delivery, and distinction from the later merged head.
+2. Updated the latest recovery-task status to reflect PR #64's merged design proposal; Owner acceptance and the private runbook remain pending.
+3. Corrected the PR #60 and #61 review links' labels from “comment” to “review”; the existing `#pullrequestreview-` anchors were retained because they identify review objects.
+4. Recorded that the Project Owner's PR #60 and #61 independent-review waivers were given in conversation on 2026-12-07 and were not persisted as GitHub comments.
+5. Clarified that PR #56 merged at `2026-12-07T12:28:55Z`, after PR #59 merged at `2026-12-07T11:05:44Z`; PR #56's merged state is later reconciliation context, not a prerequisite at PR #59's merge.
+
+### PR #64 non-blocking design observations retained
+
+Claude's N-1 to N-7 remain non-blocking design follow-ups, not findings silently treated as resolved by merging the proposal:
+
+- **N-1:** clarify the exact `admin_users` columns that may change under the Tier 2 invariant and state that all other columns must remain unchanged.
+- **N-2:** explain that historical audit events retain the old actor identity after re-binding and must not be treated as inconsistent during post-recovery checks.
+- **N-3:** specify IdP selection and recovery requirements; if email one-time-PIN is selected, its inbox-control dependency conflicts with the current rejection of inbox-based recovery.
+- **N-4:** address the single-Owner separation-of-duties limitation; any second-Owner approach would expand the attack surface and requires explicit design treatment.
+- **N-5:** consider a durable audit case reference, for example `request_id` or `change_summary`, because the current schema has no dedicated case-reference column.
+- **N-6:** correct the stale “repository is public” statement in ADR-0002; PR #64 corrected the design document and PR body, not ADR-0002.
+- **N-7:** ensure the task register reflects the merged proposal and pending Owner acceptance; this reconciliation updates that status.
+
+### Current security and operational boundaries
+
+- Issue #63 records Owner approval of the recovery-design task scope. PR #64 merges a proposed design document; it is **not** the Project Owner's separate acceptance of that design and does not approve a recovery mechanism.
+- No private operator runbook was created or committed. The runbook must remain in a separate access-restricted system regardless of repository visibility.
+- D-7 remains a hard pre-live requirement: separately accepted and independently reviewed recovery design plus a private operator runbook must exist before live first-Owner bootstrap. Recovery must never reopen first-Owner bootstrap.
+- The PR #64 N-1 to N-7 items remain follow-up observations. No recovery implementation, account re-binding, bootstrap action, Access configuration, deployment, production D1 operation, SQL/migration, secrets, billing or paid service was performed or authorised by these merges.
+- The Wrangler command `wrangler d1 migrations list careeropportunities --remote` remains unrun; manually populated migration-history rows are not proof of Wrangler CLI compatibility. Branch protection also remains disabled; no repository settings were changed.
 
