@@ -1538,7 +1538,7 @@ The Project Owner directed that ChatGPT perform the review. ChatGPT is also impl
 
 - **PR #62 — coordination reconciliation:** exact Claude-approved head `3dce1a2065f498d5ab0da68dabc53ad3f806a7dc`; Claude APPROVE posted as conversation comment #7680602215; CI run #303 (ID `49165231995`) completed successfully on that exact head. Merged at `2026-12-13T21:21:44Z` as `3b90de35f64ffd61283248af30e258334a6904fc`.
 - **PR #64 — Stage 4B Owner-recovery design proposal:** exact Claude-approved head `aca02df78a3e7cb4b1557ff622b655cd95ce0a5e`; Claude APPROVE posted as conversation comment #7680602646; CI run #302 (ID `49165195393`) completed successfully on that exact head. Merged at `2026-12-13T21:21:47Z` as `1449697faaeb8f7dd11471f27b50519637f3f9a0`. Its one-file scope was `docs/security/STAGE4B_OWNER_RECOVERY_DESIGN.md`.
-- Both exact-head verdicts were successfully posted as PR conversation comments after the Owner reported that their own comment writes returned 403. These are posted comments, not formal GitHub review submissions.
+- Both exact-head verdicts were posted as PR conversation comments through the Project Owner's GitHub account after Claude's attempts to post the verdicts returned 403. The Owner relayed Claude's review text; these are posted comments, not formal GitHub review submissions.
 
 ### PR #62 non-blocking findings reconciled
 
@@ -1566,5 +1566,29 @@ Claude's N-1 to N-7 remain non-blocking design follow-ups, not findings silently
 - No private operator runbook was created or committed. The runbook must remain in a separate access-restricted system regardless of repository visibility.
 - D-7 remains a hard pre-live requirement: separately accepted and independently reviewed recovery design plus a private operator runbook must exist before live first-Owner bootstrap. Recovery must never reopen first-Owner bootstrap.
 - The PR #64 N-1 to N-7 items remain follow-up observations. No recovery implementation, account re-binding, bootstrap action, Access configuration, deployment, production D1 operation, SQL/migration, secrets, billing or paid service was performed or authorised by these merges.
-- The Wrangler command `wrangler d1 migrations list careeropportunities --remote` remains unrun; manually populated migration-history rows are not proof of Wrangler CLI compatibility. Branch protection also remains disabled; no repository settings were changed.
+- The Wrangler command `wrangler d1 migrations list careeropportunities --remote` remains unrun; manually populated migration-history rows are not proof of Wrangler CLI compatibility. GitHub reports `main` as protected. A repository ruleset named `Protect main` was observed as active, while the classic branch-protection endpoint reported disabled; these are separate mechanisms. No repository settings were changed by this task.
 
+
+
+## PR #65 exact-head review corrections — 2026-12-14
+
+**Reviewed head:** `db42eb106c8698c478c092dcd43c144a38aae472`  
+**Reviewer:** Claude (read-only independent review; verdict supplied in conversation)  
+**Verdict:** CHANGES REQUESTED. The corrections below are made on the existing PR branch; the earlier head is not eligible for merge.
+
+### Blocking findings corrected
+
+- **B-1:** Replaced the malformed 42-character historical base SHA with the verified 40-character PR #61 merge SHA `a72eb521596826cc890258f6645954f82852f3dc` in both coordination records and the task register.
+- **B-2:** Moved the PR #65 task entry into the `Active / proposed tasks` table, below its header and separator.
+- **B-3:** Removed the blank line that detached `STAGE4B-ROWID-UPGRADE-ASSERTIONS` from the proposed/unassigned task table in the assignment ledger.
+- **B-4:** Replaced the inaccurate statement that branch protection is disabled with the observed distinction: GitHub reports `main` protected; the `Protect main` repository ruleset is active; the classic branch-protection endpoint reports disabled. No settings were changed by this task.
+
+### Non-blocking findings and disposition
+
+- **N-1:** Clarified that Claude's attempts to post review verdicts returned 403 and that the Project Owner relayed the review text through the Owner's GitHub account. The resulting comments are not formal GitHub review submissions.
+- **N-2:** The historical PR #59–#61 and recovery-design rows retain their material dependency and acceptance gates. Their summaries are outcome-oriented; no substantive gate was intentionally removed.
+- **N-3:** Issue #63 remains open pending separate Project Owner acceptance of the merged recovery-design proposal. It is not updated by this documentation-only correction; the design-acceptance gate remains outstanding.
+
+### Scope and verification boundary
+
+Only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md`, and this handover log are changed. No application code, tests, SQL/migrations, D1, Cloudflare resources/configuration, deployment, Access, secrets, billing, paid services, repository visibility, branch protection or rulesets are changed. Fresh CI and another independent review are required for the corrected exact head.
