@@ -1592,3 +1592,43 @@ Claude's N-1 to N-7 remain non-blocking design follow-ups, not findings silently
 ### Scope and verification boundary
 
 Only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md`, and this handover log are changed. No application code, tests, SQL/migrations, D1, Cloudflare resources/configuration, deployment, Access, secrets, billing, paid services, repository visibility, branch protection or rulesets are changed. Fresh CI and another independent review are required for the corrected exact head.
+
+
+## PR #64 subsequent post-merge review — 2026-12-15
+
+**Review source:** Project Owner relayed Claude's latest post-merge review of PR #64.  
+**Reviewed design commit:** `aca02df78a3e7cb4b1557ff622b655cd95ce0a5e`.  
+**Design document:** `docs/security/STAGE4B_OWNER_RECOVERY_DESIGN.md`.  
+**Verdict:** **APPROVE as a draft baseline only**; no blocking security defect was reported, but two amendments are required before separate Project Owner design acceptance. Claude's review was posted to PR #64 as conversation comment #7724812966 by the Project Owner because Claude's connection returned HTTP 403. It is a relayed comment, not a formal Claude review submission.
+
+### Required before Owner acceptance
+
+- **R-1 — Actual IdP and recovery model:** The design does not identify the configured identity provider. Confirm the actual Cloudflare Access IdP in the account dashboard; do not assume email one-time-PIN. If the configured IdP's recovery depends on control of the same mailbox, explain how that satisfies the design's rejection of mailbox control as sole proof of application Owner authority. Record the IdP-specific recovery assurance and independent proofing limits.
+- **R-2 — Feasible Tier 1 verification:** Define an authorised read-only verification path for the existing Owner mapping and relevant audit/security evidence. Specify the evidence source, operator permissions, exact read-only method and independent check. No audit viewer currently exists; remote D1 operations remain approval-gated. Do not imply that an unapproved remote D1 read or new production capability already exists.
+
+### Latest non-blocking findings
+
+- **N-1:** Name the exact `admin_users` columns that Tier 2 may update. Confirm all other columns remain unchanged. The table has no update/delete triggers enforcing role/status immutability; those protections are procedural unless separately implemented.
+- **N-2:** State that historical audit rows retain the previous actor identity after a future identity re-binding. This is expected historical attribution, not an inconsistency to repair by rewriting audit history.
+- **N-3:** The audit schema has no external-operator or recovery-case reference column. Any proposed extension requires a separate schema/implementation decision; do not imply it exists.
+- **N-4:** The Cloudflare/D1 operator is a privileged root of trust that the fail-closed application rule cannot independently bind or prove trustworthy. Document this residual trust boundary and the independent evidence/oversight limits.
+- **N-5:** The review found no separately verified Project Owner approval record for the recovery-design scope before design work began. Issue #63's task text states that approval was given on 2026-12-07; this reconciliation has not independently established a distinct approval artifact. Preserve the discrepancy for Owner confirmation rather than silently claiming either approval or absence.
+- **N-6:** Claude identified ADR-0002's statement that the repository is public as stale. However, the live GitHub API response retrieved during this reconciliation reports `private: false` and `visibility: public`. Therefore the ADR statement is consistent with the currently observed GitHub metadata; the metadata conflicts with the Project Owner's earlier report that repository visibility had been changed to private. Do not change repository visibility or rewrite the ADR based on an unverified assumption. Treat the actual visibility as an outstanding Owner/account-state discrepancy and recheck through GitHub's repository settings before any privacy claim.
+
+### Earlier review observations retained
+
+The earlier PR #64 review comment #7680602646 recorded N-1 to N-7. Its findings remain historical review provenance. The latest N-1 to N-6 above are the current follow-up wording; do not conflate their numbering with the earlier list. In particular, the prior review's single-Owner separation-of-duties concern and audit case-reference suggestion remain design considerations and are not closed by this latest review.
+
+### PR #65 exact-head status and corrections
+
+- PR #65 branch: `docs/coord-pr62-pr64-postmerge-reconciliation`.
+- Base: `main@1449697faaeb8f7dd11471f27b50519637f3f9a0`.
+- Claude reviewed superseded head `db42eb106c8698c478c092dcd43c144a38aae472` and returned **CHANGES REQUESTED**.
+- Blocking corrections B-1 to B-4 were made on the existing branch: corrected the malformed historical SHA, moved the PR #65 task row inside its table, repaired the detached proposed-task row, and accurately distinguished repository ruleset protection from classic branch-protection endpoint state.
+- Corrected current head: `bdc846593a92febb38f1a6b6303a7e9d7d7313b0`.
+- CI run #307 (ID `49313941935`) completed successfully on that exact current head.
+- No Claude review of the corrected current head has yet been verified. The previous CHANGES REQUESTED verdict must not be treated as approval of the corrected head.
+
+### Current disposition and limits
+
+PR #64 remains a merged draft proposal. R-1 and R-2 remain required before Project Owner design acceptance. The recovery mechanism, Tier 2 identity re-binding, single-Owner exception, and private operator runbook are not approved. D-7 remains a pre-live gate. No application changes, tests, SQL/migrations, D1 operations, Cloudflare configuration, Access changes, secrets, deployment, billing, paid services, repository visibility changes or branch-protection changes were performed by this reconciliation.
