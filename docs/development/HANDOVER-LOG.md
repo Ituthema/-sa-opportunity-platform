@@ -1643,7 +1643,7 @@ PR #64 remains a merged draft proposal. R-1 and R-2 remain required before Proje
 **Independent reviewer:** Claude; review of the exact final PR head is requested. Any verdict relayed by ChatGPT/Project Owner is a conversation-derived review comment, not a formal Claude GitHub review submission.  
 **Base:** `bb9cf33925252236bd2142e377f56788907b1954`.  
 **Branch:** `docs/coord-post-research-backlog-registration`.  
-**Status:** In progress; PR, exact-head CI and independent review pending.
+**Status:** In progress; [PR #79](https://github.com/Ituthema/-sa-opportunity-platform/pull/79) is open. Exact-head CI and independent review are pending. The branch commit `791d246defd15b424409eadd3772d05dfc83ea81` is the initial PR head; use live PR metadata for the current head.
 
 ### Repository state verified before implementation
 
