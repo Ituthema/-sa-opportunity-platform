@@ -1514,7 +1514,7 @@ The Project Owner directed that ChatGPT perform the review. ChatGPT is also impl
 ### Verified merge outcomes
 
 - **PR #59** — exact Claude-approved head `d64cf7f627b0019c4d1051a4db951ebdebd6153a`; Claude's independent APPROVE is relayed in comment [#7480022330](https://github.com/Ituthema/-sa-opportunity-platform/pull/59#issuecomment-7480022330); CI #269 (`47804840251`) passed on that exact head. Merged at `2026-12-07T11:05:44Z` as `eeb67bfe74adba29f451d9c182d3fa285f13a9fd`. The initial B-1 finding and N-1 table typo were corrected; PR #58 was closed as superseded. Wrangler CLI migration-state verification remains outstanding.
-- **PR #60** — Claude reviewed earlier head `6a4222a91d5c0f60c6fb3794d7999936e154eb33` and returned **CHANGES REQUESTED** for duplicated/corrupted coordination-record content and the missing Task 1 registration. Claude supplied that verdict in conversation; it was not posted to GitHub, and it did not review the later merged head. PR #60 ultimately merged from exact head `a11319f242180e14ef5c403f577b954c67230212`; ChatGPT second-pass review [#6227463375](https://github.com/Ituthema/-sa-opportunity-platform/pull/60#pullrequestreview-6227463375) found no blocking content findings; CI #294 (`47893469228`) passed. The Project Owner waived independent review for PR #60 in conversation on 2026-12-07; the waiver was not persisted as a GitHub comment. Merged at `2026-12-07T19:01:55Z` as `6c5eed80247c157fabe31ab9a3733c11a8cbd4f4`.
+- **PR #60** — Claude reviewed earlier head `6a4222a91d5c0f60c6fb3794d7999936e154eb33` and returned **CHANGES REQUESTED** for duplicated/corrupted coordination-record content and a disputed “missing Task 1 registration” claim; Claude later stated it did not make that finding (PR #64 comment #7724812966). Claude supplied that verdict in conversation; it was not posted to GitHub, and it did not review the later merged head. PR #60 ultimately merged from exact head `a11319f242180e14ef5c403f577b954c67230212`; ChatGPT second-pass review [#6227463375](https://github.com/Ituthema/-sa-opportunity-platform/pull/60#pullrequestreview-6227463375) found no blocking content findings; CI #294 (`47893469228`) passed. The Project Owner waived independent review for PR #60 in conversation on 2026-12-07; the waiver was not persisted as a GitHub comment. Merged at `2026-12-07T19:01:55Z` as `6c5eed80247c157fabe31ab9a3733c11a8cbd4f4`.
 - **PR #61** — exact head `4fb45367121e01ba8bbabab452d7e363d6874cec`; ChatGPT second-pass review [#6227941709](https://github.com/Ituthema/-sa-opportunity-platform/pull/61#pullrequestreview-6227941709) found no blocking documentation findings; CI #299 (`47899311850`) passed. The Project Owner waived independent review for PR #61 in conversation on 2026-12-07; the waiver was not persisted as a GitHub comment. Merged at `2026-12-07T19:22:07Z` as `a72eb521596826cc890258f6645954f82852f3dc`.
 
 ### Current status and boundaries
@@ -1557,12 +1557,12 @@ Claude's N-1 to N-7 remain non-blocking design follow-ups, not findings silently
 - **N-3:** specify IdP selection and recovery requirements; if email one-time-PIN is selected, its inbox-control dependency conflicts with the current rejection of inbox-based recovery.
 - **N-4:** address the single-Owner separation-of-duties limitation; any second-Owner approach would expand the attack surface and requires explicit design treatment.
 - **N-5:** consider a durable audit case reference, for example `request_id` or `change_summary`, because the current schema has no dedicated case-reference column.
-- **N-6:** correct the stale “repository is public” statement in ADR-0002; PR #64 corrected the design document and PR body, not ADR-0002.
+- **N-6 (historical; superseded by the 2026-12-15 follow-up below):** Claude initially requested correction of ADR-0002's “repository is public” statement. The subsequent check found GitHub metadata reporting the repository as public, consistent with ADR-0002; the unresolved issue is the discrepancy with the Project Owner's earlier report that visibility had been changed to private. Do not edit ADR-0002 or change visibility on an unverified assumption.
 - **N-7:** ensure the task register reflects the merged proposal and pending Owner acceptance; this reconciliation updates that status.
 
 ### Current security and operational boundaries
 
-- Issue #63 records Owner approval of the recovery-design task scope. PR #64 merges a proposed design document; it is **not** the Project Owner's separate acceptance of that design and does not approve a recovery mechanism.
+- Issue #63's task text states that the Project Owner approved the recovery-design task scope; no separate approval artifact was independently verified (N-5). PR #64 merges a proposed design document; it is **not** the Project Owner's separate acceptance of that design and does not approve a recovery mechanism.
 - No private operator runbook was created or committed. The runbook must remain in a separate access-restricted system regardless of repository visibility.
 - D-7 remains a hard pre-live requirement: separately accepted and independently reviewed recovery design plus a private operator runbook must exist before live first-Owner bootstrap. Recovery must never reopen first-Owner bootstrap.
 - The PR #64 N-1 to N-7 items remain follow-up observations. No recovery implementation, account re-binding, bootstrap action, Access configuration, deployment, production D1 operation, SQL/migration, secrets, billing or paid service was performed or authorised by these merges.
@@ -1599,7 +1599,7 @@ Only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md`, and this handover log are chang
 **Review source:** Project Owner relayed Claude's latest post-merge review of PR #64.  
 **Reviewed design commit:** `aca02df78a3e7cb4b1557ff622b655cd95ce0a5e`.  
 **Design document:** `docs/security/STAGE4B_OWNER_RECOVERY_DESIGN.md`.  
-**Verdict:** **APPROVE as a draft baseline only**; no blocking security defect was reported, but two amendments are required before separate Project Owner design acceptance. Claude's review was posted to PR #64 as conversation comment #7724812966 by the Project Owner because Claude's connection returned HTTP 403. It is a relayed comment, not a formal Claude review submission.
+**Verdict:** **APPROVE as a draft baseline only**; no blocking security defect was reported, but two amendments are required before separate Project Owner design acceptance. Claude's review was posted to PR #64 as conversation comment #7724812966 by the Project Owner because Claude's connection returned HTTP 403. It is a relayed comment, not a formal Claude review submission. **Review limitation:** Claude inspected the recovery-design document only; migration 0004, the bootstrap endpoint specification and the verifier code were not inspected and are not covered by this approval.
 
 ### Required before Owner acceptance
 
@@ -1612,12 +1612,12 @@ Only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md`, and this handover log are chang
 - **N-2:** State that historical audit rows retain the previous actor identity after a future identity re-binding. This is expected historical attribution, not an inconsistency to repair by rewriting audit history.
 - **N-3:** The audit schema has no external-operator or recovery-case reference column. Any proposed extension requires a separate schema/implementation decision; do not imply it exists.
 - **N-4:** The Cloudflare/D1 operator is a privileged root of trust that the fail-closed application rule cannot independently bind or prove trustworthy. Document this residual trust boundary and the independent evidence/oversight limits.
-- **N-5:** The review found no separately verified Project Owner approval record for the recovery-design scope before design work began. Issue #63's task text states that approval was given on 2026-12-07; this reconciliation has not independently established a distinct approval artifact. Preserve the discrepancy for Owner confirmation rather than silently claiming either approval or absence.
+- **N-5:** Issue #63's task text states that the Project Owner approved the recovery-design scope on 2026-12-07. The review did not independently verify a separate approval artifact. Record both facts and preserve the evidence gap for Owner confirmation; do not claim either that a separate approval artifact exists or that no approval was given.
 - **N-6:** Claude identified ADR-0002's statement that the repository is public as stale. However, the live GitHub API response retrieved during this reconciliation reports `private: false` and `visibility: public`. Therefore the ADR statement is consistent with the currently observed GitHub metadata; the metadata conflicts with the Project Owner's earlier report that repository visibility had been changed to private. Do not change repository visibility or rewrite the ADR based on an unverified assumption. Treat the actual visibility as an outstanding Owner/account-state discrepancy and recheck through GitHub's repository settings before any privacy claim.
 
 ### Earlier review observations retained
 
-The earlier PR #64 review comment #7680602646 recorded N-1 to N-7. Its findings remain historical review provenance. The latest N-1 to N-6 above are the current follow-up wording; do not conflate their numbering with the earlier list. In particular, the prior review's single-Owner separation-of-duties concern and audit case-reference suggestion remain design considerations and are not closed by this latest review.
+The earlier PR #64 review comment #7680602646 recorded N-1 to N-7. Its findings remain historical review provenance. The later review comment #7724812966 explicitly disputes the attribution of a “missing Task 1 registration” finding to Claude; preserve that disagreement rather than recording the finding as Claude's. The latest N-1 to N-6 above are the current follow-up wording; do not conflate their numbering with the earlier list. In particular, the prior review's single-Owner separation-of-duties concern and audit case-reference suggestion remain design considerations and are not closed by this latest review.
 
 ### PR #65 exact-head status and corrections
 
@@ -1626,9 +1626,9 @@ The earlier PR #64 review comment #7680602646 recorded N-1 to N-7. Its findings 
 - Claude reviewed superseded head `db42eb106c8698c478c092dcd43c144a38aae472` and returned **CHANGES REQUESTED**.
 - Blocking corrections B-1 to B-4 were made on the existing branch: corrected the malformed historical SHA, moved the PR #65 task row inside its table, repaired the detached proposed-task row, and accurately distinguished repository ruleset protection from classic branch-protection endpoint state.
 - The intermediate corrected head was `bdc846593a92febb38f1a6b6303a7e9d7d7313b0`; CI run #307 (ID `49313941935`) completed successfully on that superseded commit.
-- Live PR metadata was rechecked on 2026-12-17: current head `722d956758afc9ad3b1668467176b3169840513b`, base `1449697faaeb8f7dd11471f27b50519637f3f9a0`.
-- CI run #310 (ID `49472604278`) completed successfully on that exact live head. Its sole job, “Build, test and validate local D1 migrations,” and all reported steps completed successfully.
-- No Claude review of the live head has yet been verified; the earlier CHANGES REQUESTED verdict applies only to the superseded head and must not be treated as approval.
+- At the 2026-12-17 metadata check, GitHub identified PR #65 head `722d956758afc9ad3b1668467176b3169840513b` against base `1449697faaeb8f7dd11471f27b50519637f3f9a0`. This is a historical snapshot, not a current-head claim.
+- CI run #310 (ID `49472604278`) passed on that historical head. CI run #311 (ID `49929075332`) subsequently passed on historical head `2c9a093aff0f2d2e121a0ee7a119acb3f635ee24`. Neither run verifies commits created after its associated head.
+- Claude's independent CHANGES REQUESTED review of head `2c9a093aff0f2d2e121a0ee7a119acb3f635ee24` is recorded in PR comment #7789146724. Its three blocking findings must be corrected and a fresh exact-head review and CI run obtained.
 
 ### Current disposition and limits
 
