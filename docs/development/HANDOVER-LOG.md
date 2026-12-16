@@ -1625,9 +1625,10 @@ The earlier PR #64 review comment #7680602646 recorded N-1 to N-7. Its findings 
 - Base: `main@1449697faaeb8f7dd11471f27b50519637f3f9a0`.
 - Claude reviewed superseded head `db42eb106c8698c478c092dcd43c144a38aae472` and returned **CHANGES REQUESTED**.
 - Blocking corrections B-1 to B-4 were made on the existing branch: corrected the malformed historical SHA, moved the PR #65 task row inside its table, repaired the detached proposed-task row, and accurately distinguished repository ruleset protection from classic branch-protection endpoint state.
-- Corrected current head: `bdc846593a92febb38f1a6b6303a7e9d7d7313b0`.
-- CI run #307 (ID `49313941935`) completed successfully on that exact current head.
-- No Claude review of the corrected current head has yet been verified. The previous CHANGES REQUESTED verdict must not be treated as approval of the corrected head.
+- The intermediate corrected head was `bdc846593a92febb38f1a6b6303a7e9d7d7313b0`; CI run #307 (ID `49313941935`) completed successfully on that superseded commit.
+- Live PR metadata was rechecked on 2026-12-17: current head `722d956758afc9ad3b1668467176b3169840513b`, base `1449697faaeb8f7dd11471f27b50519637f3f9a0`.
+- CI run #310 (ID `49472604278`) completed successfully on that exact live head. Its sole job, “Build, test and validate local D1 migrations,” and all reported steps completed successfully.
+- No Claude review of the live head has yet been verified; the earlier CHANGES REQUESTED verdict applies only to the superseded head and must not be treated as approval.
 
 ### Current disposition and limits
 
