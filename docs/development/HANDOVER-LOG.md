@@ -1844,3 +1844,33 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 - Claude independently reviews the exact final diff and any security-relevant findings.
 - If the review identifies a material defect, request changes and correct it on the existing branch; a new head requires fresh exact-head CI and review.
 - Keep bootstrap, recovery, D-6 maximum-age approval, live Access configuration, remote D1, live identity tests and production activation outside this task.
+
+
+## Handover 2026-12-20 — Admin account and role enforcement security design (Issue #76)
+
+**Task ID:** `ADMIN-ACCOUNT-AND-ROLE-ENFORCEMENT`  
+**Tracking issue:** [#76 — Complete admin account lifecycle and server-side permission enforcement](https://github.com/Ituthema/-sa-opportunity-platform/issues/76).  
+**Implementation owner:** ChatGPT (design/specification phase only). **Independent reviewer:** Claude (read-only; exact-head security review required).  
+**Owner authorisation:** Project Owner instructed “Proceed” after the recommendation to start Issue #76's security-design step. This authorises preparation of the design proposal only; it does not authorise runtime implementation or any separately gated operation.  
+**Base:** `main@88e188912c1abfc7ceae63cd1a22b8c79a749cb6`.  
+**Branch:** `security/admin-account-role-enforcement-design`.  
+**Status:** Design proposal submitted for review; no implementation authorised.
+
+### Work completed
+- Verified the live main SHA, no open PRs, Issue #76's proposed/blocked status and the current issue dependencies.
+- Inspected the existing threat model, editorial workflow, admin data design, migrations 0002–0004, Access/authorisation modules, GET /admin route and existing permission tests.
+- Added `docs/ADMIN_ACCOUNT_ROLE_ENFORCEMENT_DESIGN.md` covering default-deny admin route protection, route inventory CI, fixed role/permission use, account lifecycle, atomic audit requirements, failure behaviour, required tests and dependency/approval boundaries.
+- Recorded Claude as independent reviewer and ChatGPT as design-phase owner in the task register and assignment ledger.
+- No application code, tests, SQL/migrations, D1 data, Cloudflare configuration, secrets, deployment, live identity tests, billing or paid services were changed.
+
+### Key design findings
+- Existing code already implements exact issuer/subject mapping and the Owner/Editor/Reviewer 13-permission matrix, but no account lifecycle mutation endpoints exist.
+- The only current admin route is GET /admin; future admin paths are opt-in protected, so a central default-deny boundary plus route-inventory CI is proposed.
+- Design G's one-successful-marker guarantee does not ensure one or at least one active Owner; a concurrency-safe last-active-Owner invariant needs separate design and proof.
+- Issue #25's Design G limitations, #26 bootstrap block, #27 shutdown lifecycle, #32 rowid correction, #63 recovery design, #69 external Access verification and #75 editorial workflow remain separate dependencies/boundaries.
+
+### Required next gates
+1. Claude independently reviews the exact final PR head and design assumptions.
+2. Project Owner explicitly accepts or amends the design.
+3. A separate bounded implementation task/authorisation is recorded before any application code, tests or migrations are changed.
+4. Remote D1, Cloudflare Access changes, secrets, live identity tests, deployment, bootstrap/recovery execution and billing remain excluded absent separate explicit approval.
