@@ -1765,3 +1765,26 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 - Preserve ECC Phase 1 as not started and not authorised.
 - No application code, tests, workflows, SQL/migrations, D1, Cloudflare, Access, secrets, deployment, paid services, billing, branch protection or rulesets are changed or authorised.
 - Obtain Claude's independent review of the exact final PR head and successful required CI on that exact head before merge.
+
+## Handover 2026-12-20 — AI agent governance parity (Issue #86)
+
+**Task ID:** AI-AGENT-GOVERNANCE-PARITY  
+**Tracking issue:** [#86 — Clarify Claude review authorship and delegated approval authority](https://github.com/Ituthema/-sa-opportunity-platform/issues/86).  
+**Implementation owner:** ChatGPT. **Independent reviewer:** Claude.  
+**Base:** main@673089715f46dd34e46a96d21a7ca2a5b32bc387.  
+**Branch:** docs/ai-agent-governance-parity. **Pull request:** [#87](https://github.com/Ituthema/-sa-opportunity-platform/pull/87).  
+**Status:** PR #87 open; exact-head independent review and CI pending. Documentation-only.  
+**Scope:** docs/AI_AGENT_COORDINATION.md, AGENTS.md, docs/development/TASK-REGISTER.md, docs/development/AGENT-ASSIGNMENTS.md and this handover log.
+
+### Owner-confirmed governance decisions
+- Claude independent reviews are authored by Claude. When ChatGPT relays and posts them, use the attribution “Claude independent review (authored by Claude; relayed and posted by ChatGPT on Claude’s behalf)”. ChatGPT is the messenger, not the reviewer or author.
+- A relay is not a formal GitHub review submission from Claude's account. Claude remains read-only on GitHub; this policy does not grant or change GitHub permissions.
+- ChatGPT and Claude have equivalent delegated authority to grant task-level technical/review approvals and other approvals expressly delegated to collaborators for assigned responsibilities. Neither has a superior default approval rank within that scope.
+- The Project Owner retains project-wide and explicitly reserved authority, including priorities, architecture, scope changes, reserved acceptance gates, production deployment/live activation, remote database operations, paid services/billing and destructive operations. Neither agent may override Owner decisions or bypass separate approval gates.
+- Independent-review separation, exact-head review and required CI conditions remain in force.
+
+### Verification and remaining work
+- The task was registered as Issue #86 after checking existing open issues and PRs; no duplicate task was found.
+- Base main was verified at 673089715f46dd34e46a96d21a7ca2a5b32bc387; branch docs/ai-agent-governance-parity was created from that exact SHA.
+- PR #87 is open at its current head; the configured CI run is queued. Re-fetch the PR head before review/merge. Obtain Claude's independent review of the exact final head and verify required CI on that same head, then merge only if all delegated merge conditions and Owner-reserved gates are satisfied.
+- No GitHub permissions, branch protection, rulesets, workflows, application code, database, Cloudflare resources, deployment, paid services or billing were changed.
