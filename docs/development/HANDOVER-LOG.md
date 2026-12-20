@@ -1795,9 +1795,9 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 **Task ID:** AI-AGENT-GOVERNANCE-PR87-POSTMERGE-RECONCILIATION  
 **Tracking issue:** [#88 — Reconcile merged governance records](https://github.com/Ituthema/-sa-opportunity-platform/issues/88).  
 **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; review authored by Claude and relayed by ChatGPT where required).  
-**Status:** In progress; Owner authorised commencement in the project conversation on 2026-12-20.  
+**Status:** Merged 2026-12-20T17:10:43Z as `b4223465c1e949daf91be4a4a9bf9c135c55913b` from reviewed head `605bb12ac0802237ae18b57d72256bf763a40c3c`.  
 **Base:** `main@412304597bf215631ebd92b1423f70ef980772dd`.  
-**Branch:** `docs/ai-agent-governance-pr87-postmerge`. **PR:** Not yet created.
+**Branch:** `docs/ai-agent-governance-pr87-postmerge`. **PR:** [#89](https://github.com/Ituthema/-sa-opportunity-platform/pull/89). Claude APPROVE relay comment #7890948751; CI #335 (`50653994971`) passed on the exact head. Issue #88 closed completed; closure evidence comment #7890951354.
 
 ### Scope
 - Reconcile the PR #87 task row in the task register and assignment ledger with the actual merge state.
@@ -1809,3 +1809,38 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 - Live `main` was verified at `412304597bf215631ebd92b1423f70ef980772dd` before work; no open PRs were returned by the repository PR search. Issue #88 was open and matches this task; Issue #86 is closed completed.
 - No application code, tests, workflows, SQL/migrations, D1, Cloudflare, Access, secrets, deployment, paid services, billing, branch protection or rulesets are in scope.
 - Final diff, Markdown table structure and exact-head CI must be checked. Claude must independently review the exact final PR head before merge.
+
+
+## Handover 2026-12-20 — Admin authorisation security test audit (Issue #71)
+
+**Task ID:** `ADMIN-AUTHORIZATION-SECURITY-TEST-AUDIT`  
+**Tracking issue:** [#71 — Audit admin auth boundaries and close test coverage gaps](https://github.com/Ituthema/-sa-opportunity-platform/issues/71).  
+**Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; exact-head security review required).  
+**Owner authorisation:** Project Owner instructed “Proceed to next development step” on 2026-12-20; task-specific assignment recorded in Issue #71.  
+**Base:** `main@b4223465c1e949daf91be4a4a9bf9c135c55913b`.  
+**Branch:** `security/admin-authorization-test-audit`.  
+**Status:** In progress; PR not yet created.
+
+### Initial repository verification
+
+- Main was verified at `b4223465c1e949daf91be4a4a9bf9c135c55913b`; no open PRs existed at task start.
+- Issue #71 was open, proposed and unassigned; no duplicate task or prior PR for its task ID was found.
+- Issue #71 was updated with the task-specific owner, reviewer, base and branch. The branch was created from the verified main SHA.
+- The tracked route tree contains only `GET /admin`; no nested admin pages or `/api/admin/*` endpoints were present.
+- The authentication chain, role/permission matrix, parameterised D1 identity lookup, fail-closed paths and existing tests were inspected.
+- No blocking defect was identified in the inspected auth/authorisation implementation. This is a static audit finding only; external Cloudflare Access policy and production assertion delivery remain unverified.
+
+### Implemented test improvement
+
+- Added built-Worker smoke checks that unsupported POST/PUT/PATCH/DELETE methods do not expose a successful admin mutation route and that an unimplemented nested admin path returns 404.
+- Added `docs/security/ADMIN_AUTHORIZATION_SECURITY_TEST_AUDIT.md` with the route/control matrix, trust-chain analysis, existing coverage, demonstrated test gap and explicit operational limitations.
+- No application route, authentication/authorisation logic, SQL/migration, D1 data, Cloudflare configuration, secret, deployment or paid service was changed.
+- Exact-head CI and Claude independent review remain pending. Do not merge until both are verified on the final PR head.
+
+### Verification and handover requirements
+
+- Run the repository's configured GitHub Actions validation workflow on the exact PR head.
+- Verify the new Worker smoke assertions pass; record actual results, not assumptions.
+- Claude independently reviews the exact final diff and any security-relevant findings.
+- If the review identifies a material defect, request changes and correct it on the existing branch; a new head requires fresh exact-head CI and review.
+- Keep bootstrap, recovery, D-6 maximum-age approval, live Access configuration, remote D1, live identity tests and production activation outside this task.
