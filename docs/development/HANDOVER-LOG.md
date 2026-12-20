@@ -1651,7 +1651,7 @@ PR #64 remains a merged draft proposal. R-1 and R-2 remain required before Proje
 - PR #65 final head: `ad5097789bd6437e1c37683420d0f52db74022da`; base: `1449697faaeb8f7dd11471f27b50519637f3f9a0`.
 - Claude's exact-head APPROVE was relayed in PR comment #7789442606; this is not a formal review submission from Claude's GitHub account.
 - CI run #312 (ID `49932991157`) completed successfully on the exact PR #65 head.
-- PR #79 CI run #315 (ID `49934634910`) completed successfully on exact head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`; PR #79 merged as `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
+
 - Live commit search identifies `bb9cf33925252236bd2142e377f56788907b1954` as the latest default-branch commit at task start. The open-PR search returned no open PRs.
 - Issues #25, #26, #27, #32 and #63 existed and were not duplicated. However, issue #27 (`STAGE4B-BOOTSTRAP-SHUTDOWN`) did not have a row in the task register or assignment ledger at that time; this omission is corrected in this follow-up by adding its blocked, future-lifecycle entry.
 
@@ -1669,32 +1669,73 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 
 - Claude's APPROVE applies to exact PR #79 head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`; relayed in PR comment #7885423117, not a formal GitHub review submission.
 - CI run #315 (ID `49934634910`) succeeded on that exact head.
+- PR #79's description records that all 13 task IDs #66–#78 appeared exactly once in the task register and that live issue records #66–#78 were re-fetched as open with their titles checked.
 - PR #79 merged to `main` as `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
 - The follow-up PR #81 records N-1 to N-3 reconciliation and ECC Phase 0 ownership.
 
 
-## Handover 2026-12-20 — ECC Phase 0 registration and PR #79 reconciliation
+## Handover 2026-12-20 — ECC Phase 0 registration and PR #79 reconciliation (historical task record)
 
 **Task ID:** `ECC-PHASE0-REGISTRATION-AND-PR79-RECONCILIATION`  
 **Tracking issue:** [#80 — ECC-READONLY-STATUS-REPORT](https://github.com/Ituthema/-sa-opportunity-platform/issues/80).  
-**Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; exact-head review required; any relayed verdict must not be represented as a formal GitHub review).  
+**Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; any verdict relayed by ChatGPT is not a formal GitHub review submission).  
 **Base:** `main@d52f605d1f086ad0e02c71a1aff0d3436ad27668`.  
 **Branch:** `docs/ecc-phase0-registration-pr79-reconciliation`.  
 **Pull request:** [PR #81](https://github.com/Ituthema/-sa-opportunity-platform/pull/81).  
-**Status:** In review; Claude's exact-head review requested changes. ChatGPT remains implementation owner; Claude remains independent reviewer.  
-**Scope:** Documentation-only updates to `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md` and this handover log.
+**Final reviewed head:** `edfc09bb644f8900b0ab96c1b21dc05eb4f44cc4`.  
+**Merge commit:** `0510095651599609a8ce0d3f0431efb71912b2c7`.  
+**Status:** Merged 2026-12-20T11:59:23Z.  
+**Scope:** Documentation-only updates to `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover log.
 
-### Changes
-- Registered ECC-READONLY-STATUS-REPORT (Issue #80) in the task register and assignment ledger with ChatGPT as implementation owner, Claude as independent reviewer, base SHA `d52f605d1f086ad0e02c71a1aff0d3436ad27668`, and planned implementation branch `feature/ecc-readonly-status-report`.
-- Phase 0 is registered; Phase 1 implementation has not started.
-- Reconciled PR #79 N-1: the merged PR description and handover references that incorrectly called it “Issue #79” now correctly identify “PR #79”.
-- Reconciled PR #79 N-2: Issue #27 existed but had no task-register/assignment-ledger row. Added its blocked future-lifecycle entry, preserving the issue's proposed Claude implementer and ChatGPT reviewer and all prerequisite/Owner-approval gates.
-- Reconciled PR #79 N-3: recorded CI run #315 (ID `49934634910`) success on exact PR #79 head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`, relayed Claude APPROVE comment #7885423117, and merge commit `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
+### Changes completed
+- Registered ECC-READONLY-STATUS-REPORT (Issue #80) with ChatGPT as Phase 0 implementation owner and Claude as independent reviewer, base SHA `d52f605d1f086ad0e02c71a1aff0d3436ad27668`, and planned Phase 1 branch `feature/ecc-readonly-status-report`.
+- Phase 0 registration is complete. Phase 1 implementation has not started and remains unauthorised.
+- Reconciled PR #79 N-1: corrected references that called it “Issue #79” to “PR #79”.
+- Reconciled PR #79 N-2: added the blocked future-lifecycle task row for Issue #27, preserving its prerequisites and Owner-approval gates.
+- Reconciled PR #79 N-3: recorded the exact PR #79 CI/review/merge evidence in the post-merge record below.
 
-### Verification and boundaries
-- Only the three coordination Markdown files are changed.
-- No application code, tests, workflow, SQL/migrations, D1, Cloudflare configuration, Access, credentials/secrets, deployment, paid services, billing, branch protection or rulesets are changed.
-- Issue #80 remains the authoritative ECC scope/acceptance record. No Phase 1 implementation or deployment is authorised by this documentation reconciliation.
-- CI run #317 (ID `50616754135`) succeeded on the pre-correction head `fbd2d29c83331303f35bf303ffe16e688f11601a`; it does not verify subsequent corrections.
-- Claude's independent review of that exact head requested changes F-1 and F-2, with M-1 to M-3 observations. The review was relayed by ChatGPT and was not a formal GitHub review.
-- PR #81 must receive new exact-head CI success and a fresh Claude review after corrections before merge.
+### PR #81 review and merge evidence
+- Initial Claude review of superseded head `fbd2d29c83331303f35bf303ffe16e688f11601a` returned **CHANGES REQUESTED** (F-1/F-2; M-1 to M-3). This verdict is historical and does not describe the final PR state.
+- ChatGPT corrected the findings on the existing branch. Final reviewed head: `edfc09bb644f8900b0ab96c1b21dc05eb4f44cc4`.
+- CI run #318 (ID `50618161393`) succeeded on that exact final head.
+- Claude independently reviewed the exact final head and returned **APPROVE**, with four non-blocking observations. ChatGPT relayed the review in PR comment #7886281483. This was not a formal GitHub review submission from Claude's account.
+- PR #81 was squash-merged to `main` as `0510095651599609a8ce0d3f0431efb71912b2c7` at `2026-12-20T11:59:23Z`.
+
+### PR #79 post-merge facts and chronology
+- PR #79 final reviewed head: `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`; base: `bb9cf33925252236bd2142e377f56788907b1954`.
+- CI run #315 (ID `49934634910`) succeeded on that exact head.
+- Claude's APPROVE was relayed in PR comment #7885423117; it was not a formal GitHub review submission.
+- PR #79 merged as `d52f605d1f086ad0e02c71a1aff0d3436ad27668` on 2026-12-20.
+- These are post-merge facts and are recorded here as such, not under a “repository state verified before implementation” heading.
+
+### Architecture provenance and limits
+- Issue #80 states the approved architecture as a dependency-free Node.js generator plus GitHub Actions, JSON artifact and concise Actions summary, with read-only least-privilege GitHub access.
+- The label “Option C” is not present in Issue #80's body. It refers to the Project Owner's architecture decision recorded in the 2026-12-18 project conversation; it should not be cited as Issue #80 wording.
+- No application code, tests, workflow, SQL/migrations, D1, Cloudflare configuration, Access, credentials/secrets, deployment, paid services, billing, branch protection or rulesets were changed by PR #81.
+- ECC Phase 1 remains not started and unauthorised. Issue #80 remains the authoritative scope and acceptance record.
+
+## Handover 2026-12-20 — PR #81 post-merge records reconciliation (Issue #82)
+
+**Task ID:** `ECC-PR81-POSTMERGE-DOCS-RECONCILIATION`  
+**Tracking issue:** [#82 — Reconcile PR #81 merged records](https://github.com/Ituthema/-sa-opportunity-platform/issues/82).  
+**Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; exact-head review requested; relayed verdicts are not formal GitHub reviews).  
+**Base:** `main@0510095651599609a8ce0d3f0431efb71912b2c7`.  
+**Branch:** `docs/ecc-pr81-postmerge-reconciliation`.  
+**Pull request:** [PR #83](https://github.com/Ituthema/-sa-opportunity-platform/pull/83).  
+**Status:** In progress; exact-head CI and Claude review pending.  
+**Scope:** Documentation-only corrections to the three coordination Markdown files.
+
+### Findings being reconciled
+1. The task register retained PR #81's superseded reviewed head `fbd2d29c83331303f35bf303ffe16e688f11601a` and the stale “In review; corrections requested” status.
+2. The assignment ledger retained the same stale PR #81 assignment row.
+3. The earlier PR #79 handover placed post-merge CI and merge facts under “Repository state verified before implementation”, while also repeating them under post-merge verification.
+4. Issue #80 does not use the label “Option C”; the records must attribute that label to the Project Owner's 2026-12-18 conversation decision, not to Issue #80.
+5. The previous reconciliation omitted the adjacent historical verification statement. PR #79's body explicitly records that all 13 task IDs #66–#78 appeared exactly once in the task register and that the live issue records #66–#78 were re-fetched as open and their titles checked; this evidence is restored with attribution to the PR description.
+
+### Acceptance and safety boundary
+- Reconcile the three records to PR #81 final head `edfc09bb644f8900b0ab96c1b21dc05eb4f44cc4`, base `d52f605d1f086ad0e02c71a1aff0d3436ad27668`, CI #318 / ID `50618161393`, Claude's relayed APPROVE comment #7886281483, and merge commit `0510095651599609a8ce0d3f0431efb71912b2c7`.
+- Preserve the earlier CHANGES REQUESTED verdict as a superseded-head historical event only.
+- Keep ECC Phase 1 not started and unauthorised.
+- Only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md` may change.
+- No application code, tests, workflows, SQL/migrations, D1, Cloudflare, Access, secrets, deployment, paid services, billing, branch protection or rulesets are changed or authorised.
+- Obtain Claude's independent review and exact-head CI success before merge.
