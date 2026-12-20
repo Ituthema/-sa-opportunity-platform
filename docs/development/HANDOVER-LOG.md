@@ -1819,7 +1819,7 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 **Owner authorisation:** Project Owner instructed “Proceed to next development step” on 2026-12-20; task-specific assignment recorded in Issue #71.  
 **Base:** `main@b4223465c1e949daf91be4a4a9bf9c135c55913b`.  
 **Branch:** `security/admin-authorization-test-audit`.  
-**Status:** In progress; PR not yet created.
+**Status:** Submitted for review in [PR #90](https://github.com/Ituthema/-sa-opportunity-platform/pull/90), head `d988e1884ab19473f91421e20ca7435540f4c109`; CI run #337 (`50655431591`) is in progress; Claude exact-head review pending.
 
 ### Initial repository verification
 
