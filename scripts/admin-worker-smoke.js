@@ -94,6 +94,21 @@ async function main() {
     );
     assertSecurityHeaders(unconfigured.response);
     assert.deepEqual(await unconfigured.response.json(), { error: "Access denied" });
+
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      const unsupported = await fetch(unconfigured.response.url, { method });
+      assert.ok(
+        unsupported.status >= 400 && unsupported.status < 500,
+        `${method} /admin must not expose an unimplemented mutation route (received ${unsupported.status}).`,
+      );
+    }
+
+    const nested = await fetch(new URL("/admin/unimplemented-child", unconfigured.response.url));
+    assert.equal(
+      nested.status,
+      404,
+      `Unimplemented nested admin paths must remain unavailable (received ${nested.status}).`,
+    );
   } finally {
     if (unconfigured) await stopWorker(unconfigured.child);
   }
@@ -117,7 +132,7 @@ async function main() {
     if (configured) await stopWorker(configured.child);
   }
 
-  process.stdout.write("Built Worker admin route smoke checks passed (503 unconfigured; 401 configured without assertion).\n");
+  process.stdout.write("Built Worker admin route smoke checks passed (503 unconfigured; 401 configured without assertion; unsupported methods and nested paths unavailable).\n");
 }
 
 await main();
