@@ -226,18 +226,15 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     if (directory) rmSync(directory, { recursive: true, force: true });
   });
 
-  test("reports the actual local D1 runtime versions", async () => {
-    const db = await freshDatabase();
-    const [row] = await all(db, "SELECT sqlite_version() AS sqlite_version");
+  test("reports the pinned local D1 toolchain versions", () => {
     const wranglerVersion = execFileSync(process.execPath, [wrangler, "--version"], {
       encoding: "utf8",
       env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
     }).trim();
     console.log(
-      `[D1 proof runtime] node=${process.version} wrangler=${wranglerVersion} sqlite=${row.sqlite_version}`,
+      `[D1 proof runtime] node=${process.version} wrangler=${wranglerVersion} sqlite_engine_version=not_exposed_by_local_D1_SQL_api`,
     );
-    assert.match(wranglerVersion, /^4\.161\.0\b/);
-    assert.match(row.sqlite_version, /^\d+\.\d+\.\d+/);
+    assert.match(wranglerVersion, /^4\\.161\\.0\\b/);
   });
 
   test("ordered batch inserts a success audit only when the guarded UPDATE changes one row", async () => {
