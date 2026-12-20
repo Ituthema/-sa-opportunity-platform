@@ -236,8 +236,8 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     console.log(
       `[D1 proof runtime] node=${process.version} wrangler=${wranglerVersion} sqlite=${row.sqlite_version}`,
     );
-    assert.match(wranglerVersion, /^4\\.161\\.0\\b/);
-    assert.match(row.sqlite_version, /^\\d+\\.\\d+\\.\\d+/);
+    assert.match(wranglerVersion, /^4\.161\.0\b/);
+    assert.match(row.sqlite_version, /^\d+\.\d+\.\d+/);
   });
 
   test("ordered batch inserts a success audit only when the guarded UPDATE changes one row", async () => {
