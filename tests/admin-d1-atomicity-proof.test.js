@@ -2,12 +2,11 @@
 // The fixture is built from the repository's pinned migrations and Wrangler runtime.
 // No .wrangler state, remote D1 binding, production migration or live identity is used.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
   mkdtempSync,
-  readdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -227,6 +226,20 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     if (directory) rmSync(directory, { recursive: true, force: true });
   });
 
+  test("reports the actual local D1 runtime versions", async () => {
+    const db = await freshDatabase();
+    const [row] = await all(db, "SELECT sqlite_version() AS sqlite_version");
+    const wranglerVersion = execFileSync(process.execPath, [wrangler, "--version"], {
+      encoding: "utf8",
+      env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+    }).trim();
+    console.log(
+      `[D1 proof runtime] node=${process.version} wrangler=${wranglerVersion} sqlite=${row.sqlite_version}`,
+    );
+    assert.match(wranglerVersion, /^4\\.161\\.0\\b/);
+    assert.match(row.sqlite_version, /^\\d+\\.\\d+\\.\\d+/);
+  });
+
   test("ordered batch inserts a success audit only when the guarded UPDATE changes one row", async () => {
     const db = await freshDatabase();
     await insertAdmin(db, "owner-1", "owner").run();
@@ -384,6 +397,8 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
 
     assert.equal(attempts.filter((result) => result.status === "fulfilled").length, 1);
     assert.equal(attempts.filter((result) => result.status === "rejected").length, 1);
+    const rejectedAttempt = attempts.find((result) => result.status === "rejected");
+    assert.match(rejectedAttempt.reason?.message ?? String(rejectedAttempt.reason), /cannot remove the final active Owner/);
     const [remaining] = await all(
       db,
       "SELECT COUNT(*) AS total FROM admin_users WHERE role = 'owner' AND status = 'active'",
