@@ -1,7 +1,7 @@
 # Shared Development Task Register
 
-- Last reconciled: 2026-12-17.
-- Verified target after PR #65 merge: `main@bb9cf33925252236bd2142e377f56788907b1954`.
+- Last reconciled: 2026-12-20.
+- Verified target for this reconciliation: `main@d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
 - Authority: current GitHub state and merged repository documentation.
 - Update this register whenever a task is assigned, changes status, is blocked, enters review or merges.
 
