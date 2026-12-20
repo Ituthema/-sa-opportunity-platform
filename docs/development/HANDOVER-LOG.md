@@ -1651,7 +1651,7 @@ PR #64 remains a merged draft proposal. R-1 and R-2 remain required before Proje
 - PR #65 final head: `ad5097789bd6437e1c37683420d0f52db74022da`; base: `1449697faaeb8f7dd11471f27b50519637f3f9a0`.
 - Claude's exact-head APPROVE was relayed in PR comment #7789442606; this is not a formal review submission from Claude's GitHub account.
 - CI run #312 (ID `49932991157`) completed successfully on the exact PR #65 head.
-- PR #79 CI run #315 (ID `49934634910`) completed successfully on exact head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`; PR #79 merged as `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
+
 - Live commit search identifies `bb9cf33925252236bd2142e377f56788907b1954` as the latest default-branch commit at task start. The open-PR search returned no open PRs.
 - Issues #25, #26, #27, #32 and #63 existed and were not duplicated. However, issue #27 (`STAGE4B-BOOTSTRAP-SHUTDOWN`) did not have a row in the task register or assignment ledger at that time; this omission is corrected in this follow-up by adding its blocked, future-lifecycle entry.
 
@@ -1669,6 +1669,7 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 
 - Claude's APPROVE applies to exact PR #79 head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`; relayed in PR comment #7885423117, not a formal GitHub review submission.
 - CI run #315 (ID `49934634910`) succeeded on that exact head.
+- PR #79's description records that all 13 task IDs #66–#78 appeared exactly once in the task register and that live issue records #66–#78 were re-fetched as open with their titles checked.
 - PR #79 merged to `main` as `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
 - The follow-up PR #81 records N-1 to N-3 reconciliation and ECC Phase 0 ownership.
 
@@ -1721,8 +1722,7 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 **Base:** `main@0510095651599609a8ce0d3f0431efb71912b2c7`.  
 **Branch:** `docs/ecc-pr81-postmerge-reconciliation`.  
 **Pull request:** [PR #83](https://github.com/Ituthema/-sa-opportunity-platform/pull/83).  
-**Current head:** `3a6a5f1a6d404dfb8962934f6376e3756795746b`.  
-**Status:** In progress; CI queued and Claude review pending.  
+**Status:** In progress; exact-head CI and Claude review pending.  
 **Scope:** Documentation-only corrections to the three coordination Markdown files.
 
 ### Findings being reconciled
@@ -1730,7 +1730,7 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 2. The assignment ledger retained the same stale PR #81 assignment row.
 3. The earlier PR #79 handover placed post-merge CI and merge facts under “Repository state verified before implementation”, while also repeating them under post-merge verification.
 4. Issue #80 does not use the label “Option C”; the records must attribute that label to the Project Owner's 2026-12-18 conversation decision, not to Issue #80.
-5. The previous reconciliation removed an adjacent historical statement that Issues #66–#78 had been checked. The PR #79 description records the issue registration; this statement should only be restored if the exact original verification scope and evidence are available, otherwise do not restate it as independently verified.
+5. The previous reconciliation omitted the adjacent historical verification statement. PR #79's body explicitly records that all 13 task IDs #66–#78 appeared exactly once in the task register and that the live issue records #66–#78 were re-fetched as open and their titles checked; this evidence is restored with attribution to the PR description.
 
 ### Acceptance and safety boundary
 - Reconcile the three records to PR #81 final head `edfc09bb644f8900b0ab96c1b21dc05eb4f44cc4`, base `d52f605d1f086ad0e02c71a1aff0d3436ad27668`, CI #318 / ID `50618161393`, Claude's relayed APPROVE comment #7886281483, and merge commit `0510095651599609a8ce0d3f0431efb71912b2c7`.
