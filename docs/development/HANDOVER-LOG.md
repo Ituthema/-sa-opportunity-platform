@@ -1720,7 +1720,9 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; exact-head review requested; relayed verdicts are not formal GitHub reviews).  
 **Base:** `main@0510095651599609a8ce0d3f0431efb71912b2c7`.  
 **Branch:** `docs/ecc-pr81-postmerge-reconciliation`.  
-**Status:** In progress.  
+**Pull request:** [PR #83](https://github.com/Ituthema/-sa-opportunity-platform/pull/83).  
+**Current head:** `3a6a5f1a6d404dfb8962934f6376e3756795746b`.  
+**Status:** In progress; CI queued and Claude review pending.  
 **Scope:** Documentation-only corrections to the three coordination Markdown files.
 
 ### Findings being reconciled
