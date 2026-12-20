@@ -1911,8 +1911,8 @@ Cloudflare's current D1 documentation states that Worker-binding `D1Database.bat
 **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; exact-head security review required).  
 **Owner authorisation:** The Project Owner accepted the revised design with R-1/R-2 and N-1/N-2/N-3 mandatory conditions, then explicitly authorised this bounded local-D1 proof task on 2026-12-20. The authorisation is recorded on Issue #76 in comment [#7891897630](https://github.com/Ituthema/-sa-opportunity-platform/issues/76#issuecomment-7891897630).  
 **Base:** `main@d167b8fc841e5f4a5736d5c9fe7c0a17f9f3668f`.  
-**Branch:** `security/admin-d1-audit-atomicity-proof`. **Current head:** `53f4880638733d59151633b334fbf1cf96ac9d08`.  
-**Status:** In progress; no PR yet.
+**Branch:** `security/admin-d1-audit-atomicity-proof`. **Current head:** `78c90417a75c2653a72072df7fa2c58510c802ea`. **PR:** [#94](https://github.com/Ituthema/-sa-opportunity-platform/pull/94).  
+**Status:** Submitted for review in PR #94; exact-head CI and Claude review pending.
 
 ### Scope and implementation started
 - Created a dedicated task branch from the exact verified main SHA.
@@ -1923,7 +1923,7 @@ Cloudflare's current D1 documentation states that Worker-binding `D1Database.bat
 
 ### Verification and safety boundary
 - Branch base was verified as `d167b8fc841e5f4a5736d5c9fe7c0a17f9f3668f`; main remained at that SHA when the branch was created.
-- Current branch head is `53f4880638733d59151633b334fbf1cf96ac9d08`; the branch contains only the new local-D1 proof test file so far.
+- Current branch head is `78c90417a75c2653a72072df7fa2c58510c802ea`; PR #94 changes the local-D1 proof test, this technical report and the three coordination records.
 - The test harness uses a temporary directory, copied migration fixtures, a local-only Wrangler config and `remoteBindings: false`; it must not read the repository's persisted .wrangler state or connect to remote D1.
 - No production migration/schema, application route/auth helper, remote D1, Cloudflare Access, secrets, live identity/account, bootstrap/recovery, deployment, billing or paid service has been changed.
-- Required next steps: validate the test harness through CI, correct any failures on this branch, add the technical proof report with actual observed results, then request Claude's independent exact-head review. Do not merge before exact-head CI and Claude review pass.
+- The methodology report is now present at `docs/security/ADMIN_D1_AUDIT_ATOMICITY_PROOF.md`; its proof matrix remains explicitly pending until exact-head CI output is inspected. Update it with actual Node/Wrangler/SQLite versions and test outcomes, then request Claude's independent exact-head review. Do not merge before exact-head CI and Claude review pass.
