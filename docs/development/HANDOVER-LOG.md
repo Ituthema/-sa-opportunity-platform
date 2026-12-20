@@ -1724,7 +1724,7 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 **Status:** Merged.  
 **Final PR head:** `fef1b0a348270cc37cd64b57eb8f78671c584ea3`.  
 **CI:** Run #323 / ID `50622497960` succeeded on the exact final head.  
-**Review:** Claude independently APPROVED the exact final head; verdict relayed by ChatGPT in PR conversation comment (not a formal Claude GitHub review submission).  
+**Review:** Claude independently APPROVED the exact final head; verdict relayed by ChatGPT and recorded in the PR #83 description (no separate PR comment; not a formal Claude GitHub review submission).  
 **Merge:** `a426211e525c349b383064beffaadfff1d10d237` at `2026-12-20T12:32:46Z`; Issue #82 closed as completed.  
 **Scope:** Documentation-only corrections to the three coordination Markdown files.
 
@@ -1743,7 +1743,6 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 - No application code, tests, workflows, SQL/migrations, D1, Cloudflare, Access, secrets, deployment, paid services, billing, branch protection or rulesets are changed or authorised.
 - Obtain Claude's independent review and exact-head CI success before merge.
 
-
 ## Handover 2026-12-20 — ECC provenance and Phase 1 gate reconciliation (Issue #84)
 
 **Task ID:** `ECC-PROVENANCE-AND-PHASE1-GATE-RECONCILIATION`  
@@ -1751,7 +1750,7 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; any verdict relayed by ChatGPT is not a formal Claude GitHub review).  
 **Base:** `main@a426211e525c349b383064beffaadfff1d10d237`.  
 **Branch:** `docs/ecc-provenance-phase1-gate-reconciliation`.  
-**Status:** In progress; implementation registered, no PR submitted yet.  
+**Status:** Changes required; PR [#85](https://github.com/Ituthema/-sa-opportunity-platform/pull/85) is open. Claude's review of head `bad2ec5b74845a796665f0bdd4c2b472676a0966` returned CHANGES REQUESTED; F-1 correction is in progress on this existing branch.  
 **Scope:** Documentation-only updates to `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md`.
 
 ### Findings and required reconciliation
