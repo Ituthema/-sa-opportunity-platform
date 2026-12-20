@@ -1,8 +1,8 @@
 # Agent Assignment Ledger
 
-- Last reconciled: 2026-12-17.
+- Last reconciled: 2026-12-20.
 - Repository: `Ituthema/-sa-opportunity-platform`.
-- Verified target after PR #65 merge: `main@bb9cf33925252236bd2142e377f56788907b1954`.
+- Verified target for this reconciliation: `main@d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
 - This ledger supplements, and does not override, the task register or live GitHub state.
 
 ## Current assignments
