@@ -1874,3 +1874,31 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 2. Project Owner explicitly accepts or amends the design.
 3. A separate bounded implementation task/authorisation is recorded before any application code, tests or migrations are changed.
 4. Remote D1, Cloudflare Access changes, secrets, live identity tests, deployment, bootstrap/recovery execution and billing remain excluded absent separate explicit approval.
+
+
+## Handover 2026-12-20 — Admin account security design review and revision (Issue #76)
+
+**Task ID:** `ADMIN-ACCOUNT-AND-ROLE-ENFORCEMENT`  
+**Implementation owner:** ChatGPT (design revision only). **Independent reviewer:** Claude (read-only).  
+**Original design PR:** [#91](https://github.com/Ituthema/-sa-opportunity-platform/pull/91), exact reviewed head `69ce36a3a6768f6d1c6066c4e34b994344b35cf4`, base `88e188912c1abfc7ceae63cd1a22b8c79a749cb6`.  
+**Claude review relay:** PR comment [#7891726771](https://github.com/Ituthema/-sa-opportunity-platform/pull/91#issuecomment-7891726771); APPROVE for proposed design only, with F-1 to F-5 required before Owner acceptance. This was not a formal GitHub review submission from Claude's account.  
+**CI:** Run #342 / ID `50659204680` succeeded with exact `head_sha=69ce36a3a6768f6d1c6066c4e34b994344b35cf4`.  
+**Merge:** PR #91 merged at `9feee98bfe48de3a6efe2931ea231e73a56f4ad0`.  
+**Revision branch:** `security/admin-account-role-enforcement-design-revision`, based on that merge commit.  
+**Status:** Design revision in progress; runtime implementation remains unauthorised.
+
+### Review findings incorporated in the revision
+- F-1: Prevent false-success audit records when a guarded update affects zero rows; require identical conditional predicates, atomic D1 batch execution, affected-row assertions and rollback tests.
+- F-2: Prohibit prerendered admin-prefix routes and built static assets beneath protected prefixes; inspect final build output and test the built Worker boundary.
+- F-3: Never persist denial events for unauthenticated, invalid or unmapped identities; allow only verified mapped actors after non-D1 rate limiting and a per-actor ceiling; coordinate retention with Issue #72.
+- F-4: Propose database triggers as authoritative protection against audit-row UPDATE/DELETE and loss of the last active Owner, using abort semantics; local D1 trigger/concurrency proof remains required.
+- F-5: Specify that the Owner obtains canonical issuer/subject from trusted Access/IdP administrative evidence after the person authenticates to Access but before application access, verifies identity out of band, and defers provisioning if exact evidence is unavailable.
+
+### D1 documentation verification
+Cloudflare's current D1 documentation states that Worker-binding `D1Database.batch([...])` executes statements in order in one SQLite transaction and rolls back the batch if a statement fails; D1 rejects interactive transaction-control statements through the Worker binding. The design now records this distinction. This documentation review does not constitute a local test of the proposed SQL predicate or triggers.
+
+### Scope and gates
+- Revision is documentation-only: design and coordination records.
+- No application code, tests, migrations, D1 data, Cloudflare configuration, secrets, live identity operations, deployment, billing or production operations are authorised or changed.
+- Claude must independently re-review the exact revision head; CI must pass on that exact head.
+- The Project Owner must explicitly accept the revised design. Runtime implementation requires a separate bounded authorisation.
