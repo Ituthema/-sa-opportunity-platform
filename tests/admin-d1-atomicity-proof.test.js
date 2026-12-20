@@ -295,11 +295,9 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     await assert.rejects(
       db.batch([
         db
-          .prepare("UPDATE admin_users SET status = 'disabled' WHERE id = 'target-1'")
-          .run(),
+           .prepare("UPDATE admin_users SET status = 'disabled' WHERE id = 'target-1'"),
         db
-          .prepare("UPDATE admin_audit_events SET change_summary = 'tampered' WHERE id = 'existing-event'")
-          .run(),
+           .prepare("UPDATE admin_audit_events SET change_summary = 'tampered' WHERE id = 'existing-event'"),
       ]),
     );
 
