@@ -1635,15 +1635,15 @@ The earlier PR #64 review comment #7680602646 recorded N-1 to N-7. Its findings 
 PR #64 remains a merged draft proposal. R-1 and R-2 remain required before Project Owner design acceptance. The recovery mechanism, Tier 2 identity re-binding, single-Owner exception, and private operator runbook are not approved. D-7 remains a pre-live gate. No application changes, tests, SQL/migrations, D1 operations, Cloudflare configuration, Access changes, secrets, deployment, billing, paid services, repository visibility changes or branch-protection changes were performed by this reconciliation.
 
 
-## Handover 2026-12-17 — Post-research backlog registration (Issue #79)
+## Handover 2026-12-17 — Post-research backlog registration (PR #79)
 
 **Task ID:** `COORD-POST-RESEARCH-BACKLOG-REGISTRATION`  
-**Tracking issue:** [#79 — register research-derived tasks after PR #65 reconciliation](https://github.com/Ituthema/-sa-opportunity-platform/issues/79)  
+**Tracking pull request:** [PR #79 — register research-derived tasks after PR #65 reconciliation](https://github.com/Ituthema/-sa-opportunity-platform/pull/79)  
 **Implementation owner:** ChatGPT (task-specific assignment for this documentation-only reconciliation).  
 **Independent reviewer:** Claude; review of the exact final PR head is requested. Any verdict relayed by ChatGPT/Project Owner is a conversation-derived review comment, not a formal Claude GitHub review submission.  
 **Base:** `bb9cf33925252236bd2142e377f56788907b1954`.  
 **Branch:** `docs/coord-post-research-backlog-registration`.  
-**Status:** In progress; [PR #79](https://github.com/Ituthema/-sa-opportunity-platform/pull/79) is open. Exact-head CI and independent review are pending. The branch commit `791d246defd15b424409eadd3772d05dfc83ea81` is the initial PR head; use live PR metadata for the current head.
+**Status:** Merged. PR #79 reviewed head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`; merged to `main` as `d52f605d1f086ad0e02c71a1aff0d3436ad27668` on 2026-12-20. Claude's APPROVE was relayed in PR comment #7885423117 and was not a formal GitHub review submission. CI run #315 (ID `49934634910`) completed successfully on the exact reviewed head.
 
 ### Repository state verified before implementation
 
@@ -1651,9 +1651,10 @@ PR #64 remains a merged draft proposal. R-1 and R-2 remain required before Proje
 - PR #65 final head: `ad5097789bd6437e1c37683420d0f52db74022da`; base: `1449697faaeb8f7dd11471f27b50519637f3f9a0`.
 - Claude's exact-head APPROVE was relayed in PR comment #7789442606; this is not a formal review submission from Claude's GitHub account.
 - CI run #312 (ID `49932991157`) completed successfully on the exact PR #65 head.
+- PR #79 CI run #315 (ID `49934634910`) completed successfully on exact head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`; PR #79 merged as `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
 - Live commit search identifies `bb9cf33925252236bd2142e377f56788907b1954` as the latest default-branch commit at task start. The open-PR search returned no open PRs.
-- Issue #79 was open and unassigned; its PR #65 dependency was satisfied. Issues #66–#78 were individually fetched; all are open and their exact titles/statuses were checked.
-- Existing issues #25, #26, #27, #32 and #63 are already present and are not duplicated.
+- PR #79 was open and unassigned at task start; its PR #65 dependency was satisfied. Issues #66–#78 were individually fetched; all were open and their exact titles/statuses were checked.
+- Issues #25, #26, #27, #32 and #63 existed and were not duplicated. However, issue #27 (`STAGE4B-BOOTSTRAP-SHUTDOWN`) did not have a row in the task register or assignment ledger at that time; this omission is corrected in this follow-up by adding its blocked, future-lifecycle entry.
 
 ### Backlog registration and sequencing
 
@@ -1671,3 +1672,26 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 - Run configured GitHub Actions CI on the exact final PR head.
 - Obtain Claude's independent review of that exact head where available; if relayed, label it as a comment/verdict and not a formal GitHub review.
 - Update the handover and assignment ledger with the final PR head, review evidence, CI run and merge outcome after they are verified.
+
+
+## Handover 2026-12-20 — ECC Phase 0 registration and PR #79 reconciliation
+
+**Task ID:** `ECC-PHASE0-REGISTRATION-AND-PR79-RECONCILIATION`  
+**Tracking issue:** [#80 — ECC-READONLY-STATUS-REPORT](https://github.com/Ituthema/-sa-opportunity-platform/issues/80).  
+**Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; exact-head review required; any relayed verdict must not be represented as a formal GitHub review).  
+**Base:** `main@d52f605d1f086ad0e02c71a1aff0d3436ad27668`.  
+**Branch:** `docs/ecc-phase0-registration-pr79-reconciliation`.  
+**Scope:** Documentation-only updates to `docs/development/TASK-REGISTER.md`, `docs/development/AGENT-ASSIGNMENTS.md` and this handover log.
+
+### Changes
+- Registered ECC-READONLY-STATUS-REPORT (Issue #80) in the task register and assignment ledger with ChatGPT as implementation owner, Claude as independent reviewer, base SHA `d52f605d1f086ad0e02c71a1aff0d3436ad27668`, and planned implementation branch `feature/ecc-readonly-status-report`.
+- Phase 0 is registered; Phase 1 implementation has not started.
+- Reconciled PR #79 N-1: references to “Issue #79” are corrected to “PR #79”.
+- Reconciled PR #79 N-2: Issue #27 existed but had no task-register/assignment-ledger row. Added its blocked future-lifecycle entry, preserving the issue's proposed Claude implementer and ChatGPT reviewer and all prerequisite/Owner-approval gates.
+- Reconciled PR #79 N-3: recorded CI run #315 (ID `49934634910`) success on exact PR #79 head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`, relayed Claude APPROVE comment #7885423117, and merge commit `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
+
+### Verification and boundaries
+- Only the three coordination Markdown files are changed.
+- No application code, tests, workflow, SQL/migrations, D1, Cloudflare configuration, Access, credentials/secrets, deployment, paid services, billing, branch protection or rulesets are changed.
+- Issue #80 remains the authoritative ECC scope/acceptance record. No Phase 1 implementation or deployment is authorised by this documentation reconciliation.
+- This PR's exact-head CI and independent review remain required before merge.
