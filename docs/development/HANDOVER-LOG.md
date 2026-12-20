@@ -1666,12 +1666,12 @@ The registration does not assert speculative findings as facts. Applicant claim 
 
 Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover. No application code, tests, SQL/migrations, D1, Cloudflare resources/configuration, Access, secrets, deployment, paid services, billing, repository visibility, branch protection or rulesets are changed. No remote database operation is authorised. Each future task retains its own approval boundaries; this registration does not approve implementation or operational activity.
 
-### Verification still required
+### Post-merge verification recorded
 
-- Inspect the exact three-file diff and verify table structure, one-time issue registration, consistency of ownership/status/dependency fields and no stale PR #65 status.
-- Run configured GitHub Actions CI on the exact final PR head.
-- Obtain Claude's independent review of that exact head where available; if relayed, label it as a comment/verdict and not a formal GitHub review.
-- Update the handover and assignment ledger with the final PR head, review evidence, CI run and merge outcome after they are verified.
+- Claude's APPROVE applies to exact PR #79 head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`; relayed in PR comment #7885423117, not a formal GitHub review submission.
+- CI run #315 (ID `49934634910`) succeeded on that exact head.
+- PR #79 merged to `main` as `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
+- The follow-up PR #80 records N-1 to N-3 reconciliation and ECC Phase 0 ownership.
 
 
 ## Handover 2026-12-20 — ECC Phase 0 registration and PR #79 reconciliation
@@ -1686,7 +1686,7 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 ### Changes
 - Registered ECC-READONLY-STATUS-REPORT (Issue #80) in the task register and assignment ledger with ChatGPT as implementation owner, Claude as independent reviewer, base SHA `d52f605d1f086ad0e02c71a1aff0d3436ad27668`, and planned implementation branch `feature/ecc-readonly-status-report`.
 - Phase 0 is registered; Phase 1 implementation has not started.
-- Reconciled PR #79 N-1: references to “Issue #79” are corrected to “PR #79”.
+- Reconciled PR #79 N-1: the merged PR description and handover references that incorrectly called it “Issue #79” now correctly identify “PR #79”.
 - Reconciled PR #79 N-2: Issue #27 existed but had no task-register/assignment-ledger row. Added its blocked future-lifecycle entry, preserving the issue's proposed Claude implementer and ChatGPT reviewer and all prerequisite/Owner-approval gates.
 - Reconciled PR #79 N-3: recorded CI run #315 (ID `49934634910`) success on exact PR #79 head `6e0b58dcc6990ff7beed0cb37c3b5f208b0b5057`, relayed Claude APPROVE comment #7885423117, and merge commit `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
 
