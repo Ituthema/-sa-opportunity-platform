@@ -1773,7 +1773,7 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 **Implementation owner:** ChatGPT. **Independent reviewer:** Claude.  
 **Base:** main@673089715f46dd34e46a96d21a7ca2a5b32bc387.  
 **Branch:** docs/ai-agent-governance-parity. **Pull request:** [#87](https://github.com/Ituthema/-sa-opportunity-platform/pull/87).  
-**Status:** PR #87 open; exact-head independent review and CI pending. Documentation-only.  
+**Status:** Merged 2026-12-20T16:58:07Z as `412304597bf215631ebd92b1423f70ef980772dd` from exact reviewed head `71b6ea3003bf3d66b3534f218e9c0f8abf264ee4`. Claude APPROVE was relayed in [PR comment #7890753428](https://github.com/Ituthema/-sa-opportunity-platform/pull/87#issuecomment-7890753428); CI run #333 (`50630801573`) passed on that exact head. Documentation-only.  
 **Scope:** docs/AI_AGENT_COORDINATION.md, AGENTS.md, docs/development/TASK-REGISTER.md, docs/development/AGENT-ASSIGNMENTS.md and this handover log.
 
 ### Owner-confirmed governance decisions
@@ -1786,5 +1786,26 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 ### Verification and remaining work
 - The task was registered as Issue #86 after checking existing open issues and PRs; no duplicate task was found.
 - Base main was verified at 673089715f46dd34e46a96d21a7ca2a5b32bc387; branch docs/ai-agent-governance-parity was created from that exact SHA.
-- PR #87 is open at its current head; the configured CI run is queued. Re-fetch the PR head before review/merge. Obtain Claude's independent review of the exact final head and verify required CI on that same head, then merge only if all delegated merge conditions and Owner-reserved gates are satisfied.
+- PR #87 merged at exact reviewed head `71b6ea3003bf3d66b3534f218e9c0f8abf264ee4` as `412304597bf215631ebd92b1423f70ef980772dd`; CI #333 (`50630801573`) passed on the exact head; Claude APPROVE relay is PR comment #7890753428.
+- Issue #86 is closed completed. The 2026-12-20 Owner confirmation of delegated approval parity was conversationally supplied in the project conversation; no corresponding Owner-authored GitHub comment is claimed. Issue #86 is the task record, not persisted proof of that confirmation.
 - No GitHub permissions, branch protection, rulesets, workflows, application code, database, Cloudflare resources, deployment, paid services or billing were changed.
+
+## Handover 2026-12-20 — PR #87 post-merge governance reconciliation (Issue #88)
+
+**Task ID:** AI-AGENT-GOVERNANCE-PR87-POSTMERGE-RECONCILIATION  
+**Tracking issue:** [#88 — Reconcile merged governance records](https://github.com/Ituthema/-sa-opportunity-platform/issues/88).  
+**Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; review authored by Claude and relayed by ChatGPT where required).  
+**Status:** In progress; Owner authorised commencement in the project conversation on 2026-12-20.  
+**Base:** `main@412304597bf215631ebd92b1423f70ef980772dd`.  
+**Branch:** `docs/ai-agent-governance-pr87-postmerge`. **PR:** Not yet created.
+
+### Scope
+- Reconcile the PR #87 task row in the task register and assignment ledger with the actual merge state.
+- Record PR #87 reviewed head `71b6ea3003bf3d66b3534f218e9c0f8abf264ee4`, merge commit `412304597bf215631ebd92b1423f70ef980772dd`, CI run #333 (ID `50630801573`) and Claude's approval relay comment [#7890753428](https://github.com/Ituthema/-sa-opportunity-platform/pull/87#issuecomment-7890753428).
+- Add an explicit pointer in `AGENTS.md` to the delegated merge conditions in `docs/AI_AGENT_COORDINATION.md`, without weakening Owner-reserved gates.
+- Record the provenance limitation for the 2026-12-20 approval-parity confirmation: it was supplied conversationally in the project conversation; no Owner-authored GitHub comment is claimed. Issue #86 is a task record, not proof that the confirmation was posted there.
+
+### Verification and boundaries
+- Live `main` was verified at `412304597bf215631ebd92b1423f70ef980772dd` before work; no open PRs were returned by the repository PR search. Issue #88 was open and matches this task; Issue #86 is closed completed.
+- No application code, tests, workflows, SQL/migrations, D1, Cloudflare, Access, secrets, deployment, paid services, billing, branch protection or rulesets are in scope.
+- Final diff, Markdown table structure and exact-head CI must be checked. Claude must independently review the exact final PR head before merge.
