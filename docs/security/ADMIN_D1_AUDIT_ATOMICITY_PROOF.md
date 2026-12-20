@@ -2,7 +2,7 @@
 
 **Task:** [Issue #93](https://github.com/Ituthema/-sa-opportunity-platform/issues/93)  
 **Parent design:** [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76)  
-**Status:** Candidate local-D1 proof harness submitted in [PR #94](https://github.com/Ituthema/-sa-opportunity-platform/pull/94); results are pending exact-head CI.  
+**Status:** Candidate local-D1 proof harness submitted in [PR #94](https://github.com/Ituthema/-sa-opportunity-platform/pull/94). First CI attempt failed because D1's SQL authorizer rejects `sqlite_version()`; this was a test-instrumentation failure, not a demonstrated failure of the transaction/trigger patterns. The probe was removed; rerun exact-head CI before assessing proof outcomes.  
 **Boundary:** Synthetic disposable local D1 only. This report is not production migration approval or proof of remote D1 equivalence.
 
 ## 1. Objective and safety boundary
@@ -80,7 +80,7 @@ The concurrency result must be read from the actual CI run. A local result does 
 
 | Proof point | Test | Expected assertion | Current evidence |
 |---|---|---|---|
-| Runtime identification | Logs Node, Wrangler and SQLite versions | Exact versions visible in CI output | Pending CI |
+| Runtime identification | Logs Node and pinned Wrangler; records SQLite engine version as not exposed by the local D1 SQL API | Node/Wrangler exact versions visible; no unsupported SQL introspection | Pending rerun |
 | R-1 success | Ordered guarded UPDATE + `changes() = 1` audit INSERT | Account disabled; one success event | Pending CI |
 | R-1 zero-row | Guarded UPDATE matches no row | No success event | Pending CI |
 | R-1 audit insert failure | Candidate BEFORE INSERT trigger aborts audit | Batch rejects; account remains active | Pending CI |
@@ -97,18 +97,18 @@ The test suite also relies on the existing migration chain and its schema constr
 - Node engine declared by `package.json`: `>=22.23.4`.
 - Wrangler pinned by `package.json`: `4.161.0`.
 - Local D1 binding: Wrangler platform proxy with `remoteBindings: false`.
-- SQLite runtime version: emitted by the test at runtime; record the exact CI output before sign-off.
+- SQLite engine version: not exposed by the local D1 SQL API. The initial attempt to call `SELECT sqlite_version()` was rejected by D1's SQL authorizer (`D1_ERROR: not authorized to use function: sqlite_version`). The test now records this as unavailable rather than attempting a prohibited function.
 - CI workflow: `.github/workflows/ci.yml`, running `npm run validate`.
 
-Do not infer the SQLite runtime version from a separate system SQLite binary. The value emitted by `SELECT sqlite_version()` through the local D1 binding is the relevant value for this proof.
+Do not infer the SQLite engine version from a separate system SQLite binary or bypass D1's SQL authorizer for introspection. Record the exact Node and Wrangler versions and explicitly retain the SQLite engine version as unavailable unless Cloudflare documents a supported way to obtain it.
 
-## 7. Decision status
+## 7. First CI failure and correction\n\nThe first full CI run reached the test suite. The new runtime-identification test failed before exercising its other proof assertions because it called `SELECT sqlite_version()`, which the local D1 SQL authorizer rejects. This is an instrumentation incompatibility. The test has been changed to record Node and pinned Wrangler versions and to state that the SQLite engine version is not exposed through the local D1 SQL API. The Node.js 20 deprecation annotation for `actions/checkout@v4` and `actions/setup-node@v4` is a separate warning; it was not the cause of the test failure.\n\nThe rerun must establish whether the substantive D1 tests pass.\n\n## 8. Decision status
 
 **No technical proof is claimed yet.** The candidate harness and triggers are submitted for CI execution and independent review. Mark each proof point proven only after the exact final PR head passes the relevant test and the test output has been inspected.
 
 If any concurrency, trigger, rollback or D1 compatibility assertion fails, record it as a blocking finding. Do not weaken or waive the assertion to obtain a green CI result. Correct the pattern or document the unresolved limitation and stop before any later runtime/migration task.
 
-## 8. Follow-up boundary
+## 9. Follow-up boundary
 
 A successful local proof may inform a later, separately authorised implementation specification. It does not authorise:
 - application routes, middleware, account lifecycle endpoints or auth helper changes;
