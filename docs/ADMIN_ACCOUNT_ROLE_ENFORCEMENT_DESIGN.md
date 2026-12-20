@@ -3,7 +3,8 @@
 - **Task:** `ADMIN-ACCOUNT-AND-ROLE-ENFORCEMENT` ([Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76))
 - **Phase:** Design and route-control specification only.
 - **Status:** Proposed design; not implementation-authorised.
-- **Baseline:** `main@88e188912c1abfc7ceae63cd1a22b8c79a749cb6` (2026-12-20).
+- **Baseline:** `main@9feee98bfe48de3a6efe2931ea231e73a56f4ad0` (after design-only PR #91 merge, 2026-12-20).
+- **Prior design:** PR #91 merged at `9feee98bfe48de3a6efe2931ea231e73a56f4ad0`; Claude's exact-head review findings F-1 to F-5 are addressed in this revision.
 - **Implementation owner:** ChatGPT (design phase).
 - **Independent reviewer:** Claude (read-only; exact-head review required).
 - **Approval:** Project Owner authorised proceeding to the next development step in the project conversation on 2026-12-20. This is treated as authority to prepare this design proposal only, not authority to implement account mutations, bootstrap, recovery, infrastructure or live operations.
@@ -21,7 +22,7 @@ This design proposes:
 4. atomic D1 writes for each state change and its audit event;
 5. synthetic-identity and disposable local-D1 tests only.
 
-The implementation mechanism for the central guard must be verified against the repository's Astro/Cloudflare adapter and route matching behaviour before coding. A middleware-only solution is not accepted unless tests prove it covers every relevant route and method, including encoded and nested path variants.
+The implementation mechanism for the central guard must be verified against the repository's Astro/Cloudflare adapter and route matching behaviour before coding. A middleware-only solution is not accepted unless tests prove it covers every relevant route and method, including encoded and nested path variants. Static delivery is a separate boundary: prerendered routes and files under `public/` can bypass Worker middleware entirely and must be rejected by build-time policy checks when they occupy protected admin prefixes.
 
 ## 2. Verified baseline and existing controls
 
@@ -59,14 +60,16 @@ Path matching must be based on the URL pathname after the platform's documented 
 - case behaviour (do not silently lowercase paths unless the router itself does);
 - query strings (must not affect route protection);
 - every HTTP method, including unsupported methods and `OPTIONS`;
-- static asset and framework-generated paths that may share prefixes.
+- framework-generated paths that may share prefixes;
+- prerendered Astro routes under either protected prefix (prohibited);
+- emitted build artifacts and `public/` files whose output path falls under either protected prefix (prohibited by default).
 
 ### 3.2 Enforcement design
 
 Use two complementary controls:
 
 1. **Runtime default-deny boundary.** A central Astro middleware or equivalent Worker request dispatcher intercepts all admin-prefix requests before route handling. It must require a route registration declaring the exact permission and must deny unregistered admin paths. The existing route handler's permission gate can remain as defence in depth during transition, but avoid duplicate database lookups once the final interface is settled.
-2. **Build-time route inventory.** A test enumerates the actual generated/source route manifest and compares every admin-prefix route and method with an explicit registry. A new route with no policy, a duplicate/conflicting policy, or a policy referring to an unknown permission fails CI.
+2. **Build-time route and static-output inventory.** CI enumerates the actual Astro route manifest and compares every admin-prefix route and method with an explicit registry. It fails closed if the manifest cannot be read or parsed, if a protected route is configured for prerendering, or if any built output/public asset is emitted beneath `/admin` or `/api/admin`. A new route with no policy, a duplicate/conflicting policy, or a policy referring to an unknown permission also fails CI. The test must inspect final build output, not only source filenames.
 
 The implementation must not rely on a manually maintained list alone if the actual Astro route manifest can be inspected. The test must fail closed when the manifest cannot be read or parsed. If the adapter's middleware lifecycle cannot reliably cover every route, use a generated route wrapper/dispatcher pattern and prove it with built-Worker smoke tests.
 
@@ -84,7 +87,7 @@ All lifecycle operations are Owner-only and require fresh Access JWT verificatio
 
 | Operation | Proposed behaviour | Required safeguards |
 |---|---|---|
-| Provision account | Create a new local row in disabled state | Owner verifies exact issuer/subject and intended role; uniqueness enforced; never auto-provision on login |
+| Provision account | Create a new local row in disabled state | Owner obtains canonical issuer and immutable subject from trusted Cloudflare Access/IdP administrative audit or identity-console evidence after the person has authenticated to Access but before application access; independently confirms the person's identity out of band; uniqueness enforced; never accepts a user-supplied JWT/claim as proof; never auto-provisions on login. If exact trusted evidence is unavailable, defer provisioning. |
 | Activate | Change disabled to active | Confirm exact mapped identity and role; audit in same transaction |
 | Disable | Change active to disabled | Immediate effect on next protected request; preserve row and history |
 | Change role | Replace one valid fixed role with another | Explicit before/after role; no self-escalation; audit atomically |
@@ -98,7 +101,8 @@ No public registration, invitation links, email-based matching, automatic first-
 - An Owner must not change their own role or disable their own account through the ordinary account-management operation.
 - Self-service email metadata updates may be allowed only if the verified issuer/subject remains unchanged and the operation is audited; otherwise defer.
 - Identity reassignment is not a routine account update and must not be combined with a role or status change.
-- A last-active-Owner safeguard is required for disable/role-change operations: deny an operation that would leave no active Owner. This is an application-level invariant and must be tested under concurrent requests. The current Design G marker does not enforce this invariant.
+- A last-active-Owner safeguard is required for disable/role-change operations: deny an operation that would leave no active Owner. Application validation is defence in depth; the authoritative invariant must be enforced by a database trigger in the same write transaction so concurrent requests cannot each demote a different Owner. The current Design G marker does not enforce this invariant.
+- A database trigger must also prevent deleting the last active Owner, even though hard deletion is not exposed by the application.
 - The database's successful bootstrap marker does not prove that the current active Owner set has size one, or even that an active Owner remains. Do not conflate the marker with active-owner continuity.
 
 The Owner-approved editorial separation-of-duties rule remains distinct from account lifecycle: an account must not approve its own draft where the workflow requires separation. The single-Owner exception remains unresolved and is not decided here.
@@ -109,11 +113,17 @@ For each successful state-changing operation:
 1. authenticate and resolve the actor from the verified Access assertion and current D1 row;
 2. authorise `admin.accounts.manage`;
 3. validate the target and requested transition server-side;
-4. perform the conditional account update and insert an audit event in one D1 atomic batch/transaction;
-5. verify affected-row and postcondition evidence;
+4. execute the state transition and its audit write as one D1 `batch()`; never split them into independent requests;
+5. verify both statement results and the postcondition before reporting success; a zero-row transition is a conflict/no-op and must not produce a success audit event;
 6. return a generic safe result.
 
-If the audit insert or any required statement fails, the account change must not commit. Use conditional updates and uniqueness constraints to avoid time-of-check/time-of-use gaps. A concurrency-safe last-Owner check needs a transaction strategy supported by D1; do not rely only on a prior SELECT followed by an independent UPDATE.
+**D1 transaction constraint:** Cloudflare documents that Worker-binding `D1Database.batch([...])` executes statements in order in one SQLite transaction and rolls back the batch if a statement fails. D1 does not expose interactive `BEGIN`/`COMMIT` transactions through the Worker binding. Use the documented batch API, not manual transaction control. See the current [D1 SQL statements documentation](https://developers.cloudflare.com/d1/sql-api/sql-statements/) and [D1 Database API](https://developers.cloudflare.com/d1/worker-api/d1-database/).
+
+**F-1 — prevent false-success audit rows:** an unconditional audit `INSERT` following a guarded `UPDATE` is unsafe because a zero-row UPDATE is not itself a SQL error and does not automatically abort a batch. The implementation must make the audit write conditional on exactly the same target identity and transition preconditions as the update, inside the same ordered atomic batch, and prove that both statements affect exactly the expected row count. A viable pattern to validate in disposable local D1 is a conditional audit `INSERT ... SELECT ... WHERE EXISTS (...)` using the identical precondition predicate, followed by the matching guarded UPDATE; the batch transaction prevents another request interleaving between those statements, and any aborting constraint/trigger failure rolls back both. Do not use `RAISE(IGNORE)` or other non-error trigger behaviour for invariant enforcement. If predicate parity and rollback cannot be demonstrated, do not ship the operation: redesign around a database trigger/single-statement mechanism that can bind actor context safely. Add tests for zero-row transitions, mismatched predicates, audit constraint failure and trigger aborts.
+
+**F-4 — database-enforced invariants:** prefer schema-level triggers, validated against D1's supported SQLite behaviour, to protect invariants that must survive concurrent requests and application defects. Proposed triggers must (a) abort every UPDATE or DELETE of `admin_audit_events`; and (b) abort an `admin_users` UPDATE or DELETE that would remove the final active Owner. The trigger condition must evaluate the post-change active-Owner count within the same SQLite write transaction. Use `RAISE(ABORT, ...)`, not `RAISE(IGNORE)`. Keep application checks for clear user-facing errors, but treat the database guard as authoritative. The design does not authorise a migration; trigger syntax, existing migration conventions and D1 compatibility must be tested locally before implementation approval.
+
+Never infer success solely from the fact that `batch()` resolved: inspect each returned D1 result's `changes`/returned rows and enforce expected counts. If a transition affects zero rows, return a generic conflict and do not claim it succeeded. An audit insert failure or trigger abort must cause the batch to roll back the account change.
 
 Minimum event catalogue (final names and fields require review):
 - `admin.provisioned`
@@ -122,7 +132,7 @@ Minimum event catalogue (final names and fields require review):
 - `admin.role_changed`
 - `admin.email_metadata_changed`
 - `admin.identity_reassigned`
-- `admin.authorization.denied` (bounded and rate-conscious)
+- `admin.authorization.denied` (only for a verified, locally mapped actor denied by the permission decision; never for missing/invalid/expired assertions or unknown/unmapped identities; admitted only after a non-D1 rate limiter allows the event, with a fixed per-actor/event-window ceiling; coordinate retention with Issue #72. If no non-D1 rate bound is available, do not persist this event to D1.)
 
 Audit records identify the verified actor and target, timestamp, request correlation ID where available, safe outcome and an allowlisted redacted change summary. Never include JWTs, cookies, raw headers, secrets, full evidence or unnecessary personal data. Do not claim cryptographic immutability: the audit table is application-append-only and privileged schema operators remain outside its guarantee.
 
@@ -130,8 +140,10 @@ No ordinary operation may update/delete audit rows or hard-delete admin accounts
 
 ## 6. Failure and response policy
 
-- Missing, malformed, expired or unverifiable Access assertion: deny before D1 access.
-- Missing local account, disabled account, issuer/subject mismatch, unknown role or insufficient permission: deny.
+- Missing, malformed, expired or unverifiable Access assertion: deny before D1 access and do not write a D1 denial-audit event.
+- Missing local account, disabled account, issuer/subject mismatch or unknown role: deny without a D1 denial-audit event because the actor is not a verified, mapped active account.
+- Insufficient permission for a verified, mapped actor: deny; a D1 denial-audit event is optional only after a non-D1 rate limiter admits it and the per-actor/event-window ceiling is not exceeded. No unauthenticated or unmapped request may cause a D1 audit write.
+- Denial-event retention and deletion/aggregation policy must be aligned with Issue #72 before enabling persistence.
 - Missing D1 binding or database failure: fail closed with a generic service-unavailable response.
 - Invalid transition, duplicate identity pair, malformed input or conflicting state: reject without partial writes.
 - Never reveal whether a particular external identity has a local account to an unauthenticated caller.
@@ -148,6 +160,8 @@ No ordinary operation may update/delete audit rows or hard-delete admin accounts
 - Unsupported methods cannot reach mutation handlers.
 - Public routes remain accessible without Access.
 - Built-Worker smoke tests exercise the real generated Worker, not only unit mocks.
+- CI fails if any protected admin route is prerendered.
+- CI inspects built output and fails if a static asset is emitted beneath `/admin` or `/api/admin`; include requests against the built Worker/output proving such paths cannot be served as unguarded static content.
 - Route inventory CI fails on a newly added unregistered admin route or unknown permission.
 
 ### Identity and permission
@@ -186,11 +200,22 @@ Explicitly excluded: bootstrap endpoint or first-Owner creation; Owner recovery/
 The following are proposals, not silently adopted project decisions:
 1. Runtime default-deny middleware/dispatcher plus CI route-inventory enforcement.
 2. Last-active-Owner protection and whether any emergency exception exists (default: no exception in the application).
-3. Exact account-provisioning input contract and how the Owner independently confirms issuer/subject.
+3. Exact account-provisioning input contract: Owner obtains issuer/subject from trusted Access/IdP administrative records after the invitee has authenticated to Access but before application access, then confirms the person's identity out of band. If the trusted source cannot provide an exact immutable subject, provisioning is deferred. Never accept a raw JWT, email address or self-asserted subject as proof.
 4. Whether self-service email metadata changes are allowed.
 5. Exact identity-reassignment process, if any; default: no in-app reassignment until separately designed and approved.
 6. Audit event names, redaction schema and retention policy consistency with Issue #72.
-7. D1 transaction/batch semantics and concurrency proof for last-Owner preservation.
+7. D1 `batch()` semantics, conditional audit-write predicate parity, supported trigger behaviour and local concurrency proof for last-Owner preservation. The default design requires DB-level triggers for audit-row immutability and last-active-Owner continuity; implementation must demonstrate D1 compatibility before migration approval.
 8. Whether the current 13-permission matrix needs any additions for the actual routes planned under Issue #75.
+9. Whether the chosen non-D1 rate-limiting control and Issue #72 retention policy are sufficient before denial-event persistence is enabled.
+
+## 10. Claude review finding disposition (PR #91)
+
+- **F-1:** Addressed by requiring identical conditional predicates for audit and state writes in one ordered D1 batch, exact affected-row checks and rollback tests. The concrete SQL pattern remains a local-D1 implementation proof obligation; it is not asserted as already tested.
+- **F-2:** Addressed by prohibiting prerendered protected routes, inspecting built static output and testing the built Worker/output boundary in CI.
+- **F-3:** Addressed by excluding unauthenticated, invalid and unmapped requests from D1 denial auditing; persistence is conditional on non-D1 rate limiting and a per-actor ceiling, with Issue #72 retention alignment.
+- **F-4:** Addressed by making database triggers the proposed authoritative control for audit-row immutability and last-active-Owner preservation, with application checks only as defence in depth.
+- **F-5:** Addressed with a trusted-source provisioning procedure and a defer-if-unverifiable rule. It requires confirming the actual Cloudflare Access/IdP administrative evidence available to the Owner; no provider configuration or live identity operation is authorised by this design.
+
+The D1 statements above were checked against Cloudflare's current documentation on 2026-12-20. The repository has not yet run the proposed trigger/predicate/concurrency tests; those remain implementation acceptance criteria.
 
 No implementation begins from this design document alone. After Claude's exact-head review, the Project Owner must explicitly accept the design and separately authorise a bounded implementation phase.
