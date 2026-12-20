@@ -1633,3 +1633,41 @@ The earlier PR #64 review comment #7680602646 recorded N-1 to N-7. Its findings 
 ### Current disposition and limits
 
 PR #64 remains a merged draft proposal. R-1 and R-2 remain required before Project Owner design acceptance. The recovery mechanism, Tier 2 identity re-binding, single-Owner exception, and private operator runbook are not approved. D-7 remains a pre-live gate. No application changes, tests, SQL/migrations, D1 operations, Cloudflare configuration, Access changes, secrets, deployment, billing, paid services, repository visibility changes or branch-protection changes were performed by this reconciliation.
+
+
+## Handover 2026-12-17 — Post-research backlog registration (Issue #79)
+
+**Task ID:** `COORD-POST-RESEARCH-BACKLOG-REGISTRATION`  
+**Tracking issue:** [#79 — register research-derived tasks after PR #65 reconciliation](https://github.com/Ituthema/-sa-opportunity-platform/issues/79)  
+**Implementation owner:** ChatGPT (task-specific assignment for this documentation-only reconciliation).  
+**Independent reviewer:** Claude; review of the exact final PR head is requested. Any verdict relayed by ChatGPT/Project Owner is a conversation-derived review comment, not a formal Claude GitHub review submission.  
+**Base:** `bb9cf33925252236bd2142e377f56788907b1954`.  
+**Branch:** `docs/coord-post-research-backlog-registration`.  
+**Status:** In progress; [PR #79](https://github.com/Ituthema/-sa-opportunity-platform/pull/79) is open. Exact-head CI and independent review are pending. The branch commit `791d246defd15b424409eadd3772d05dfc83ea81` is the initial PR head; use live PR metadata for the current head.
+
+### Repository state verified before implementation
+
+- PR #65 is merged; merge commit `bb9cf33925252236bd2142e377f56788907b1954`, merged at `2026-12-16T23:39:48Z`.
+- PR #65 final head: `ad5097789bd6437e1c37683420d0f52db74022da`; base: `1449697faaeb8f7dd11471f27b50519637f3f9a0`.
+- Claude's exact-head APPROVE was relayed in PR comment #7789442606; this is not a formal review submission from Claude's GitHub account.
+- CI run #312 (ID `49932991157`) completed successfully on the exact PR #65 head.
+- Live commit search identifies `bb9cf33925252236bd2142e377f56788907b1954` as the latest default-branch commit at task start. The open-PR search returned no open PRs.
+- Issue #79 was open and unassigned; its PR #65 dependency was satisfied. Issues #66–#78 were individually fetched; all are open and their exact titles/statuses were checked.
+- Existing issues #25, #26, #27, #32 and #63 are already present and are not duplicated.
+
+### Backlog registration and sequencing
+
+Issues #66–#78 are registered once each in the task register, with their existing issue titles/IDs, explicit unassigned/proposed status, reviewer placeholders, base SHA, dependencies and acceptance references. Issue #77 remains blocked until Issue #63's design is independently reviewed and explicitly accepted by the Project Owner. #74 and #75 are sequenced around the editorial workflow and account/role enforcement; #71 is a security prerequisite for admin mutations; #76 remains blocked pending security design and Owner scope approval. Detailed acceptance criteria and approval boundaries remain authoritative in each GitHub issue.
+
+The registration does not assert speculative findings as facts. Applicant claim forms, CV/identity-document collection and committed secrets are not treated as confirmed. No permanent ChatGPT/Claude role is assigned; unassigned work remains unassigned until scheduled.
+
+### Scope and approval boundary
+
+Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover. No application code, tests, SQL/migrations, D1, Cloudflare resources/configuration, Access, secrets, deployment, paid services, billing, repository visibility, branch protection or rulesets are changed. No remote database operation is authorised. Each future task retains its own approval boundaries; this registration does not approve implementation or operational activity.
+
+### Verification still required
+
+- Inspect the exact three-file diff and verify table structure, one-time issue registration, consistency of ownership/status/dependency fields and no stale PR #65 status.
+- Run configured GitHub Actions CI on the exact final PR head.
+- Obtain Claude's independent review of that exact head where available; if relayed, label it as a comment/verdict and not a formal GitHub review.
+- Update the handover and assignment ledger with the final PR head, review evidence, CI run and merge outcome after they are verified.
