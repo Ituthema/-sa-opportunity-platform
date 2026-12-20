@@ -14,21 +14,37 @@ ChatGPT and Claude collaborate on one codebase without duplicating implementatio
 
 GitHub is the authoritative project record. Agent conversations are working sessions, not the official record. The current repository, branches, Pull Requests, commits, CI results, task register and approved architecture must be checked before work is proposed or started.
 
-## 2. Default agent roles
+## 2. Shared capabilities, task ownership and delegated authority
+
+ChatGPT and Claude are complementary agents with no permanently exclusive implementation, coordination, research, testing, documentation or review role. Allocate each task according to capability, available tools, repository access, availability and the task's requirements.
 
 | Responsibility | ChatGPT | Claude |
 |---|---|---|
-| Project coordination and task sequencing | Lead | Consulted |
-| Architecture consistency and decision records | Lead coordinator; challenge changes | Technical assessment |
-| Task specification and acceptance criteria | Lead | Review for feasibility |
-| Feature implementation | Only when explicitly assigned | Primary implementer by default |
-| Tests | Define coverage and independently assess evidence | Implement and execute assigned tests |
-| Independent code/security review | Primary reviewer of Claude work | Review ChatGPT work when assigned |
-| Handover and status reconciliation | Maintains coordination record | Supplies implementation evidence |
-| Final project approval | No | No |
-| Final authority | User / repository owner | User / repository owner |
+| Project coordination, architecture, research and task sequencing | May lead or contribute when assigned | May lead or contribute when assigned |
+| Specification and acceptance criteria | May author or review | May author or review |
+| Feature/documentation implementation | May implement when assigned | May implement when assigned |
+| Tests and verification | May develop/run when equipped | May develop/run when equipped |
+| Independent review and security analysis | May independently review Claude or other work | May independently review ChatGPT or other work |
+| Handover and status reconciliation | Shared, task-specific | Shared, task-specific |
+| Delegated task-level approvals | Equivalent delegated authority | Equivalent delegated authority |
 
-These are default responsibilities, not exclusive capabilities. A task may assign either agent as implementer, but it must name exactly one implementation owner and a different reviewer wherever practical. The agent that wrote a change must not be its sole reviewer.
+Every active task must have exactly one recorded implementation owner at a time. Name a separate reviewer wherever independent review is required; the implementation author must not be the sole reviewer of their own change. The Project Owner may reassign ownership or divide work into non-overlapping subtasks.
+
+### Review authorship and relay attribution
+
+Use the following attribution when ChatGPT relays a Claude-authored review to GitHub:
+
+**“Claude independent review (authored by Claude; relayed and posted by ChatGPT on Claude’s behalf).”**
+
+Claude is the author of the review: its technical analysis, findings and verdict must be credited to Claude. ChatGPT is the messenger/relay only and must not imply that Claude's GitHub account submitted a formal review. The relay must state that it is not a formal GitHub review submission from Claude's account, identify the exact reviewed head SHA, and preserve the review's meaning. Before posting, check the PR timeline for an equivalent existing relay to avoid duplication. A concise labelled summary is permitted only if it faithfully preserves all material findings, severity, conditions and verdict; otherwise relay the full review.
+
+### Delegated approval parity
+
+The Project Owner has authorised ChatGPT and Claude to exercise equivalent delegated authority to grant task-level technical, independent-review and other approvals expressly required and delegated to collaborators for their assigned responsibilities. Within that delegated scope, either agent's approval has the same standing; neither agent has a superior default approval rank.
+
+This authority is decision authority, not a grant of GitHub account permissions. Claude remains read-only on GitHub; ChatGPT may relay Claude-authored approvals and review verdicts as described above. A relayed approval is attributed to Claude but is not represented as a formal GitHub review submitted by Claude's account.
+
+Delegated authority does not transfer or dilute decisions expressly reserved to the Project Owner. The Owner retains final authority over project-wide priorities, architecture decisions, scope changes, reserved acceptance gates, production deployment/live activation, remote database operations, paid services/billing, destructive operations, and any matter the Owner explicitly reserves. Neither agent may override an explicit Owner decision or bypass a separate Owner-approval gate. The Owner may change or revoke delegation at any time.
 
 ## 3. Mandatory pre-flight checks
 
@@ -65,7 +81,7 @@ Do not infer current status from old chat messages, old handovers or a remembere
 6. Implementer posts the required handover evidence.
 7. Reviewer inspects the actual diff, relevant surrounding code, tests, CI results and architecture/security implications.
 8. Implementer addresses findings on the same task branch and reports the new commit SHA and test evidence.
-9. User makes the final merge decision. Do not merge merely because CI passes or an agent recommends approval.
+9. The delegated merge authority may merge only when the independent reviewer approves the exact final head, required CI passes on that exact head, scope is authorised, and no blocker or separate Owner-approval gate remains. Either agent may grant the delegated task-level approval within the authority above; merge execution still requires the applicable repository permission. Do not merge merely because CI passes.
 10. After merge, reconcile the task register and handover log against the actual merge commit and target branch.
 
 Never push task implementation directly to `main`. Do not merge, deploy, provision resources, run destructive commands or modify remote databases without the required explicit approval.
@@ -109,7 +125,7 @@ If a test was not run, state "not run" and why. Never describe a test as passed 
 
 The reviewer must inspect the actual GitHub diff and relevant source, not rely solely on the handover. Review requirements, architecture, authentication/authorisation boundaries, data integrity, migrations, error handling, maintainability, test coverage, documentation and regressions.
 
-Findings must identify severity, affected file/area, evidence, impact and required correction. CI passing is necessary where required, but does not replace code review. The reviewer recommends approval, changes required or rejection; the user retains final authority.
+Findings must identify severity, affected file/area, evidence, impact and required correction. CI passing is necessary where required, but does not replace code review. The reviewer records an attributable approval, changes-required verdict or rejection. ChatGPT and Claude have equivalent delegated task-level approval standing within the scope above. Project Owner-reserved decisions and approval gates remain controlling.
 
 ## 9. Project-specific non-negotiable constraints
 
