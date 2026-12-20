@@ -27,6 +27,8 @@
 
 The Project Owner granted ChatGPT standing authority to merge qualifying pull requests in a project conversation on **2026-12-04 at 21:01:52 UTC**. The instruction was conversational and is **not persisted as a GitHub comment**. This record documents that prior instruction; neither this entry nor the merge of PR #48 creates or renews the authority.
 
+**Approval parity:** On 2026-12-20, the Project Owner additionally confirmed that ChatGPT and Claude have equivalent delegated authority to grant task-level technical/review approvals and other approvals expressly delegated to collaborators for assigned responsibilities. Claude's approval carries the same standing as ChatGPT's within that delegated scope. This does not grant Claude GitHub write permissions or merge execution capability; ChatGPT's existing merge execution authority remains subject to the exact-head review, CI, scope and approval gates below. Project Owner-reserved decisions remain outside the delegation.
+
 The delegation applies only when an independent reviewer approves the exact final PR head, the authorised diff scope is verified, the required CI checks pass on that exact head, and no blocking finding, material conflict or separate approval gate remains. “Required CI” means the repository's explicitly required status checks, if configured, plus the project's configured GitHub Actions validation workflow completing successfully on the exact final head (build, tests and local D1 migration validation). This workflow does not lint Markdown or establish full CommonMark validity; those require separate validation if requested.
 
 The delegation expressly excludes:
