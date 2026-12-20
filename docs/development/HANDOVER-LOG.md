@@ -1673,7 +1673,6 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 - PR #79 merged to `main` as `d52f605d1f086ad0e02c71a1aff0d3436ad27668`.
 - The follow-up PR #81 records N-1 to N-3 reconciliation and ECC Phase 0 ownership.
 
-
 ## Handover 2026-12-20 — ECC Phase 0 registration and PR #79 reconciliation (historical task record)
 
 **Task ID:** `ECC-PHASE0-REGISTRATION-AND-PR79-RECONCILIATION`  
@@ -1722,7 +1721,11 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 **Base:** `main@0510095651599609a8ce0d3f0431efb71912b2c7`.  
 **Branch:** `docs/ecc-pr81-postmerge-reconciliation`.  
 **Pull request:** [PR #83](https://github.com/Ituthema/-sa-opportunity-platform/pull/83).  
-**Status:** In progress; exact-head CI and Claude review pending.  
+**Status:** Merged.  
+**Final PR head:** `fef1b0a348270cc37cd64b57eb8f78671c584ea3`.  
+**CI:** Run #323 / ID `50622497960` succeeded on the exact final head.  
+**Review:** Claude independently APPROVED the exact final head; verdict relayed by ChatGPT and recorded in the PR #83 description (no separate PR comment; not a formal Claude GitHub review submission).  
+**Merge:** `a426211e525c349b383064beffaadfff1d10d237` at `2026-12-20T12:32:46Z`; Issue #82 closed as completed.  
 **Scope:** Documentation-only corrections to the three coordination Markdown files.
 
 ### Findings being reconciled
@@ -1739,3 +1742,26 @@ Documentation-only: `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and this handover
 - Only `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md` may change.
 - No application code, tests, workflows, SQL/migrations, D1, Cloudflare, Access, secrets, deployment, paid services, billing, branch protection or rulesets are changed or authorised.
 - Obtain Claude's independent review and exact-head CI success before merge.
+
+## Handover 2026-12-20 — ECC provenance and Phase 1 gate reconciliation (Issue #84)
+
+**Task ID:** `ECC-PROVENANCE-AND-PHASE1-GATE-RECONCILIATION`  
+**Tracking issue:** [#84 — Clarify ECC provenance and Phase 1 authorisation](https://github.com/Ituthema/-sa-opportunity-platform/issues/84).  
+**Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; any verdict relayed by ChatGPT is not a formal Claude GitHub review).  
+**Base:** `main@a426211e525c349b383064beffaadfff1d10d237`.  
+**Branch:** `docs/ecc-provenance-phase1-gate-reconciliation`.  
+**Status:** Changes required; PR [#85](https://github.com/Ituthema/-sa-opportunity-platform/pull/85) is open. Claude's review of head `bad2ec5b74845a796665f0bdd4c2b472676a0966` returned CHANGES REQUESTED; F-1 correction is in progress on this existing branch.  
+**Scope:** Documentation-only updates to `TASK-REGISTER.md`, `AGENT-ASSIGNMENTS.md` and `HANDOVER-LOG.md`.
+
+### Findings and required reconciliation
+1. PR #83 merged as `a426211e525c349b383064beffaadfff1d10d237`; final PR head `fef1b0a348270cc37cd64b57eb8f78671c584ea3`; CI run #323 / ID `50622497960` succeeded on that exact head; Claude's APPROVE was relayed by ChatGPT and was not a formal Claude GitHub review.
+2. Issue #82 is closed as completed. The stale “In progress” task-register and assignment-ledger entries must be marked merged.
+3. The label “Option C” derives from the Project Owner's 2026-12-18 conversation decision; that provenance is not independently verifiable from GitHub and is not wording in Issue #80. Issue #80 remains authoritative for the architecture and acceptance criteria actually recorded there.
+4. ECC Phase 0 registration is complete. ECC Phase 1 remains not started and not authorised. A separate explicit Project Owner authorisation is required before Phase 1 implementation begins; registration and assignment do not imply that approval.
+5. Live GitHub issue/PR state, branch heads, formal review records and checks are authoritative for in-flight work. Coordination records must be reconciled to live state while retaining historical facts as historical.
+
+### Acceptance and safety boundary
+- Only the three coordination Markdown files may change.
+- Preserve ECC Phase 1 as not started and not authorised.
+- No application code, tests, workflows, SQL/migrations, D1, Cloudflare, Access, secrets, deployment, paid services, billing, branch protection or rulesets are changed or authorised.
+- Obtain Claude's independent review of the exact final PR head and successful required CI on that exact head before merge.
