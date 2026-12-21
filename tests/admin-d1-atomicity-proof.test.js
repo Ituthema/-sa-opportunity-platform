@@ -16,6 +16,7 @@ import { after, afterEach, before, describe, test } from "node:test";
 import { getPlatformProxy } from "wrangler";
 
 const root = process.cwd();
+const localEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("CLOUDFLARE_")));
 const wrangler = resolve(root, "node_modules/wrangler/bin/wrangler.js");
 const databaseName = "admin-d1-atomicity-proof";
 const issuer = "https://example.cloudflareaccess.com";
@@ -73,7 +74,7 @@ function createTemplate() {
     {
       cwd: project,
       encoding: "utf8",
-      env: { ...process.env, CI: "true", WRANGLER_SEND_METRICS: "false" },
+      env: { ...localEnv, CI: "true", WRANGLER_SEND_METRICS: "false" },
     },
   );
   const output = `${result.stdout}\n${result.stderr}`;
@@ -262,7 +263,7 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
   test("reports the pinned local D1 toolchain versions", () => {
     const wranglerVersion = execFileSync(process.execPath, [wrangler, "--version"], {
       encoding: "utf8",
-      env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+      env: { ...localEnv, WRANGLER_SEND_METRICS: "false" },
     }).trim();
     console.log(
       `[D1 proof runtime] node=${process.version} wrangler=${wranglerVersion} sqlite_engine_version=not_exposed_by_local_D1_SQL_api`,
@@ -416,7 +417,7 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     assert.deepEqual(owner, { role: "owner", status: "active" });
   });
 
-  test("competing attempts cannot remove both active Owners", async () => {
+  test("competing serialised statements cannot remove both active Owners", async () => {
     const db = await freshDatabase();
     await insertAdmin(db, "owner-1", "owner").run();
     await insertAdmin(db, "owner-2", "owner").run();
@@ -437,4 +438,61 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     );
     assert.equal(remaining.total, 1);
   });
+
+  test("REPLACE cannot remove an active Owner by primary-key or identity conflict", async () => {
+    for (const conflict of ["id", "identity"]) {
+      const db = await freshDatabase();
+      await insertAdmin(db, "owner-1", "owner").run();
+      await installCandidateGuards(db);
+      const statement = conflict === "id"
+        ? "INSERT OR REPLACE INTO admin_users (id, identity_issuer, identity_subject, email, role, status) VALUES ('owner-1', ?, 'replacement-subject', 'replacement@example.test', 'editor', 'active')"
+        : "INSERT OR REPLACE INTO admin_users (id, identity_issuer, identity_subject, email, role, status) VALUES ('replacement-id', ?, 'subject-owner-1', 'replacement@example.test', 'editor', 'active')";
+      await assertProofRejects(db.prepare(statement).bind(issuer).run(), /proof cannot REPLACE an active Owner/);
+      const [owner] = await all(db, "SELECT id, role, status FROM admin_users");
+      assert.deepEqual(owner, { id: "owner-1", role: "owner", status: "active" });
+      assert.equal(await count(db, "admin_users"), 1);
+      for (const proxy of [...proxies]) { proxies.delete(proxy); await proxy.dispose(); }
+    }
+  });
+
+  test("REPLACE cannot overwrite an immutable audit event", async () => {
+    const db = await freshDatabase();
+    await insertAdmin(db, "owner-1", "owner").run();
+    await installCandidateGuards(db);
+    await insertAudit(db, "immutable-event").run();
+    await assertProofRejects(
+      db.prepare("INSERT OR REPLACE INTO admin_audit_events (id, action, outcome) VALUES ('immutable-event', 'admin.replaced', 'success')").run(),
+      /proof audit rows are immutable/,
+    );
+    const [event] = await all(db, "SELECT action FROM admin_audit_events WHERE id = 'immutable-event'");
+    assert.equal(event.action, "admin.test_event");
+  });
+
+  test("a single UPDATE affecting both Owners cannot remove both", async () => {
+    const db = await freshDatabase();
+    await insertAdmin(db, "owner-1", "owner").run();
+    await insertAdmin(db, "owner-2", "owner").run();
+    await installCandidateGuards(db);
+    await assertProofRejects(
+      db.prepare("UPDATE admin_users SET status = 'disabled' WHERE role = 'owner' AND status = 'active'").run(),
+      /cannot remove the final active Owner/,
+    );
+    assert.equal((await all(db, "SELECT COUNT(*) AS total FROM admin_users WHERE role = 'owner' AND status = 'active'"))[0].total, 2);
+  });
+
+  test("a batch demoting both Owners rolls back and preserves both", async () => {
+    const db = await freshDatabase();
+    await insertAdmin(db, "owner-1", "owner").run();
+    await insertAdmin(db, "owner-2", "owner").run();
+    await installCandidateGuards(db);
+    await assertProofRejects(
+      db.batch([
+        db.prepare("UPDATE admin_users SET status = 'disabled' WHERE id = 'owner-1'"),
+        db.prepare("UPDATE admin_users SET status = 'disabled' WHERE id = 'owner-2'"),
+      ]),
+      /cannot remove the final active Owner/,
+    );
+    assert.equal((await all(db, "SELECT COUNT(*) AS total FROM admin_users WHERE role = 'owner' AND status = 'active'"))[0].total, 2);
+  });
+
 });
