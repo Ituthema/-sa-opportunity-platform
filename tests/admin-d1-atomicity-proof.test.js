@@ -524,11 +524,15 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     await installCandidateGuards(db);
     await db.prepare("UPDATE admin_users SET email = 'owner-updated@example.test' WHERE id = 'owner-1'").run();
     await db.prepare("UPDATE admin_users SET email = 'editor-updated@example.test' WHERE id = 'editor-1'").run();
-    const rows = await all(db, "SELECT id, email FROM admin_users ORDER BY id");
+    // With no explicit rowid, SQLite may expose NEW.rowid as -1 in BEFORE INSERT.
+    // This ordinary insert must remain valid and must not be mistaken for a collision.
+    await insertAdmin(db, "editor-2", "editor").run();
+    const rows = await all(db, "SELECT id, email FROM admin_users WHERE id <> 'editor-2' ORDER BY id");
     assert.deepEqual(rows, [
       { id: "editor-1", email: "editor-updated@example.test" },
       { id: "owner-1", email: "owner-updated@example.test" },
     ]);
+    assert.equal(await count(db, "admin_users"), 3);
   });
 
   test("REPLACE cannot overwrite an immutable audit event", async () => {
