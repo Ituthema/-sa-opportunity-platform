@@ -206,7 +206,7 @@ async function installLastOwnerGuard(db) {
       BEFORE UPDATE OF role, status ON admin_users
       WHEN OLD.role = 'owner'
         AND OLD.status = 'active'
-        AND NOT (NEW.role = 'owner' AND NEW.status = 'active')
+        AND (NEW.role IS NOT 'owner' OR NEW.status IS NOT 'active')
         AND (
           SELECT COUNT(*) FROM admin_users
           WHERE role = 'owner' AND status = 'active'
@@ -434,6 +434,24 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
       "SELECT role, status FROM admin_users WHERE id = 'owner-1'",
     );
     assert.deepEqual(owner, { role: "owner", status: "active" });
+  });
+
+  test("UPDATE OR REPLACE cannot NULL the final Owner status and fall back to the disabled default", async () => {
+    const db = await freshDatabase();
+    await insertAdmin(db, "owner-1", "owner").run();
+    await installCandidateGuards(db);
+
+    await assertProofRejects(
+      db.prepare("UPDATE OR REPLACE admin_users SET status = NULL WHERE id = 'owner-1'").run(),
+      /cannot remove the final active Owner/,
+    );
+
+    const [owner] = await all(db, "SELECT role, status FROM admin_users WHERE id = 'owner-1'");
+    assert.deepEqual(owner, { role: "owner", status: "active" });
+    assert.equal(
+      (await all(db, "SELECT COUNT(*) AS total FROM admin_users WHERE role = 'owner' AND status = 'active'"))[0].total,
+      1,
+    );
   });
 
   test("competing serialised statements cannot remove both active Owners", async () => {
