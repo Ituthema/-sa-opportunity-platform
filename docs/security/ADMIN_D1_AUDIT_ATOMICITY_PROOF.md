@@ -79,11 +79,15 @@ The competing-statement test uses the local D1 proxy's serialized statement exec
 
 ### 4.3 REPLACE conflict guards
 
-Candidate BEFORE INSERT triggers reject:
-- an incoming row that would replace an existing active Owner through either the primary-key conflict or the unique issuer/subject conflict; and
-- an incoming audit event that conflicts with an existing audit-event id.
+The candidate `admin_users` table from migration `0002_admin_users_and_audit_events.sql` is a rowid table (it is not declared `WITHOUT ROWID`). The suite therefore checks all three collision keys that can replace an existing active Owner:
 
-These guards protect only those stated conflict cases. They do not establish a general prohibition on SQLite `REPLACE`, do not prevent every possible way of changing Owner status or role, and do not protect non-Owner rows from replacement. In particular, they do not prevent an `INSERT OR REPLACE` that promotes an existing non-Owner row to Owner. A later application implementation specification should prohibit `REPLACE` in application SQL and enforce that rule with a CI scan. This local proof makes no claim about remote D1 equivalence.
+- **BEFORE INSERT:** rejects a new row that conflicts with an active Owner's primary-key `id`, unique `identity_issuer/identity_subject` pair, or hidden `rowid`. The rowid case is tested with an explicitly supplied rowid. SQLite may expose `NEW.rowid` as `-1` in a BEFORE INSERT trigger when no rowid is supplied; the suite also checks that an ordinary implicit-rowid insert remains permitted.
+- **BEFORE UPDATE:** rejects an update that would collide with another active Owner on `id`, issuer/subject, or `rowid`. The check excludes the row being updated so ordinary edits to an Owner remain possible.
+- **Audit BEFORE INSERT:** rejects an incoming audit event that conflicts with an existing audit-event id.
+
+The tests exercise `INSERT OR REPLACE` by all three Owner collision keys and `UPDATE OR REPLACE` by all three collision keys, then verify that the original Owner and editor rows remain. They also verify that ordinary Owner/editor updates and a normal insert without an explicit rowid remain permitted. The exact-head D1 run must establish the actual trigger behaviour; Claude's reported reproductions were performed in plain SQLite 3.45.1 with a simplified schema, not D1.
+
+These guards protect collisions with an already-active Owner only. They do not establish a general prohibition on SQLite `REPLACE`, do not prevent every possible way of changing Owner status or role, and do not prevent a non-Owner row from being promoted to Owner when no active-Owner key collision occurs. A later application implementation specification should prohibit `REPLACE` in application SQL and enforce that rule with a CI scan. This local proof makes no claim about remote D1 equivalence.
 
 ## 5. Test matrix and evidence
 
@@ -96,8 +100,10 @@ These guards protect only those stated conflict cases. They do not establish a g
 | R-2 separation | Synthetic denial telemetry in separate table | Telemetry exists outside immutable audit ledger | Run #357 successful; individual assertion output unavailable |
 | Last active Owner | Demote, disable and delete sole active Owner | Each rejected by intended Owner trigger | Run #357 successful; individual assertion output unavailable |
 | Competing Owner statements | Two competing serialized local-D1 statements | One succeeds, one is rejected; one active Owner remains | Run #357 successful; individual assertion output unavailable |
-| B-2 Owner REPLACE by id and identity | `INSERT OR REPLACE` conflicts by Owner primary key and issuer/subject | BEFORE INSERT guard rejects; original Owner remains | Run #357 successful; individual assertion output unavailable |
 | B-2 audit REPLACE | `INSERT OR REPLACE` conflicts with audit event id | BEFORE INSERT guard rejects; original audit event remains | Run #357 successful; individual assertion output unavailable |
+| B-4 Owner INSERT REPLACE | `INSERT OR REPLACE` conflicts by Owner id, issuer/subject and hidden rowid | BEFORE INSERT guard rejects; original Owner remains | New tests added after run #359; exact-head D1 CI pending |
+| B-4 Owner UPDATE REPLACE | `UPDATE OR REPLACE` changes editor id, issuer/subject or rowid to collide with active Owner | BEFORE UPDATE guard rejects; Owner and editor remain | New tests added after run #359; exact-head D1 CI pending |
+| B-4 ordinary DML compatibility | Owner/editor email updates and insert without explicit rowid | Non-conflicting edits and ordinary implicit-rowid insert remain permitted | New tests added after run #359; exact-head D1 CI pending |
 | T-3 multi-row UPDATE | One UPDATE targets both active Owners | Statement aborts atomically; both Owners remain active | Run #357 successful; individual assertion output unavailable |
 | T-3 multi-statement batch | Ordered batch demotes each Owner | Batch rejects with intended guard message; both Owners remain active | Run #357 successful; individual assertion output unavailable |
 
