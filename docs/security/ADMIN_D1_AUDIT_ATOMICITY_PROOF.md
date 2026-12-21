@@ -74,23 +74,30 @@ The suite tests:
 - deletion of the sole active Owner;
 - two competing attempts against two active Owners, requiring exactly one transition to commit and one active Owner to remain.
 
-The concurrency result must be read from the actual CI run. A local result does not establish remote D1 or production concurrency behaviour.
+The competing-statement test uses the local D1 proxy's serialized statement execution; it is not evidence of simultaneous parallel transactions. A separate single-statement multi-row UPDATE and multi-statement batch test now exercise the invariant across both Owners. These results must be read from the exact-head CI run. A local result does not establish remote D1 or production concurrency behaviour.
 
 ## 5. Test matrix and evidence
 
 | Proof point | Test | Expected assertion | Current evidence |
 |---|---|---|---|
-| Runtime identification | Logs Node and pinned Wrangler; records SQLite engine version as not exposed by the local D1 SQL API | Node 22.23.4 (workflow setup); Wrangler 4.161.0 (package pin); SQLite version unavailable through local D1 SQL API | Baseline run 50665161256 passed; per-test stdout not exposed |
-| R-1 success | Ordered guarded UPDATE + `changes() = 1` audit INSERT | Account disabled; one success event | Baseline run 50665161256: `npm test` step succeeded; individual test output not exposed |
-| R-1 zero-row | Guarded UPDATE matches no row | No success event | Pending CI |
-| R-1 audit insert failure | Candidate BEFORE INSERT trigger aborts audit | Batch rejects; account remains active | Pending CI |
-| R-1 trigger rollback | Audit UPDATE trigger aborts later batch statement | Batch rejects; earlier account UPDATE rolled back | Pending CI |
-| Audit immutability | Direct UPDATE and DELETE | Both rejected; event preserved | Pending CI |
-| R-2 separation | Synthetic denial telemetry in separate table | Telemetry row exists outside audit ledger; no denial audit row | Pending CI |
-| Last Owner | Demote, disable and delete sole active Owner | All three operations rejected | Pending CI |
-| Owner concurrency | Competing transitions against two active Owners | One succeeds, one fails due to Owner guard; one active Owner remains | Pending CI |
+| Runtime identification | Logs Node and pinned Wrangler; records SQLite engine version as unavailable through local D1 SQL API | Node 22.23.4; Wrangler 4.161.0; SQLite version not exposed | Baseline run 50665161256 / run #354 passed on exact head `84c8979f36ec6b66af889fe714bc877a3e6a431d`; new-head rerun required |
+| R-1 success | Ordered guarded UPDATE + `changes() = 1` audit INSERT | Account disabled; one success event | Baseline suite pass (run #354); new-head rerun required |
+| R-1 zero-row | Guarded UPDATE matches no row | No success event | Baseline suite pass (run #354); new-head rerun required |
+| R-1 audit INSERT abort | Candidate BEFORE INSERT trigger rejects audit | Exact `proof audit insert rejected` error; account remains active | Baseline suite pass (run #354); new-head rerun required |
+| R-1 audit UPDATE rollback | Audit UPDATE trigger rejects later batch statement | Exact immutability trigger error; earlier account UPDATE rolled back | Baseline suite pass (run #354); new-head rerun required |
+| Audit UPDATE/DELETE | Candidate immutability triggers | Both rejected with the expected proof trigger message; event preserved | Baseline suite pass (run #354); new-head rerun required |
+| R-2 separation | Synthetic denial telemetry in separate table | Telemetry row exists outside audit ledger; no denial audit row | Baseline suite pass (run #354); new-head rerun required |
+| Last Owner | Demote, disable and delete sole active Owner | Each rejected by its intended Owner trigger | Baseline suite pass (run #354); new-head rerun required |
+| Competing Owner statements | Two competing serialized local-D1 statements | One succeeds, one is rejected by Owner guard; one active Owner remains | Baseline suite pass (run #354); new-head rerun required |
+| B-2 Owner REPLACE by id | `INSERT OR REPLACE` conflicts with active Owner primary key | BEFORE INSERT guard rejects; original Owner remains | Added after baseline; pending exact-head CI |
+| B-2 Owner REPLACE by identity | `INSERT OR REPLACE` conflicts with active Owner issuer/subject pair | BEFORE INSERT guard rejects; original Owner remains | Added after baseline; pending exact-head CI |
+| B-2 audit REPLACE | `INSERT OR REPLACE` conflicts with audit event id | BEFORE INSERT guard rejects; original audit event remains | Added after baseline; pending exact-head CI |
+| T-3 multi-row UPDATE | One UPDATE targets both active Owners | Statement aborts atomically; both Owners remain active | Added after baseline; pending exact-head CI |
+| T-3 multi-statement batch | Ordered batch demotes each Owner | Batch rejects with intended guard message; both Owners remain active | Added after baseline; pending exact-head CI |
 
-The test suite also relies on the existing migration chain and its schema constraints. The PR's exact-head CI must complete before any row above is changed from pending to passed or failed.
+**Baseline evidence limitation:** run #354's GitHub job and `npm test` step both report success, but the connector did not expose raw test stdout. The nine baseline test cases are therefore recorded as covered by the successful test step, not as separately inspected log lines. The four new B-2/T-3 tests and stronger B-3 error assertions have not yet run in CI.
+
+The harness now adds candidate BEFORE INSERT guards to close the SQLite REPLACE conflict path: an active Owner cannot be replaced by either primary-key or issuer/subject conflict, and an existing audit event id cannot be replaced. These are candidate trigger behaviours only; the new tests must pass on the exact PR head before the guards are treated as proven.\n\nThe test suite also relies on the existing migration chain and its schema constraints. The PR's exact-head CI must complete before any row above is changed from pending to passed or failed.
 
 ## 6. Toolchain and compatibility record
 
