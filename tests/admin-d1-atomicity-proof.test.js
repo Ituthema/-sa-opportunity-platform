@@ -217,6 +217,7 @@ async function installLastOwnerGuard(db) {
 
 async function installCandidateGuards(db) {
   await installAuditImmutability(db);
+  await installReplaceGuards(db);
   await installLastOwnerGuard(db);
 }
 
