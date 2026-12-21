@@ -2,7 +2,7 @@
 
 **Task:** [Issue #93](https://github.com/Ituthema/-sa-opportunity-platform/issues/93)  
 **Parent design:** [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76)  
-**Status:** Candidate local-D1 proof harness and tests are present in [PR #94](https://github.com/Ituthema/-sa-opportunity-platform/pull/94). Baseline CI run #354 succeeded on its recorded head. Amended-head CI run #357 is also reported successful by GitHub and is listed for commit `387128338510aedcfa3196500a419cefb2175b66`. The connector did not expose raw per-test output, so individual assertions cannot be independently transcribed or marked proven. Record the final accepted head and run ID in the PR merge comment and Issue #93 closing comment after final review.  
+**Status:** Candidate local-D1 proof harness and tests are present in [PR #94](https://github.com/Ituthema/-sa-opportunity-platform/pull/94). B-4 guard and regression-test changes passed CI run #362 (`50828125650`) on commit `7712214a47bdac2cb5165f03e2750f64426857cb`. Claude subsequently identified B-5: an `UPDATE OR REPLACE` setting the final active Owner's `status` to `NULL` can invoke the column default after the BEFORE UPDATE trigger evaluates its predicate. The predicate has been corrected and a local-D1 regression test added, but the new exact-head CI run is pending. The connector does not expose raw per-test output, so record suite-level CI results without claiming individual assertion output was inspected. Record the final accepted head and run ID in the PR merge comment and Issue #93 closing comment after final review.  
 **Boundary:** Synthetic disposable local D1 only. This report is not production migration approval or proof of remote D1 equivalence.
 
 ## 1. Objective and safety boundary
@@ -85,7 +85,11 @@ The candidate `admin_users` table from migration `0002_admin_users_and_audit_eve
 - **BEFORE UPDATE:** rejects an update that would collide with another active Owner on `id`, issuer/subject, or `rowid`. The check excludes the row being updated so ordinary edits to an Owner remain possible.
 - **Audit BEFORE INSERT:** rejects an incoming audit event that conflicts with an existing audit-event id.
 
-The tests exercise `INSERT OR REPLACE` by all three Owner collision keys and `UPDATE OR REPLACE` by all three collision keys, then verify that the original Owner and editor rows remain. They also verify that ordinary Owner/editor updates and a normal insert without an explicit rowid remain permitted. The exact-head D1 run must establish the actual trigger behaviour; Claude's reported reproductions were performed in plain SQLite 3.45.1 with a simplified schema, not D1.
+The tests exercise `INSERT OR REPLACE` by all three Owner collision keys and `UPDATE OR REPLACE` by all three collision keys, then verify that the original Owner and editor rows remain. They also verify that ordinary Owner/editor updates and a normal insert without an explicit rowid remain permitted.
+
+**B-5 — NULL before NOT NULL default substitution:** the last-Owner UPDATE guard must use a NULL-safe predicate: `(NEW.role IS NOT 'owner' OR NEW.status IS NOT 'active')`. Do not use `NOT (NEW.role = 'owner' AND NEW.status = 'active')`: when `NEW.status` is NULL, that expression evaluates to NULL and a BEFORE trigger's WHEN condition does not fire. Under `UPDATE OR REPLACE`, the subsequent NOT NULL conflict can substitute the column default (`'disabled'`), removing the final active Owner. The regression test runs `UPDATE OR REPLACE admin_users SET status = NULL WHERE id = 'owner-1'`, expects the final-Owner trigger error, and verifies that the row remains Owner/active. This case must pass in the exact-head local D1 run.
+
+Claude's B-4 and B-5 reproductions were performed in local SQLite/D1 setups as described in the review submissions; CI evidence for this repository is recorded separately below.
 
 These guards protect collisions with an already-active Owner only. They do not establish a general prohibition on SQLite `REPLACE`, do not prevent every possible way of changing Owner status or role, and do not prevent a non-Owner row from being promoted to Owner when no active-Owner key collision occurs. A later application implementation specification should prohibit `REPLACE` in application SQL and enforce that rule with a CI scan. This local proof makes no claim about remote D1 equivalence.
 
@@ -101,9 +105,10 @@ These guards protect collisions with an already-active Owner only. They do not e
 | Last active Owner | Demote, disable and delete sole active Owner | Each rejected by intended Owner trigger | Run #357 successful; individual assertion output unavailable |
 | Competing Owner statements | Two competing serialized local-D1 statements | One succeeds, one is rejected; one active Owner remains | Run #357 successful; individual assertion output unavailable |
 | B-2 audit REPLACE | `INSERT OR REPLACE` conflicts with audit event id | BEFORE INSERT guard rejects; original audit event remains | Run #357 successful; individual assertion output unavailable |
-| B-4 Owner INSERT REPLACE | `INSERT OR REPLACE` conflicts by Owner id, issuer/subject and hidden rowid | BEFORE INSERT guard rejects; original Owner remains | New tests added after run #359; exact-head D1 CI pending |
-| B-4 Owner UPDATE REPLACE | `UPDATE OR REPLACE` changes editor id, issuer/subject or rowid to collide with active Owner | BEFORE UPDATE guard rejects; Owner and editor remain | New tests added after run #359; exact-head D1 CI pending |
-| B-4 ordinary DML compatibility | Owner/editor email updates and insert without explicit rowid | Non-conflicting edits and ordinary implicit-rowid insert remain permitted | New tests added after run #359; exact-head D1 CI pending |
+| B-4 Owner INSERT REPLACE | `INSERT OR REPLACE` conflicts by Owner id, issuer/subject and hidden rowid | BEFORE INSERT guard rejects; original Owner remains | CI run #362 successful on `7712214`; raw per-test output unavailable |
+| B-4 Owner UPDATE REPLACE | `UPDATE OR REPLACE` changes editor id, issuer/subject or rowid to collide with active Owner | BEFORE UPDATE guard rejects; Owner and editor remain | CI run #362 successful on `7712214`; raw per-test output unavailable |
+| B-4 ordinary DML compatibility | Owner/editor email updates and insert without explicit rowid | Non-conflicting edits and ordinary implicit-rowid insert remain permitted | CI run #362 successful on `7712214`; raw per-test output unavailable |
+| B-5 NULL status REPLACE | `UPDATE OR REPLACE` sets the sole active Owner's status to NULL | NULL-safe BEFORE UPDATE guard rejects; row remains Owner/active | Regression test added after run #362; exact-head D1 CI pending |
 | T-3 multi-row UPDATE | One UPDATE targets both active Owners | Statement aborts atomically; both Owners remain active | Run #357 successful; individual assertion output unavailable |
 | T-3 multi-statement batch | Ordered batch demotes each Owner | Batch rejects with intended guard message; both Owners remain active | Run #357 successful; individual assertion output unavailable |
 
@@ -125,11 +130,11 @@ The first full CI run reached the test suite. The runtime-identification test fa
 
 The Node.js 20 deprecation annotation for `actions/checkout@v4` and `actions/setup-node@v4` was a separate warning, not the cause of that failure.
 
-The amended test code and report were subsequently run in CI run #357 (`50823468891`), which GitHub lists for commit `387128338510aedcfa3196500a419cefb2175b66`. The run completed successfully. The available connector metadata did not expose raw test stdout, so the report records the overall CI result without claiming to have independently inspected each assertion's output. After final report-only amendments, record the resulting exact head and its CI run in the PR merge comment and Issue #93 closing comment.
+The B-4 test changes and report were run in CI run #362 (`50828125650`) on commit `7712214a47bdac2cb5165f03e2750f64426857cb`; GitHub reports the run and its local-D1 validation job successful. The connector did not expose raw test stdout, so the report records the overall CI result without claiming individual assertion output was inspected. B-5 was identified after that run; its NULL-safe predicate and regression test are newer changes and require a fresh exact-head D1 CI result.
 
 ## 8. Decision status
 
-The candidate harness, candidate triggers and test cases are present. GitHub reports successful CI run #357 for commit `387128338510aedcfa3196500a419cefb2175b66`. The CI connector did not provide raw per-test output, so this report does not claim that each individual assertion has been separately inspected. The final report-only amendment must receive its own exact-head CI result, and that final head/run pair must be recorded in the PR merge comment and Issue #93 closing comment.
+The candidate harness, candidate triggers and test cases are present. GitHub reports successful CI run #362 for commit `7712214a47bdac2cb5165f03e2750f64426857cb`, covering the B-4 changes. B-5 was found after that run; the NULL-safe trigger predicate and regression test have since changed, and the resulting exact head requires its own successful local-D1 CI run and independent Claude review. The CI connector does not provide raw per-test output, so this report does not claim each assertion's output was separately inspected. Record the final accepted head/run pair in the PR merge comment and Issue #93 closing comment.
 
 The local evidence is limited to the disposable local D1 runtime exercised by CI. It does not establish remote D1 equivalence or production concurrency behaviour. Do not mark remote or production behaviour proven.
 
