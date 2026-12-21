@@ -80,8 +80,8 @@ The concurrency result must be read from the actual CI run. A local result does 
 
 | Proof point | Test | Expected assertion | Current evidence |
 |---|---|---|---|
-| Runtime identification | Logs Node and pinned Wrangler; records SQLite engine version as not exposed by the local D1 SQL API | Node/Wrangler exact versions visible; no unsupported SQL introspection | Pending rerun |
-| R-1 success | Ordered guarded UPDATE + `changes() = 1` audit INSERT | Account disabled; one success event | Pending CI |
+| Runtime identification | Logs Node and pinned Wrangler; records SQLite engine version as not exposed by the local D1 SQL API | Node 22.23.4 (workflow setup); Wrangler 4.161.0 (package pin); SQLite version unavailable through local D1 SQL API | Baseline run 50665161256 passed; per-test stdout not exposed |
+| R-1 success | Ordered guarded UPDATE + `changes() = 1` audit INSERT | Account disabled; one success event | Baseline run 50665161256: `npm test` step succeeded; individual test output not exposed |
 | R-1 zero-row | Guarded UPDATE matches no row | No success event | Pending CI |
 | R-1 audit insert failure | Candidate BEFORE INSERT trigger aborts audit | Batch rejects; account remains active | Pending CI |
 | R-1 trigger rollback | Audit UPDATE trigger aborts later batch statement | Batch rejects; earlier account UPDATE rolled back | Pending CI |
