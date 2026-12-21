@@ -126,6 +126,13 @@ function insertAudit(db, id, action = "admin.test_event", outcome = "success") {
     .bind(id, issuer, action, outcome);
 }
 
+async function assertProofRejects(promise, expectedMessage) {
+  await assert.rejects(promise, (error) => {
+    assert.match(error?.message ?? String(error), expectedMessage);
+    return true;
+  });
+}
+
 async function installAuditImmutability(db) {
   await db
     .prepare(`
@@ -145,6 +152,32 @@ async function installAuditImmutability(db) {
       END
     `)
     .run();
+}
+
+async function installReplaceGuards(db) {
+  await db.prepare(`
+    CREATE TRIGGER proof_admin_audit_reject_replace
+    BEFORE INSERT ON admin_audit_events
+    WHEN EXISTS (SELECT 1 FROM admin_audit_events WHERE id = NEW.id)
+    BEGIN
+      SELECT RAISE(ABORT, 'proof audit rows are immutable');
+    END
+  `).run();
+  await db.prepare(`
+    CREATE TRIGGER proof_admin_users_reject_replace_active_owner
+    BEFORE INSERT ON admin_users
+    WHEN EXISTS (
+      SELECT 1 FROM admin_users
+      WHERE role = 'owner' AND status = 'active'
+        AND (
+          id = NEW.id
+          OR (identity_issuer = NEW.identity_issuer AND identity_subject = NEW.identity_subject)
+        )
+    )
+    BEGIN
+      SELECT RAISE(ABORT, 'proof cannot REPLACE an active Owner');
+    END
+  `).run();
 }
 
 async function installLastOwnerGuard(db) {
@@ -288,7 +321,7 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
       `)
       .run();
 
-    await assert.rejects(accountDisableBatch(db, "target-1", "admin.proof_fail"));
+    await assertProofRejects(accountDisableBatch(db, "target-1", "admin.proof_fail"), /proof audit insert rejected/);
 
     const [target] = await all(db, "SELECT status FROM admin_users WHERE id = 'target-1'");
     assert.equal(target.status, "active");
@@ -302,13 +335,12 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     await installCandidateGuards(db);
     await insertAudit(db, "existing-event").run();
 
-    await assert.rejects(
+    await assertProofRejects(
       db.batch([
-        db
-           .prepare("UPDATE admin_users SET status = 'disabled' WHERE id = 'target-1'"),
-        db
-           .prepare("UPDATE admin_audit_events SET change_summary = 'tampered' WHERE id = 'existing-event'"),
+        db.prepare("UPDATE admin_users SET status = 'disabled' WHERE id = 'target-1'"),
+        db.prepare("UPDATE admin_audit_events SET change_summary = 'tampered' WHERE id = 'existing-event'"),
       ]),
+      /proof audit rows are immutable/,
     );
 
     const [target] = await all(db, "SELECT status FROM admin_users WHERE id = 'target-1'");
@@ -326,13 +358,13 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     await installCandidateGuards(db);
     await insertAudit(db, "immutable-event").run();
 
-    await assert.rejects(
-      db
-        .prepare("UPDATE admin_audit_events SET change_summary = 'changed' WHERE id = 'immutable-event'")
-        .run(),
+    await assertProofRejects(
+      db.prepare("UPDATE admin_audit_events SET change_summary = 'changed' WHERE id = 'immutable-event'").run(),
+      /proof audit rows are immutable/,
     );
-    await assert.rejects(
+    await assertProofRejects(
       db.prepare("DELETE FROM admin_audit_events WHERE id = 'immutable-event'").run(),
+      /proof audit rows are immutable/,
     );
     assert.equal(await count(db, "admin_audit_events"), 1);
   });
@@ -364,14 +396,17 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     await insertAdmin(db, "owner-1", "owner").run();
     await installCandidateGuards(db);
 
-    await assert.rejects(
+    await assertProofRejects(
       db.prepare("UPDATE admin_users SET role = 'editor' WHERE id = 'owner-1'").run(),
+      /cannot remove the final active Owner/,
     );
-    await assert.rejects(
+    await assertProofRejects(
       db.prepare("UPDATE admin_users SET status = 'disabled' WHERE id = 'owner-1'").run(),
+      /cannot remove the final active Owner/,
     );
-    await assert.rejects(
+    await assertProofRejects(
       db.prepare("DELETE FROM admin_users WHERE id = 'owner-1'").run(),
+      /cannot delete the final active Owner/,
     );
 
     const [owner] = await all(
