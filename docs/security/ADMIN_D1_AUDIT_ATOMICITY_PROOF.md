@@ -101,7 +101,7 @@ These guards protect only those stated conflict cases. They do not establish a g
 | T-3 multi-row UPDATE | One UPDATE targets both active Owners | Statement aborts atomically; both Owners remain active | Run #357 successful; individual assertion output unavailable |
 | T-3 multi-statement batch | Ordered batch demotes each Owner | Batch rejects with intended guard message; both Owners remain active | Run #357 successful; individual assertion output unavailable |
 
-**Baseline evidence limitation:** run #354's GitHub job and `npm test` step both report success, but the connector did not expose raw test stdout. The nine baseline test cases are therefore recorded as covered by the successful test step, not as separately inspected log lines. The four new B-2/T-3 tests and stronger B-3 error assertions have not yet run in CI.
+**Evidence limitation:** GitHub reports amended-head run #357 as successful, but the connector did not expose raw test stdout. The test suite's assertions are therefore covered by the successful CI result at the suite level; individual assertion output was not separately inspected. Run #357 predates this report-only amendment, so the final documentation head still requires its own CI result.
 
 ## 6. Toolchain and compatibility record
 
@@ -111,7 +111,7 @@ These guards protect only those stated conflict cases. They do not establish a g
 - SQLite engine version: not exposed by the local D1 SQL API. The initial attempt to call `SELECT sqlite_version()` was rejected by D1's SQL authorizer (`D1_ERROR: not authorized to use function: sqlite_version`). The test now records this as unavailable rather than attempting a prohibited function.
 - CI workflow: `.github/workflows/ci.yml`, running `npm run validate`.
 
-Do not infer the SQLite engine version from a separate system SQLite binary or bypass D1's SQL authorizer for introspection. Record the exact Node and Wrangler versions and explicitly retain the SQLite engine version as unavailable unless Cloudflare documents a supported way to obtain it.
+Do not infer the SQLite engine version from a separate system SQLite binary or bypass D1's SQL authorizer for introspection. Record a Node version only when the workflow log exposes the selected runtime; retain the Wrangler package pin and explicitly state that the SQLite engine version is unavailable unless Cloudflare documents a supported way to obtain it.
 
 ## 7. First CI failure and correction
 
