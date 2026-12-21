@@ -173,10 +173,28 @@ async function installReplaceGuards(db) {
         AND (
           id = NEW.id
           OR (identity_issuer = NEW.identity_issuer AND identity_subject = NEW.identity_subject)
+          OR rowid = NEW.rowid
         )
     )
     BEGIN
       SELECT RAISE(ABORT, 'proof cannot REPLACE an active Owner');
+    END
+  `).run();
+  await db.prepare(`
+    CREATE TRIGGER proof_admin_users_reject_update_collision_with_active_owner
+    BEFORE UPDATE ON admin_users
+    WHEN EXISTS (
+      SELECT 1 FROM admin_users
+      WHERE rowid <> OLD.rowid
+        AND role = 'owner' AND status = 'active'
+        AND (
+          id = NEW.id
+          OR (identity_issuer = NEW.identity_issuer AND identity_subject = NEW.identity_subject)
+          OR rowid = NEW.rowid
+        )
+    )
+    BEGIN
+      SELECT RAISE(ABORT, 'proof cannot collide with an active Owner');
     END
   `).run();
 }
@@ -440,20 +458,77 @@ describe("admin D1 audit atomicity and invariant proof — disposable local D1",
     assert.equal(remaining.total, 1);
   });
 
-  test("REPLACE cannot remove an active Owner by primary-key or identity conflict", async () => {
-    for (const conflict of ["id", "identity"]) {
+  test("REPLACE cannot remove an active Owner by id, identity or hidden rowid conflict", async () => {
+    for (const conflict of ["id", "identity", "rowid"]) {
       const db = await freshDatabase();
       await insertAdmin(db, "owner-1", "owner").run();
+      const [ownerRow] = await all(db, "SELECT rowid FROM admin_users WHERE id = 'owner-1'");
       await installCandidateGuards(db);
-      const statement = conflict === "id"
-        ? "INSERT OR REPLACE INTO admin_users (id, identity_issuer, identity_subject, email, role, status) VALUES ('owner-1', ?, 'replacement-subject', 'replacement@example.test', 'editor', 'active')"
-        : "INSERT OR REPLACE INTO admin_users (id, identity_issuer, identity_subject, email, role, status) VALUES ('replacement-id', ?, 'subject-owner-1', 'replacement@example.test', 'editor', 'active')";
-      await assertProofRejects(db.prepare(statement).bind(issuer).run(), /proof cannot REPLACE an active Owner/);
-      const [owner] = await all(db, "SELECT id, role, status FROM admin_users");
+      if (conflict === "id") {
+        await assertProofRejects(
+          db.prepare("INSERT OR REPLACE INTO admin_users (id, identity_issuer, identity_subject, email, role, status) VALUES ('owner-1', ?, 'replacement-subject', 'replacement@example.test', 'editor', 'active')").bind(issuer).run(),
+          /proof cannot REPLACE an active Owner/,
+        );
+      } else if (conflict === "identity") {
+        await assertProofRejects(
+          db.prepare("INSERT OR REPLACE INTO admin_users (id, identity_issuer, identity_subject, email, role, status) VALUES ('replacement-id', ?, 'subject-owner-1', 'replacement@example.test', 'editor', 'active')").bind(issuer).run(),
+          /proof cannot REPLACE an active Owner/,
+        );
+      } else {
+        await assertProofRejects(
+          db.prepare("INSERT OR REPLACE INTO admin_users (rowid, id, identity_issuer, identity_subject, email, role, status) VALUES (?, 'replacement-id', ?, 'replacement-subject', 'replacement@example.test', 'editor', 'active')").bind(ownerRow.rowid, issuer).run(),
+          /proof cannot REPLACE an active Owner/,
+        );
+      }
+      const [owner] = await all(db, "SELECT id, role, status FROM admin_users WHERE id = 'owner-1'");
       assert.deepEqual(owner, { id: "owner-1", role: "owner", status: "active" });
       assert.equal(await count(db, "admin_users"), 1);
       for (const proxy of [...proxies]) { proxies.delete(proxy); await proxy.dispose(); }
     }
+  });
+
+  test("UPDATE OR REPLACE cannot remove an active Owner through id, identity or rowid collision", async () => {
+    for (const conflict of ["id", "identity", "rowid"]) {
+      const db = await freshDatabase();
+      await insertAdmin(db, "owner-1", "owner").run();
+      await insertAdmin(db, "editor-1", "editor").run();
+      const [ownerRow] = await all(db, "SELECT rowid FROM admin_users WHERE id = 'owner-1'");
+      await installCandidateGuards(db);
+      let statement;
+      let values = [];
+      if (conflict === "id") {
+        statement = "UPDATE OR REPLACE admin_users SET id = 'owner-1' WHERE id = 'editor-1'";
+      } else if (conflict === "identity") {
+        statement = "UPDATE OR REPLACE admin_users SET identity_subject = 'subject-owner-1' WHERE id = 'editor-1'";
+      } else {
+        statement = "UPDATE OR REPLACE admin_users SET rowid = ? WHERE id = 'editor-1'";
+        values = [ownerRow.rowid];
+      }
+      await assertProofRejects(
+        db.prepare(statement).bind(...values).run(),
+        /proof cannot collide with an active Owner/,
+      );
+      const rows = await all(db, "SELECT id, role, status FROM admin_users ORDER BY id");
+      assert.deepEqual(rows, [
+        { id: "editor-1", role: "editor", status: "active" },
+        { id: "owner-1", role: "owner", status: "active" },
+      ]);
+      for (const proxy of [...proxies]) { proxies.delete(proxy); await proxy.dispose(); }
+    }
+  });
+
+  test("Owner and editor non-conflicting updates remain permitted", async () => {
+    const db = await freshDatabase();
+    await insertAdmin(db, "owner-1", "owner").run();
+    await insertAdmin(db, "editor-1", "editor").run();
+    await installCandidateGuards(db);
+    await db.prepare("UPDATE admin_users SET email = 'owner-updated@example.test' WHERE id = 'owner-1'").run();
+    await db.prepare("UPDATE admin_users SET email = 'editor-updated@example.test' WHERE id = 'editor-1'").run();
+    const rows = await all(db, "SELECT id, email FROM admin_users ORDER BY id");
+    assert.deepEqual(rows, [
+      { id: "editor-1", email: "editor-updated@example.test" },
+      { id: "owner-1", email: "owner-updated@example.test" },
+    ]);
   });
 
   test("REPLACE cannot overwrite an immutable audit event", async () => {
