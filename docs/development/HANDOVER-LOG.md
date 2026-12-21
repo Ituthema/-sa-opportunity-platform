@@ -1902,3 +1902,28 @@ Cloudflare's current D1 documentation states that Worker-binding `D1Database.bat
 - No application code, tests, migrations, D1 data, Cloudflare configuration, secrets, live identity operations, deployment, billing or production operations are authorised or changed.
 - Claude must independently re-review the exact revision head; CI must pass on that exact head.
 - The Project Owner must explicitly accept the revised design. Runtime implementation requires a separate bounded authorisation.
+
+
+## Handover 2026-12-20 — Admin D1 audit atomicity proof (Issue #93)
+
+**Task ID:** `ADMIN-D1-AUDIT-ATOMICITY-PROOF`  
+**Parent:** [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76). **Tracking issue:** [#93](https://github.com/Ituthema/-sa-opportunity-platform/issues/93).  
+**Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; exact-head security review required).  
+**Owner authorisation:** The Project Owner accepted the revised design with R-1/R-2 and N-1/N-2/N-3 mandatory conditions, then explicitly authorised this bounded local-D1 proof task on 2026-12-20. The authorisation is recorded on Issue #76 in comment [#7891897630](https://github.com/Ituthema/-sa-opportunity-platform/issues/76#issuecomment-7891897630).  
+**Base:** `main@d167b8fc841e5f4a5736d5c9fe7c0a17f9f3668f`.  
+**Branch:** `security/admin-d1-audit-atomicity-proof`. **Current head:** `cc3f6a628cd4e9f8667f006dbeb0450093673b7d`. **PR:** [#94](https://github.com/Ituthema/-sa-opportunity-platform/pull/94).  
+**Status:** Submitted for review in PR #94; exact-head CI and Claude review pending.
+
+### Scope and implementation started
+- Created a dedicated task branch from the exact verified main SHA.
+- Added `tests/admin-d1-atomicity-proof.test.js`, which builds fresh synthetic local-D1 databases from the repository's pinned migration chain and uses Wrangler's local platform proxy with remote bindings disabled.
+- Candidate tests cover ordered UPDATE plus conditional audit INSERT using SQLite `changes() = 1`, zero-row/no-audit behaviour, audit INSERT-trigger rollback, audit UPDATE-trigger rollback, audit UPDATE/DELETE rejection, denial telemetry separation, last-active-Owner update/delete protection and competing attempts against two active Owners.
+- GitHub Actions CI ran the candidate suite. The first substantive failure was the runtime-identification probe calling `SELECT sqlite_version()`, which D1 rejected (`D1_ERROR: not authorized to use function: sqlite_version`). 167 tests passed and one test failed on that instrumentation call. The probe was removed; the test now records Node/Wrangler and marks SQLite engine version unavailable through D1 SQL. The Node.js 20 action deprecation is a warning, not the test failure.
+- Repository-pinned Wrangler version is `4.161.0`; Node engine is `>=22.23.4`. The exact CI runner's SQLite/D1 runtime version and observed results must be captured from actual test output before claiming proof.
+
+### Verification and safety boundary
+- Branch base was verified as `d167b8fc841e5f4a5736d5c9fe7c0a17f9f3668f`; main remained at that SHA when the branch was created.
+- Current branch head is `cc3f6a628cd4e9f8667f006dbeb0450093673b7d`; PR #94 changes the local-D1 proof test, this technical report and the three coordination records.
+- The test harness uses a temporary directory, copied migration fixtures, a local-only Wrangler config and `remoteBindings: false`; it must not read the repository's persisted .wrangler state or connect to remote D1.
+- No production migration/schema, application route/auth helper, remote D1, Cloudflare Access, secrets, live identity/account, bootstrap/recovery, deployment, billing or paid service has been changed.
+- The methodology report is now present at `docs/security/ADMIN_D1_AUDIT_ATOMICITY_PROOF.md` and records the first CI failure and correction. SQLite engine version is not exposed by the local D1 SQL API and is not inferred. The rerun must inspect substantive assertions on the corrected head; update the proof matrix with actual results, then request Claude's independent exact-head review. Do not merge before exact-head CI and Claude review pass.
