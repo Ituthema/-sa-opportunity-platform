@@ -2,7 +2,7 @@
 
 **Task:** [Issue #93](https://github.com/Ituthema/-sa-opportunity-platform/issues/93)  
 **Parent design:** [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76)  
-**Status:** Candidate local-D1 proof harness submitted in [PR #94](https://github.com/Ituthema/-sa-opportunity-platform/pull/94). First CI attempt failed because D1's SQL authorizer rejects `sqlite_version()`; this was a test-instrumentation failure, not a demonstrated failure of the transaction/trigger patterns. The probe was removed; rerun exact-head CI before assessing proof outcomes.  
+**Status:** Candidate local-D1 proof harness and tests are present in [PR #94](https://github.com/Ituthema/-sa-opportunity-platform/pull/94). Baseline CI run #354 succeeded on its recorded head. Amended-head CI run #357 is also reported successful by GitHub and is listed for commit `387128338510aedcfa3196500a419cefb2175b66`. The connector did not expose raw per-test output, so individual assertions cannot be independently transcribed or marked proven. Record the final accepted head and run ID in the PR merge comment and Issue #93 closing comment after final review.  
 **Boundary:** Synthetic disposable local D1 only. This report is not production migration approval or proof of remote D1 equivalence.
 
 ## 1. Objective and safety boundary
@@ -76,32 +76,36 @@ The suite tests:
 
 The competing-statement test uses the local D1 proxy's serialized statement execution; it is not evidence of simultaneous parallel transactions. A separate single-statement multi-row UPDATE and multi-statement batch test now exercise the invariant across both Owners. These results must be read from the exact-head CI run. A local result does not establish remote D1 or production concurrency behaviour.
 
+
+### 4.3 REPLACE conflict guards
+
+Candidate BEFORE INSERT triggers reject:
+- an incoming row that would replace an existing active Owner through either the primary-key conflict or the unique issuer/subject conflict; and
+- an incoming audit event that conflicts with an existing audit-event id.
+
+These guards protect only those stated conflict cases. They do not establish a general prohibition on SQLite `REPLACE`, do not prevent every possible way of changing Owner status or role, and do not protect non-Owner rows from replacement. In particular, they do not prevent an `INSERT OR REPLACE` that promotes an existing non-Owner row to Owner. A later application implementation specification should prohibit `REPLACE` in application SQL and enforce that rule with a CI scan. This local proof makes no claim about remote D1 equivalence.
+
 ## 5. Test matrix and evidence
 
 | Proof point | Test | Expected assertion | Current evidence |
 |---|---|---|---|
-| Runtime identification | Logs Node and pinned Wrangler; records SQLite engine version as unavailable through local D1 SQL API | Node 22.23.4; Wrangler 4.161.0; SQLite version not exposed | Baseline run 50665161256 / run #354 passed on exact head `84c8979f36ec6b66af889fe714bc877a3e6a431d`; new-head rerun required |
-| R-1 success | Ordered guarded UPDATE + `changes() = 1` audit INSERT | Account disabled; one success event | Baseline suite pass (run #354); new-head rerun required |
-| R-1 zero-row | Guarded UPDATE matches no row | No success event | Baseline suite pass (run #354); new-head rerun required |
-| R-1 audit INSERT abort | Candidate BEFORE INSERT trigger rejects audit | Exact `proof audit insert rejected` error; account remains active | Baseline suite pass (run #354); new-head rerun required |
-| R-1 audit UPDATE rollback | Audit UPDATE trigger rejects later batch statement | Exact immutability trigger error; earlier account UPDATE rolled back | Baseline suite pass (run #354); new-head rerun required |
-| Audit UPDATE/DELETE | Candidate immutability triggers | Both rejected with the expected proof trigger message; event preserved | Baseline suite pass (run #354); new-head rerun required |
-| R-2 separation | Synthetic denial telemetry in separate table | Telemetry row exists outside audit ledger; no denial audit row | Baseline suite pass (run #354); new-head rerun required |
-| Last Owner | Demote, disable and delete sole active Owner | Each rejected by its intended Owner trigger | Baseline suite pass (run #354); new-head rerun required |
-| Competing Owner statements | Two competing serialized local-D1 statements | One succeeds, one is rejected by Owner guard; one active Owner remains | Baseline suite pass (run #354); new-head rerun required |
-| B-2 Owner REPLACE by id | `INSERT OR REPLACE` conflicts with active Owner primary key | BEFORE INSERT guard rejects; original Owner remains | Added after baseline; pending exact-head CI |
-| B-2 Owner REPLACE by identity | `INSERT OR REPLACE` conflicts with active Owner issuer/subject pair | BEFORE INSERT guard rejects; original Owner remains | Added after baseline; pending exact-head CI |
-| B-2 audit REPLACE | `INSERT OR REPLACE` conflicts with audit event id | BEFORE INSERT guard rejects; original audit event remains | Added after baseline; pending exact-head CI |
-| T-3 multi-row UPDATE | One UPDATE targets both active Owners | Statement aborts atomically; both Owners remain active | Added after baseline; pending exact-head CI |
-| T-3 multi-statement batch | Ordered batch demotes each Owner | Batch rejects with intended guard message; both Owners remain active | Added after baseline; pending exact-head CI |
+| Runtime identification | Logs Node and pinned Wrangler; records SQLite engine version as unavailable through local D1 SQL API | Node runtime reported by the test; Wrangler pin 4.161.0; SQLite version unavailable through local D1 SQL API | CI run #357 (`50823468891`) completed successfully and is listed for reviewed commit `387128338510aedcfa3196500a419cefb2175b66`; raw test stdout was not exposed |
+| R-1 success and zero-row | Ordered guarded UPDATE + `changes() = 1` audit INSERT; no-match case | One matching transition creates one success event; zero-row transition creates none | Run #357 successful; individual assertion output unavailable |
+| R-1 audit failure and rollback | Audit INSERT and later audit UPDATE trigger aborts | Intended proof-trigger errors; preceding account UPDATE rolled back | Run #357 successful; individual assertion output unavailable |
+| Audit immutability | Direct UPDATE and DELETE | Both rejected with intended trigger message; event preserved | Run #357 successful; individual assertion output unavailable |
+| R-2 separation | Synthetic denial telemetry in separate table | Telemetry exists outside immutable audit ledger | Run #357 successful; individual assertion output unavailable |
+| Last active Owner | Demote, disable and delete sole active Owner | Each rejected by intended Owner trigger | Run #357 successful; individual assertion output unavailable |
+| Competing Owner statements | Two competing serialized local-D1 statements | One succeeds, one is rejected; one active Owner remains | Run #357 successful; individual assertion output unavailable |
+| B-2 Owner REPLACE by id and identity | `INSERT OR REPLACE` conflicts by Owner primary key and issuer/subject | BEFORE INSERT guard rejects; original Owner remains | Run #357 successful; individual assertion output unavailable |
+| B-2 audit REPLACE | `INSERT OR REPLACE` conflicts with audit event id | BEFORE INSERT guard rejects; original audit event remains | Run #357 successful; individual assertion output unavailable |
+| T-3 multi-row UPDATE | One UPDATE targets both active Owners | Statement aborts atomically; both Owners remain active | Run #357 successful; individual assertion output unavailable |
+| T-3 multi-statement batch | Ordered batch demotes each Owner | Batch rejects with intended guard message; both Owners remain active | Run #357 successful; individual assertion output unavailable |
 
 **Baseline evidence limitation:** run #354's GitHub job and `npm test` step both report success, but the connector did not expose raw test stdout. The nine baseline test cases are therefore recorded as covered by the successful test step, not as separately inspected log lines. The four new B-2/T-3 tests and stronger B-3 error assertions have not yet run in CI.
 
-The harness now adds candidate BEFORE INSERT guards to close the SQLite REPLACE conflict path: an active Owner cannot be replaced by either primary-key or issuer/subject conflict, and an existing audit event id cannot be replaced. These are candidate trigger behaviours only; the new tests must pass on the exact PR head before the guards are treated as proven.\n\nThe test suite also relies on the existing migration chain and its schema constraints. The PR's exact-head CI must complete before any row above is changed from pending to passed or failed.
-
 ## 6. Toolchain and compatibility record
 
-- Node engine declared by `package.json`: `>=22.23.4`.
+- Node engine declared by `package.json`: `>=22.23.4`. The available CI job metadata confirms that the Node setup step succeeded but does not expose the selected runtime version; do not report `22.23.4` as an observed runtime version.
 - Wrangler pinned by `package.json`: `4.161.0`.
 - Local D1 binding: Wrangler platform proxy with `remoteBindings: false`.
 - SQLite engine version: not exposed by the local D1 SQL API. The initial attempt to call `SELECT sqlite_version()` was rejected by D1's SQL authorizer (`D1_ERROR: not authorized to use function: sqlite_version`). The test now records this as unavailable rather than attempting a prohibited function.
@@ -109,11 +113,21 @@ The harness now adds candidate BEFORE INSERT guards to close the SQLite REPLACE 
 
 Do not infer the SQLite engine version from a separate system SQLite binary or bypass D1's SQL authorizer for introspection. Record the exact Node and Wrangler versions and explicitly retain the SQLite engine version as unavailable unless Cloudflare documents a supported way to obtain it.
 
-## 7. First CI failure and correction\n\nThe first full CI run reached the test suite. The new runtime-identification test failed before exercising its other proof assertions because it called `SELECT sqlite_version()`, which the local D1 SQL authorizer rejects. This is an instrumentation incompatibility. The test has been changed to record Node and pinned Wrangler versions and to state that the SQLite engine version is not exposed through the local D1 SQL API. The Node.js 20 deprecation annotation for `actions/checkout@v4` and `actions/setup-node@v4` is a separate warning; it was not the cause of the test failure.\n\nThe rerun must establish whether the substantive D1 tests pass.\n\n## 8. Decision status
+## 7. First CI failure and correction
 
-**No technical proof is claimed yet.** The candidate harness and triggers are submitted for CI execution and independent review. Mark each proof point proven only after the exact final PR head passes the relevant test and the test output has been inspected.
+The first full CI run reached the test suite. The runtime-identification test failed because it called `SELECT sqlite_version()`, which the local D1 SQL authorizer rejects. This was an instrumentation incompatibility, not evidence that the transaction or trigger patterns failed. The probe was removed; the test records Node and Wrangler information available to the harness and explicitly states that the SQLite engine version is not exposed through the local D1 SQL API.
 
-If any concurrency, trigger, rollback or D1 compatibility assertion fails, record it as a blocking finding. Do not weaken or waive the assertion to obtain a green CI result. Correct the pattern or document the unresolved limitation and stop before any later runtime/migration task.
+The Node.js 20 deprecation annotation for `actions/checkout@v4` and `actions/setup-node@v4` was a separate warning, not the cause of that failure.
+
+The amended test code and report were subsequently run in CI run #357 (`50823468891`), which GitHub lists for commit `387128338510aedcfa3196500a419cefb2175b66`. The run completed successfully. The available connector metadata did not expose raw test stdout, so the report records the overall CI result without claiming to have independently inspected each assertion's output. After final report-only amendments, record the resulting exact head and its CI run in the PR merge comment and Issue #93 closing comment.
+
+## 8. Decision status
+
+The candidate harness, candidate triggers and test cases are present. GitHub reports successful CI run #357 for commit `387128338510aedcfa3196500a419cefb2175b66`. The CI connector did not provide raw per-test output, so this report does not claim that each individual assertion has been separately inspected. The final report-only amendment must receive its own exact-head CI result, and that final head/run pair must be recorded in the PR merge comment and Issue #93 closing comment.
+
+The local evidence is limited to the disposable local D1 runtime exercised by CI. It does not establish remote D1 equivalence or production concurrency behaviour. Do not mark remote or production behaviour proven.
+
+If any available test output reveals a concurrency, trigger, rollback or D1 compatibility failure, record it as a blocking finding. Do not weaken or waive the assertion to obtain a green CI result.
 
 ## 9. Follow-up boundary
 
