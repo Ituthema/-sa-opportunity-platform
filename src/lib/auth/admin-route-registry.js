@@ -28,8 +28,8 @@ export const PUBLIC_ROUTE_ALLOWLIST = Object.freeze([
 /**
  * Framework-owned routes are listed only when the generated inventory
  * contains them. The generic server-islands transport route is classified as
- * framework-internal; the build checker separately rejects server:defer,
- * Astro Actions and rewrites anywhere in the admin route dependency graph.
+ * framework-internal. The build checker rejects use of these framework
+ * dispatch mechanisms anywhere in the admin route dependency graph.
  */
 export const PUBLIC_INTERNAL_ROUTE_ALLOWLIST = Object.freeze([
   "/_image",
