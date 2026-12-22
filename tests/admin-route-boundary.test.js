@@ -107,6 +107,29 @@ test("unregistered nested admin paths return 404 before authentication", async (
   assert.equal(nextCalls, 0);
 });
 
+test("canonical aliases that Astro did not match return 404 before authentication", async () => {
+  const { boundary, calls } = makeBoundary();
+  const response = await boundary(
+    makeContext("/%61dmin", { routePattern: null }),
+    async () => new Response("must not run"),
+  );
+  assert.equal(response.status, 404);
+  assertProtectedHeaders(response);
+  assert.equal(calls(), 0);
+});
+
+test("a known path with an unsupported method can return 405 without a route pattern", async () => {
+  const { boundary, calls } = makeBoundary();
+  const response = await boundary(
+    makeContext("/admin", { method: "POST", routePattern: null }),
+    async () => new Response("must not run"),
+  );
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get("allow"), "GET, HEAD");
+  assertProtectedHeaders(response);
+  assert.equal(calls(), 0);
+});
+
 test("a public catch-all route cannot receive an admin-looking URL", async () => {
   const { boundary, calls } = makeBoundary();
   let nextCalls = 0;
