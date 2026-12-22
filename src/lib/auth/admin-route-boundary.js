@@ -50,7 +50,7 @@ function normalizePathCandidate(value) {
     // superficially different public segment.
     const segment = rawSegment
       .split(";", 1)[0]
-      .replace(/[\\u0000-\\u001f\\u007f]/g, "")
+      .replace(/[\u0000-\u001f\u007f]/g, "")
       .replace(/%(?![0-9a-f]{2})[^/]*$/i, "")
       .toLowerCase();
     if (segment === "" || segment === ".") continue;
