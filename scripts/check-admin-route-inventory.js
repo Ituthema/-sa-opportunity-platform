@@ -25,15 +25,53 @@ function isProtectedPattern(value) {
   );
 }
 
+function staticPathCandidates(value) {
+  const initial = `/${String(value).replaceAll("\\\\", "/").replace(/^\\/+/, "")}`;
+  const candidates = new Set();
+  let current = initial;
+
+  for (let depth = 0; depth < 8; depth += 1) {
+    candidates.add(current);
+    let decoded;
+    try {
+      decoded = decodeURIComponent(current);
+    } catch {
+      decoded = current.replace(/%([0-7][0-9a-f])/gi, (_match, hex) =>
+        String.fromCharCode(Number.parseInt(hex, 16)),
+      );
+    }
+    if (decoded === current) break;
+    current = decoded;
+  }
+
+  candidates.add(current);
+  return [...candidates].map((candidate) => {
+    const pathOnly = candidate.split(/[?#]/, 1)[0].replace(/\\*.*$/, "");
+    const segments = [];
+    for (const rawSegment of pathOnly.replaceAll("\\\\", "/").split("/")) {
+      const segment = rawSegment
+        .split(";", 1)[0]
+        .replace(/[\\u0000-\\u001f\\u007f]/g, "")
+        .replace(/%(?![0-9a-f]{2})[^/]*$/i, "")
+        .toLowerCase();
+      if (!segment || segment === ".") continue;
+      if (segment === "..") {
+        segments.pop();
+        continue;
+      }
+      segments.push(segment === "admin.html" ? "admin" : segment);
+    }
+    return `/${segments.join("/")}`;
+  });
+}
+
 function isProtectedAssetPath(value) {
-  const normalized = `/${String(value).replaceAll("\\", "/").replace(/^\/+/, "")}`;
-  const path = normalized.toLowerCase();
-  return path === "/admin" ||
-    path === "/admin.html" ||
+  return staticPathCandidates(value).some((path) =>
+    path === "/admin" ||
     path.startsWith("/admin/") ||
     path === "/api/admin" ||
-    path === "/api/admin.html" ||
-    path.startsWith("/api/admin/");
+    path.startsWith("/api/admin/"),
+  );
 }
 
 async function listFiles(directory) {
@@ -147,7 +185,7 @@ export async function validateAdminRouteInventory(root = process.cwd()) {
       policy?.kind !== "permission" ||
       !isProtectedPattern(policy.path) ||
       typeof policy.method !== "string" ||
-      !/^[A-Z]+$/.test(policy.method) ||
+      !["GET", "HEAD"].includes(policy.method) ||
       typeof policy.permission !== "string" ||
       !permissions.includes(policy.permission)
     ) {
