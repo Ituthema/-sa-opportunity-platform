@@ -33,7 +33,7 @@ function authenticated(method) {
  */
 export function createAdminGetHandler() {
   return async ({ locals, request }) => {
-    if (!isAdminRequestAuthorized(locals)) {
+    if (!isAdminRequestAuthorized(locals, "admin.dashboard.view")) {
       return denied(503, request?.method ?? "GET");
     }
     return authenticated("GET");
