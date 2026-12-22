@@ -97,12 +97,12 @@ async function validateStaticAssets(root, wranglerConfig) {
   }
 
   const workerFirst = assets.run_worker_first;
-  const requiredPatterns = ["/admin*", "/api/admin*"];
+  const requiredPatterns = ["/admin", "/admin/*", "/api/admin", "/api/admin/*"];
   if (workerFirst !== true && (
     !Array.isArray(workerFirst) ||
     !requiredPatterns.every((pattern) => workerFirst.includes(pattern))
   )) {
-    fail("Workers Static Assets must run the Worker first for /admin* and /api/admin*");
+    fail("Workers Static Assets must run the Worker first for both admin roots and all nested admin paths");
   }
 
   const assetsDirectory = resolve(root, assets.directory);
