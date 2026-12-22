@@ -129,6 +129,7 @@ function assertProtectedStatus(response, label) {
   if (response.status === 301) {
     process.stdout.write(`Observed protected-path redirect: ${JSON.stringify(response.headers)}\\n`);
   }
+  process.stdout.write(`${label}: status=${response.status} headers=${JSON.stringify(response.headers)}\n`);
   assertSecurityHeaders(response);
   if (response.status === 301) {
     const location = response.headers.location;
