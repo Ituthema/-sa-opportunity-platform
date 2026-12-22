@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
-  cpSync,
-  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -56,6 +54,7 @@ function makeFixture({
   runWorkerFirst = ["/admin*", "/api/admin*"],
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), "admin-route-inventory-"));
+  writeFileSync(join(root, "package.json"), JSON.stringify({ type: "module" }));
   mkdirSync(join(root, ".astro"), { recursive: true });
   mkdirSync(join(root, "src/lib/auth"), { recursive: true });
   mkdirSync(join(root, "dist"), { recursive: true });
