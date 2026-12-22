@@ -191,6 +191,10 @@ async function main() {
     assert.equal(lowerCaseMethod.status, 405, "lowercase patch must not bypass the method registry");
     assertSecurityHeaders(lowerCaseMethod);
 
+    const slashUnsupported = await rawRequest(unconfigured.baseUrl, "/admin//", "POST");
+    assert.equal(slashUnsupported.status, 405, "unsupported methods on non-canonical admin paths must not redirect");
+    assertSecurityHeaders(slashUnsupported);
+
     const unknownMethod = await rawRequest(unconfigured.baseUrl, "/admin", "FROB");
     assertMethodOutcome(unknownMethod, 405, "unknown FROB method must be denied if it reaches Worker");
 
@@ -370,6 +374,12 @@ async function main() {
       assertMethodOutcome(unsupported, 405, `configured ${method} /admin must be denied before token verification`);
       if (unsupported.status !== 501) assert.equal(unsupported.headers.allow, "GET, HEAD");
     }
+
+    const configuredSlashUnsupported = await rawRequest(configured.baseUrl, "/admin//", "POST", {
+      "cf-access-jwt-assertion": "not-a-valid-jwt",
+    });
+    assert.equal(configuredSlashUnsupported.status, 405);
+    assertSecurityHeaders(configuredSlashUnsupported);
 
     const configuredHead = await rawRequest(configured.baseUrl, "/admin", "HEAD", {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
