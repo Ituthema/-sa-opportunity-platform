@@ -142,17 +142,19 @@ export function createAdminRequestBoundary({ env, requirePermission }) {
   }
 
   return async function adminRequestBoundary(context, next) {
-    const pathname = context.url?.pathname ?? new URL(context.request.url).pathname;
+    const canonicalPathname = context.url?.pathname ?? new URL(context.request.url).pathname;
+    const rawPathname = new URL(context.request.url).pathname;
     const routePattern = context.routePattern;
     const method = String(context.request.method || "GET").toUpperCase();
-    const protectedByPath = isProtectedAdminPath(pathname);
+    const protectedByPath =
+      isProtectedAdminPath(canonicalPathname) || isProtectedAdminPath(rawPathname);
     const protectedByRoute = isProtectedRoutePattern(routePattern);
 
     if (!protectedByPath && !protectedByRoute) {
       return next();
     }
 
-    const routePath = resolveRegisteredPath(pathname, routePattern);
+    const routePath = resolveRegisteredPath(canonicalPathname, routePattern);
     if (!routePath) return response(404, "Not found", method);
 
     const pathPolicies = ADMIN_ROUTE_POLICIES.filter((policy) => policy.path === routePath);
