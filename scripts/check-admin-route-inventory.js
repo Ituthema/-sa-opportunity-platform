@@ -26,7 +26,10 @@ function isProtectedPattern(value) {
 }
 
 function staticPathCandidates(value) {
-  const initial = `/${String(value).replaceAll("\\", "/").replace(/^\\/+/, "")}`;
+  const raw = String(value).replaceAll(String.fromCharCode(92), "/");
+  let withoutLeadingSlash = raw;
+  while (withoutLeadingSlash.startsWith("/")) withoutLeadingSlash = withoutLeadingSlash.slice(1);
+  const initial = `/${withoutLeadingSlash}`;
   const candidates = new Set();
   let current = initial;
 
@@ -46,12 +49,14 @@ function staticPathCandidates(value) {
 
   candidates.add(current);
   return [...candidates].map((candidate) => {
-    const pathOnly = candidate.split(/[?#]/, 1)[0].replace(/\\*.*$/, "");
+    let pathOnly = candidate.split(/[?#]/, 1)[0];
+    const wildcardIndex = pathOnly.indexOf("*");
+    if (wildcardIndex >= 0) pathOnly = pathOnly.slice(0, wildcardIndex);
     const segments = [];
-    for (const rawSegment of pathOnly.replaceAll("\\", "/").split("/")) {
+    for (const rawSegment of pathOnly.replaceAll(String.fromCharCode(92), "/").split("/")) {
       const segment = rawSegment
         .split(";", 1)[0]
-        .replace(/[\\u0000-\\u001f\\u007f]/g, "")
+        .replaceAll(String.fromCharCode(0), "")
         .replace(/%(?![0-9a-f]{2})[^/]*$/i, "")
         .toLowerCase();
       if (!segment || segment === ".") continue;
