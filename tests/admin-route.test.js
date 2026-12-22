@@ -4,17 +4,27 @@ import {
   createAdminGetHandler,
   createAdminHeadHandler,
 } from "../src/lib/auth/admin-route.js";
-import { markAdminRequestAuthorized } from "../src/lib/auth/admin-request-decision.js";
+import {
+  getAdminRequestDecision,
+  isAdminRequestAuthorized,
+  markAdminRequestAuthorized,
+} from "../src/lib/auth/admin-request-decision.js";
 
 const request = new Request("https://local.example.invalid/admin");
 const authorizedLocals = {};
-markAdminRequestAuthorized(authorizedLocals);
+markAdminRequestAuthorized(authorizedLocals, {
+  kind: "permission",
+  path: "/admin",
+  method: "GET",
+  permission: "admin.dashboard.view",
+});
 
 test("admin GET handler requires the central request-local authorization decision", async () => {
   const handler = createAdminGetHandler();
 
   const denied = await handler({ request, locals: {} });
   assert.equal(denied.status, 503);
+  assert.equal(denied.headers.get("x-admin-route-guard"), null);
   assert.deepEqual(await denied.json(), { error: "Access denied" });
 
   const allowed = await handler({ request, locals: authorizedLocals });
