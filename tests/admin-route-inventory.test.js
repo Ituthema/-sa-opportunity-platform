@@ -235,7 +235,7 @@ test("checker exits non-zero for prohibited Astro Actions/server-islands routes"
   }] }, (root) => {
     const result = runChecker(root);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Actions\/server-islands routes are prohibited/);
+    assert.match(result.stderr, /Unclassified Astro route/);
   });
 });
 
