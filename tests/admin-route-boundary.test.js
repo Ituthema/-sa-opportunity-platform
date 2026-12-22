@@ -23,10 +23,10 @@ function makeContext(path, {
   return { request, url: new URL(request.url), routePattern, locals };
 }
 
-function makeBoundary(authorize = async () => ({ ok: false, status: 503 })) {
+function makeBoundary(authorize = async () => ({ ok: false, status: 503 }), environment = env) {
   let calls = 0;
   const boundary = createAdminRequestBoundary({
-    env,
+    env: environment,
     requirePermission: async (input) => {
       calls += 1;
       return authorize(input);
@@ -187,6 +187,39 @@ test("unconfigured Access and authorization infrastructure failures are generic 
   }
 });
 
+test("missing Worker configuration is passed to the gate unchanged and fails closed", async () => {
+  let received;
+  const { boundary } = makeBoundary(async (input) => {
+    received = input;
+    return { ok: false, status: 503 };
+  }, {});
+  const response = await boundary(
+    makeContext("/admin", { routePattern: "/admin" }),
+    async () => new Response("must not run"),
+  );
+  assert.equal(received.accessConfig.teamDomain, undefined);
+  assert.equal(received.accessConfig.audience, undefined);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "Access denied" });
+  assertProtectedHeaders(response);
+});
+
+test("undefined authorization results and unknown statuses fail closed as 503", async () => {
+  for (const authorize of [
+    async () => undefined,
+    async () => ({ ok: false, status: 418 }),
+  ]) {
+    const { boundary } = makeBoundary(authorize);
+    const response = await boundary(
+      makeContext("/admin", { routePattern: "/admin" }),
+      async () => new Response("must not run"),
+    );
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "Access denied" });
+    assertProtectedHeaders(response);
+  }
+});
+
 test("a verified identity without permission is a generic 403", async () => {
   const { boundary } = makeBoundary(async () => ({ ok: false, status: 403 }));
   const response = await boundary(
@@ -200,7 +233,12 @@ test("a verified identity without permission is a generic 403", async () => {
 test("the central boundary marks locals, authorizes once, and adds headers to handler responses", async () => {
   const { boundary, calls } = makeBoundary(async (input) => {
     assert.equal(input.permission, "admin.dashboard.view");
+    assert.equal(input.request, context.request);
     assert.equal(input.db, env.DB);
+    assert.deepEqual(input.accessConfig, {
+      teamDomain: env.ACCESS_TEAM_DOMAIN,
+      audience: env.ACCESS_AUDIENCE,
+    });
     return { ok: true };
   });
   const context = makeContext("/admin", { routePattern: "/admin" });
