@@ -94,7 +94,7 @@ test("unregistered nested admin paths return 404 before authentication", async (
   const { boundary, calls } = makeBoundary();
   let nextCalls = 0;
   const response = await boundary(
-    makeContext("/admin/unregistered", { routePattern: undefined }),
+    makeContext("/admin/unregistered", { routePattern: null }),
     async () => {
       nextCalls += 1;
       return new Response("must not run");
@@ -214,7 +214,7 @@ test("handler exceptions become generic 503 responses and cannot escape the boun
 test("middleware responses for protected paths include headers even when no route matches", async () => {
   const { boundary } = makeBoundary();
   const response = await boundary(
-    makeContext("/api/admin/not-built", { routePattern: undefined }),
+    makeContext("/api/admin/not-built", { routePattern: null }),
     async () => new Response("must not run"),
   );
   assert.equal(response.status, 404);
