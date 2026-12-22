@@ -40,6 +40,7 @@ function assertProtectedHeaders(response) {
   assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow, noarchive");
   assert.equal(response.headers.get("referrer-policy"), "no-referrer");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("x-admin-route-guard"), "enforced");
 }
 
 test("canonical path classification protects encoded, repeated, case and separator variants", () => {
