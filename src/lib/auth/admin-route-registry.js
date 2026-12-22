@@ -26,9 +26,10 @@ export const PUBLIC_ROUTE_ALLOWLIST = Object.freeze([
 ]);
 
 /**
- * Framework-owned public routes are listed only when the generated route
- * inventory actually contains them. Actions and server islands are not
- * allowlisted: this task does not permit them to implement admin behaviour.
+ * Framework-owned routes are listed only when the generated inventory
+ * contains them. The generic server-islands transport route is classified as
+ * framework-internal; the build checker separately rejects server:defer,
+ * Astro Actions and rewrites anywhere in the admin route dependency graph.
  */
 export const PUBLIC_INTERNAL_ROUTE_ALLOWLIST = Object.freeze([
   "/_image",
