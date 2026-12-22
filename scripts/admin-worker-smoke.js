@@ -177,6 +177,7 @@ async function main() {
       "/admin",
       "/admin/",
       "/admin//",
+      "/admin/.",
       "//admin",
       "/ADMIN",
       "/%61dmin",
@@ -199,9 +200,11 @@ async function main() {
       try {
         result = await rawRequest(unconfigured.baseUrl, path);
       } catch {
-        // Some malformed request targets are rejected by the local HTTP
-        // transport before a Worker Request exists. That is recorded as a
-        // transport limitation, not misrepresented as Worker coverage.
+        process.stdout.write(`Local HTTP transport rejected raw request target before Worker: ${path}\\n`);
+        continue;
+      }
+      if (result.status === 400 && !result.headers["x-admin-route-guard"]) {
+        process.stdout.write(`Local HTTP parser rejected malformed target before Worker: ${path}\\n`);
         continue;
       }
       assertProtectedStatus(result, `raw path ${path}`);
@@ -272,24 +275,87 @@ async function main() {
     assert.equal(unknownBeforeAuthentication.status, 404);
     assertSecurityHeaders(unknownBeforeAuthentication);
 
-    for (const path of [
+    const configuredPathMatrix = [
+      "/admin",
       "/admin/",
+      "/admin//",
+      "/admin/.",
+      "//admin",
       "/ADMIN",
       "/%61dmin",
+      "/%41dmin",
       "/%2561dmin",
+      "/%2541dmin",
+      "/admin%2f",
+      "/admin%5c",
+      "/admin%00",
+      "/admin;x",
+      "/%61dmin%ZZ",
+      "/%61dmin/%FF",
       "/api/admin",
+      "/api/admin/child",
       "/api/%61dmin",
-    ]) {
+    ];
+
+    for (const path of configuredPathMatrix) {
       let result;
       try {
         result = await rawRequest(configured.baseUrl, path, "GET", {
           "cf-access-jwt-assertion": "not-a-valid-jwt",
         });
       } catch {
+        process.stdout.write(`Configured local transport rejected raw request target before Worker: ${path}\\n`);
+        continue;
+      }
+      if (result.status === 400 && !result.headers["x-admin-route-guard"]) {
+        process.stdout.write(`Configured local parser rejected malformed target before Worker: ${path}\\n`);
         continue;
       }
       assertProtectedStatus(result, `configured raw path ${path}`);
       assert.equal(result.body.includes('"workspace":"admin"'), false, path);
+    }
+
+    for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "patch", "FROB"]) {
+      const unsupported = await rawRequest(configured.baseUrl, "/admin", method, {
+        "cf-access-jwt-assertion": "not-a-valid-jwt",
+      });
+      assert.equal(unsupported.status, 405, `configured ${method} /admin must be denied before token verification`);
+      assert.equal(unsupported.headers.allow, "GET, HEAD");
+      assertSecurityHeaders(unsupported);
+    }
+
+    const configuredHead = await rawRequest(configured.baseUrl, "/admin", "HEAD", {
+      "cf-access-jwt-assertion": "not-a-valid-jwt",
+    });
+    assert.equal(configuredHead.status, 401);
+    assert.equal(configuredHead.body, "");
+    assertSecurityHeaders(configuredHead);
+
+    const configuredTraversal = await rawRequest(
+      configured.baseUrl,
+      "/admin/%2e%2e/health",
+      "GET",
+      { "cf-access-jwt-assertion": "not-a-valid-jwt" },
+    );
+    assert.ok([200, 401, 404, 503].includes(configuredTraversal.status));
+    assert.equal(configuredTraversal.body.includes('"workspace":"admin"'), false);
+
+    const configuredSpoofed = await rawRequest(configured.baseUrl, "/admin", "POST", {
+      "cf-access-jwt-assertion": "not-a-valid-jwt",
+      "x-original-url": "/health",
+      "x-forwarded-uri": "/health",
+      "x-forwarded-host": "public.example.invalid",
+      "x-http-method-override": "GET",
+      host: "attacker.example.invalid",
+    });
+    assert.equal(configuredSpoofed.status, 405);
+    assertSecurityHeaders(configuredSpoofed);
+
+    for (const path of ["/administrator", "/api/administrator"]) {
+      const unrelated = await rawRequest(configured.baseUrl, path, "GET", {
+        "cf-access-jwt-assertion": "not-a-valid-jwt",
+      });
+      assert.equal(unrelated.status, 404, `${path} remains outside the admin boundary`);
     }
   } finally {
     if (configured) await stopWorker(configured.child);
