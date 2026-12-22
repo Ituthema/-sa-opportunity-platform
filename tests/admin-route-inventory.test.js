@@ -51,7 +51,7 @@ function makeFixture({
   registry = registrySource,
   manifest = null,
   assets = {},
-  runWorkerFirst = ["/admin*", "/api/admin*"],
+  runWorkerFirst = ["/admin", "/admin/*", "/api/admin", "/api/admin/*"],
   adminRouteSource = 'export function GET() { return new Response("admin"); }',
   middlewareSource = "export const onRequest = async (_context, next) => next();",
 } = {}) {
