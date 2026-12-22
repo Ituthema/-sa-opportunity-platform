@@ -52,7 +52,7 @@ function makeFixture({
   manifest = null,
   assets = {},
   runWorkerFirst = ["/admin*", "/api/admin*"],
-  adminRouteSource = "export function GET() { return new Response(\\\"admin\\\"); }",
+  adminRouteSource = 'export function GET() { return new Response("admin"); }',
   middlewareSource = "export const onRequest = async (_context, next) => next();",
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), "admin-route-inventory-"));
