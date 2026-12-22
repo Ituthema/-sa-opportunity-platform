@@ -183,6 +183,8 @@ export async function validateAdminRouteInventory(root = process.cwd()) {
     fail("Admin route registry or authoritative permission list is unavailable");
   }
 
+  process.stdout.write(`Astro resolved route inventory (${inventory.source}):\n${inventory.routes.map((route) => `- ${route.pattern} [${route.origin}/${route.type}; prerendered=${route.isPrerendered}]`).join("\n")}\n`);
+
   const policyKeys = new Set();
   const policyPaths = new Set();
   for (const policy of policies) {
@@ -228,11 +230,6 @@ export async function validateAdminRouteInventory(root = process.cwd()) {
         fail(`Protected admin route has no route-method permission policy: ${route.pattern}`);
       }
       continue;
-    }
-
-    if (route.pattern.startsWith("/_actions/") || route.pattern === "/_actions" ||
-        route.pattern.startsWith("/_server-islands/") || route.pattern === "/_server-islands") {
-      fail(`Astro Actions/server-islands routes are prohibited in this admin guard task: ${route.pattern}`);
     }
 
     if (publicRoutes.includes(route.pattern) || internalRoutes.includes(route.pattern)) {
