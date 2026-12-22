@@ -32,5 +32,6 @@ export const PUBLIC_ROUTE_ALLOWLIST = Object.freeze([
  */
 export const PUBLIC_INTERNAL_ROUTE_ALLOWLIST = Object.freeze([
   "/_image",
+  "/404",
   "/_server-islands/[name]",
 ]);
