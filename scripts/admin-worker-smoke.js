@@ -143,6 +143,15 @@ async function main() {
     assert.equal(staticApiAdmin.status, 404, "No protected static API asset may be served");
     assertProtectedStatus(staticApiAdmin, "API admin static asset path");
 
+    for (const internalPath of ["/_server-islands/unknown", "/_actions/unknown"]) {
+      const internal = await rawRequest(unconfigured.baseUrl, internalPath);
+      assert.ok(
+        [400, 404, 405].includes(internal.status),
+        `${internalPath} must not expose an unregistered framework action or island`,
+      );
+      assert.equal(internal.body.includes('"workspace":"admin"'), false);
+    }
+
     for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
       const unsupported = await rawRequest(unconfigured.baseUrl, "/admin", method);
       assert.equal(unsupported.status, 405, `${method} /admin must be rejected before auth`);
