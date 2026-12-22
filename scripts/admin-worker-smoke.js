@@ -126,7 +126,7 @@ function assertProtectedStatus(response, label) {
     [301, 308, 401, 403, 404, 405, 503].includes(response.status),
     `${label} must be denied or remain unavailable (received ${response.status})`,
   );
-  if (response.status === 301) {
+  if ([301, 308].includes(response.status)) {
     process.stdout.write(`Observed protected-path redirect: ${JSON.stringify(response.headers)}\\n`);
   }
   process.stdout.write(`${label}: status=${response.status} headers=${JSON.stringify(response.headers)}\n`);
