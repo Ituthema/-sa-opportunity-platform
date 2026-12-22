@@ -131,7 +131,7 @@ function assertProtectedStatus(response, label) {
   }
   process.stdout.write(`${label}: status=${response.status} headers=${JSON.stringify(response.headers)}\n`);
   assertSecurityHeaders(response);
-  if (response.status === 301) {
+  if ([301, 308].includes(response.status)) {
     const location = response.headers.location;
     assert.ok(location, `${label} redirect must include a Location header`);
     const destination = new URL(location, "http://127.0.0.1");
