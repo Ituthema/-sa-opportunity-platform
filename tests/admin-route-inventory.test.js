@@ -225,7 +225,7 @@ test("checker exits non-zero for an unsupported route manifest version", () => {
   });
 });
 
-test("checker exits non-zero for prohibited Astro Actions/server-islands routes", () => {
+test("checker exits non-zero for an unclassified Astro Actions route", () => {
   withFixture({ routes: [...baselineRoutes, {
     pattern: "/_actions/submit",
     entrypoint: "astro:actions",
