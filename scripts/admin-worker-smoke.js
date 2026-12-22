@@ -86,6 +86,7 @@ function assertSecurityHeaders(response) {
   assert.equal(get("x-robots-tag"), "noindex, nofollow, noarchive");
   assert.equal(get("referrer-policy"), "no-referrer");
   assert.equal(get("x-content-type-options"), "nosniff");
+  assert.equal(get("x-admin-route-guard"), "enforced");
 }
 
 function rawRequest(baseUrl, rawPath, method = "GET", headers = {}) {
