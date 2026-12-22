@@ -1,3 +1,5 @@
+import { isAdminRequestAuthorized } from "./admin-request-decision.js";
+
 const RESPONSE_HEADERS = Object.freeze({
   "content-type": "application/json; charset=utf-8",
   "cache-control": "private, no-store",
@@ -6,69 +8,44 @@ const RESPONSE_HEADERS = Object.freeze({
   "x-content-type-options": "nosniff",
 });
 
-const DASHBOARD_PERMISSION = "admin.dashboard.view";
+function denied(status, method) {
+  return new Response(
+    method === "HEAD" ? null : JSON.stringify({ error: "Access denied" }),
+    { status, headers: RESPONSE_HEADERS },
+  );
+}
 
-function denied(status) {
-  // Cloudflare Access supplies its assertion in a provider-specific request
-  // header, not HTTP Authorization: Bearer. Do not advertise a misleading
-  // Bearer challenge for an authentication mechanism this route does not use.
-  return new Response(JSON.stringify({ error: "Access denied" }), {
-    status,
-    headers: RESPONSE_HEADERS,
-  });
+function authenticated(method) {
+  return new Response(
+    method === "HEAD"
+      ? null
+      : JSON.stringify({ workspace: "admin", status: "authenticated" }),
+    { status: 200, headers: RESPONSE_HEADERS },
+  );
 }
 
 /**
- * Build the GET-only admin entry handler around the Worker environment and
- * server-side permission gate. Kept separate from the Astro adapter import
- * so the route contract can be exercised by Node's built-in test runner.
+ * The central middleware is the only component that performs authentication
+ * and D1 authorization. The handler requires the unforgeable request-local
+ * decision marker and fails closed when it is absent.
  *
- * @param {{
- *   env: {
- *     DB?: D1Database,
- *     ACCESS_TEAM_DOMAIN?: string,
- *     ACCESS_AUDIENCE?: string
- *   },
- *   requirePermission: (input: {
- *     request: Request,
- *     db: D1Database | undefined,
- *     accessConfig: { teamDomain?: string, audience?: string },
- *     permission: string
- *   }) => Promise<{ ok: true } | { ok: false, status: 401 | 403 | 503 }>
- * }} input
- * @returns {(context: { request: Request }) => Promise<Response>}
+ * @returns {(context: { locals: object, request: Request }) => Promise<Response>}
  */
-export function createAdminGetHandler({ env, requirePermission }) {
-  return async ({ request }) => {
-    let result;
-    try {
-      result = await requirePermission({
-        request,
-        db: env.DB,
-        accessConfig: {
-          teamDomain: env.ACCESS_TEAM_DOMAIN,
-          audience: env.ACCESS_AUDIENCE,
-        },
-        permission: DASHBOARD_PERMISSION,
-      });
-    } catch {
-      return denied(503);
+export function createAdminGetHandler() {
+  return async ({ locals, request }) => {
+    if (!isAdminRequestAuthorized(locals)) {
+      return denied(503, request?.method ?? "GET");
     }
+    return authenticated("GET");
+  };
+}
 
-    if (!result?.ok) {
-      return denied(
-        result?.status === 401 || result?.status === 403 || result?.status === 503
-          ? result.status
-          : 503,
-      );
+/** HEAD has the same permission as GET and never returns a response body. */
+export function createAdminHeadHandler() {
+  return async ({ locals }) => {
+    if (!isAdminRequestAuthorized(locals)) {
+      return denied(503, "HEAD");
     }
-
-    return new Response(
-      JSON.stringify({
-        workspace: "admin",
-        status: "authenticated",
-      }),
-      { status: 200, headers: RESPONSE_HEADERS },
-    );
+    return authenticated("HEAD");
   };
 }
