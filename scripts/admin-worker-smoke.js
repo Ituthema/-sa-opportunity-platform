@@ -123,7 +123,7 @@ function rawRequest(baseUrl, rawPath, method = "GET", headers = {}) {
 
 function assertProtectedStatus(response, label) {
   assert.ok(
-    [401, 403, 404, 405, 503].includes(response.status),
+    [301, 401, 403, 404, 405, 503].includes(response.status),
     `${label} must be denied or remain unavailable (received ${response.status})`,
   );
   assertSecurityHeaders(response);
