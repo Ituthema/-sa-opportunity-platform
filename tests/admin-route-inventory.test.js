@@ -239,6 +239,28 @@ test("checker exits non-zero for prohibited Astro Actions/server-islands routes"
   });
 });
 
+test("checker explicitly classifies Astro internal 404 and image routes", () => {
+  withFixture({ routes: [...baselineRoutes,
+    {
+      pattern: "/404",
+      entrypoint: "astro:404",
+      origin: "internal",
+      type: "page",
+      isPrerendered: false,
+    },
+    {
+      pattern: "/_image",
+      entrypoint: "astro:image",
+      origin: "internal",
+      type: "endpoint",
+      isPrerendered: false,
+    },
+  ] }, (root) => {
+    const result = runChecker(root);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+  });
+});
+
 test("checker explicitly classifies Astro server-islands infrastructure as internal", () => {
   withFixture({ routes: [...baselineRoutes, {
     pattern: "/_server-islands/[name]",
