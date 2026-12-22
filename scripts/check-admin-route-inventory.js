@@ -1,0 +1,239 @@
+import { readFile, readdir, stat } from "node:fs/promises";
+import { resolve, relative, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+
+function fail(message) {
+  throw new Error(message);
+}
+
+function parseJsonc(value, label) {
+  const withoutLineComments = value.replace(/^\s*\/\/.*$/gm, "");
+  const withoutTrailingCommas = withoutLineComments.replace(/,\s*([}\]])/g, "$1");
+  try {
+    return JSON.parse(withoutTrailingCommas);
+  } catch {
+    fail(`${label} is not valid JSON/JSONC`);
+  }
+}
+
+function isProtectedPattern(value) {
+  return typeof value === "string" && (
+    value === "/admin" ||
+    value.startsWith("/admin/") ||
+    value === "/api/admin" ||
+    value.startsWith("/api/admin/")
+  );
+}
+
+function isProtectedAssetPath(value) {
+  const normalized = `/${String(value).replaceAll("\\", "/").replace(/^\/+/, "")}`;
+  const path = normalized.toLowerCase();
+  return path === "/admin" ||
+    path === "/admin.html" ||
+    path.startsWith("/admin/") ||
+    path === "/api/admin" ||
+    path === "/api/admin.html" ||
+    path.startsWith("/api/admin/");
+}
+
+async function listFiles(directory) {
+  const result = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const fullPath = resolve(directory, entry.name);
+    if (entry.isDirectory()) result.push(...await listFiles(fullPath));
+    else if (entry.isFile()) result.push(fullPath);
+    else fail(`Unsupported filesystem entry in bound assets directory: ${fullPath}`);
+  }
+  return result;
+}
+
+async function validateStaticAssets(root, wranglerConfig) {
+  const assets = wranglerConfig.assets;
+  if (!assets || typeof assets.directory !== "string" || assets.directory.trim() === "") {
+    fail("wrangler.jsonc must declare assets.directory");
+  }
+
+  const workerFirst = assets.run_worker_first;
+  const requiredPatterns = ["/admin*", "/api/admin*"];
+  if (workerFirst !== true && (
+    !Array.isArray(workerFirst) ||
+    !requiredPatterns.every((pattern) => workerFirst.includes(pattern))
+  )) {
+    fail("Workers Static Assets must run the Worker first for /admin* and /api/admin*");
+  }
+
+  const assetsDirectory = resolve(root, assets.directory);
+  const directoryInfo = await stat(assetsDirectory).catch(() => null);
+  if (!directoryInfo?.isDirectory()) {
+    fail(`Configured Static Assets directory does not exist: ${relative(root, assetsDirectory)}`);
+  }
+
+  const files = await listFiles(assetsDirectory);
+  for (const file of files) {
+    const assetPath = relative(assetsDirectory, file).split(sep).join("/");
+    if (isProtectedAssetPath(assetPath)) {
+      fail(`Protected admin static asset emitted into bound assets directory: ${assetPath}`);
+    }
+
+    const basename = assetPath.split("/").at(-1);
+    if (basename === "_redirects") {
+      const contents = await readFile(file, "utf8");
+      for (const [index, line] of contents.split(/\r?\n/).entries()) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) continue;
+        const [source, destination] = trimmed.split(/\s+/);
+        if (isProtectedAssetPath(source) || isProtectedAssetPath(destination)) {
+          fail(`Protected path referenced by _redirects at line ${index + 1}`);
+        }
+      }
+    }
+
+    if (basename === "_headers") {
+      const contents = await readFile(file, "utf8");
+      for (const [index, line] of contents.split(/\r?\n/).entries()) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("/") && isProtectedAssetPath(trimmed.split(/\s+/)[0])) {
+          fail(`Protected path referenced by _headers at line ${index + 1}`);
+        }
+      }
+    }
+  }
+
+  return { assetsDirectory, files };
+}
+
+export async function validateAdminRouteInventory(root = process.cwd()) {
+  const registryPath = resolve(root, "src/lib/auth/admin-route-registry.js");
+  const authorizationPath = resolve(root, "src/lib/auth/admin-authorization.js");
+  const inventoryPath = resolve(root, ".astro/admin-route-inventory.json");
+  const wranglerPath = resolve(root, "wrangler.jsonc");
+
+  const registryUrl = pathToFileURL(registryPath);
+  registryUrl.searchParams.set("inventory-check", String(Date.now()));
+  const authorizationUrl = pathToFileURL(authorizationPath);
+  authorizationUrl.searchParams.set("inventory-check", String(Date.now()));
+
+  const [registry, authorization, inventoryText, wranglerText] = await Promise.all([
+    import(registryUrl.href),
+    import(authorizationUrl.href),
+    readFile(inventoryPath, "utf8"),
+    readFile(wranglerPath, "utf8"),
+  ]);
+
+  const inventory = parseJsonc(inventoryText, "Astro route inventory");
+  const wranglerConfig = parseJsonc(wranglerText, "wrangler.jsonc");
+  if (
+    inventory?.formatVersion !== 1 ||
+    inventory?.source !== "astro:routes:resolved" ||
+    !Array.isArray(inventory.routes) ||
+    inventory.routes.length === 0
+  ) {
+    fail("Astro route inventory is missing, unsupported, or empty");
+  }
+
+  const policies = registry.ADMIN_ROUTE_POLICIES;
+  const publicRoutes = registry.PUBLIC_ROUTE_ALLOWLIST;
+  const internalRoutes = registry.PUBLIC_INTERNAL_ROUTE_ALLOWLIST;
+  const permissions = authorization.ADMIN_PERMISSION_NAMES;
+  if (!Array.isArray(policies) || !Array.isArray(publicRoutes) ||
+      !Array.isArray(internalRoutes) || !Array.isArray(permissions)) {
+    fail("Admin route registry or authoritative permission list is unavailable");
+  }
+
+  const policyKeys = new Set();
+  const policyPaths = new Set();
+  for (const policy of policies) {
+    if (
+      policy?.kind !== "permission" ||
+      !isProtectedPattern(policy.path) ||
+      typeof policy.method !== "string" ||
+      !/^[A-Z]+$/.test(policy.method) ||
+      typeof policy.permission !== "string" ||
+      !permissions.includes(policy.permission)
+    ) {
+      fail(`Invalid admin route policy or unknown permission: ${JSON.stringify(policy)}`);
+    }
+    const key = `${policy.method} ${policy.path}`;
+    if (policyKeys.has(key)) fail(`Conflicting duplicate route-method policy: ${key}`);
+    policyKeys.add(key);
+    policyPaths.add(policy.path);
+  }
+
+  const routePatterns = new Set();
+  for (const route of inventory.routes) {
+    if (
+      !route ||
+      typeof route.pattern !== "string" ||
+      !route.pattern.startsWith("/") ||
+      typeof route.entrypoint !== "string" ||
+      typeof route.origin !== "string" ||
+      typeof route.isPrerendered !== "boolean"
+    ) {
+      fail("Astro route inventory contains an incomplete or unsupported route record");
+    }
+
+    if (routePatterns.has(route.pattern)) {
+      fail(`Duplicate route pattern in Astro inventory: ${route.pattern}`);
+    }
+    routePatterns.add(route.pattern);
+
+    if (isProtectedPattern(route.pattern)) {
+      if (route.isPrerendered) {
+        fail(`Protected admin route must not be prerendered: ${route.pattern}`);
+      }
+      if (!policyPaths.has(route.pattern)) {
+        fail(`Protected admin route has no route-method permission policy: ${route.pattern}`);
+      }
+      continue;
+    }
+
+    if (route.pattern.startsWith("/_actions/") || route.pattern === "/_actions" ||
+        route.pattern.startsWith("/_server-islands/") || route.pattern === "/_server-islands") {
+      fail(`Astro Actions/server-islands routes are prohibited in this admin guard task: ${route.pattern}`);
+    }
+
+    if (publicRoutes.includes(route.pattern) || internalRoutes.includes(route.pattern)) {
+      continue;
+    }
+
+    fail(`Unclassified Astro route; add an explicit reviewed public/admin classification: ${route.pattern}`);
+  }
+
+  for (const policyPath of policyPaths) {
+    if (!routePatterns.has(policyPath)) {
+      fail(`Admin route policy does not correspond to a generated route: ${policyPath}`);
+    }
+  }
+
+  const { assetsDirectory, files } = await validateStaticAssets(root, wranglerConfig);
+  return {
+    routeCount: inventory.routes.length,
+    policyCount: policies.length,
+    assetsDirectory: relative(root, assetsDirectory) || ".",
+    assetFileCount: files.length,
+    manifestSource: inventory.source,
+  };
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  let root = process.cwd();
+  if (args.length > 0) {
+    if (args.length !== 2 || args[0] !== "--root") {
+      fail("Usage: node scripts/check-admin-route-inventory.js [--root <directory>]");
+    }
+    root = resolve(args[1]);
+  }
+
+  const result = await validateAdminRouteInventory(root);
+  process.stdout.write(
+    `Admin route inventory passed: ${result.routeCount} routes, ${result.policyCount} route-method policies; source=${result.manifestSource}; Static Assets=${result.assetsDirectory} (${result.assetFileCount} files).\n`,
+  );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    process.stderr.write(`Admin route inventory failed closed: ${error.message}\n`);
+    process.exitCode = 1;
+  });
+}
