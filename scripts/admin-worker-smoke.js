@@ -127,6 +127,16 @@ function assertProtectedStatus(response, label) {
     `${label} must be denied or remain unavailable (received ${response.status})`,
   );
   assertSecurityHeaders(response);
+  if (response.status === 301) {
+    const location = response.headers.location;
+    assert.ok(location, `${label} redirect must include a Location header`);
+    const destination = new URL(location, "http://127.0.0.1");
+    assert.ok(
+      /^\/(?:api\/)?admin(?:\/|$)/i.test(destination.pathname),
+      `protected-path redirect must remain within the admin namespace: ${location}`,
+    );
+    process.stdout.write(`Guarded canonical redirect observed: ${location}\n`);
+  }
 }
 
 async function main() {
