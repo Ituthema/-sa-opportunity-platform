@@ -179,8 +179,7 @@ async function validateNoAdminFrameworkDispatch(root, inventory) {
   }
 
   const visited = new Set();
-  const importPattern = /(?:from\\s*|import\\s*\\(\\s*)["']([^"']+)["']|import\\s*["']([^"']+)["']/g;
-  const forbiddenPattern = /astro:actions|server:defer|\\brewrite\\s*\\(/;
+  const importPattern = /(?:from\s*|import\s*\(\s*|import\s*)["']([^"']+)["']/g;
 
   while (pending.length > 0) {
     const file = pending.pop();
@@ -190,7 +189,7 @@ async function validateNoAdminFrameworkDispatch(root, inventory) {
     const info = await stat(file).catch(() => null);
     if (!info?.isFile()) fail(`Protected route dependency is missing: ${relative(root, file)}`);
     const source = await readFile(file, "utf8");
-    if (forbiddenPattern.test(source)) {
+    if (source.includes("astro:actions") || source.includes("server:defer") || /rewrite\s*\(/.test(source)) {
       fail(`Astro Actions, server islands and rewrite() are not permitted in admin route dependencies: ${relative(root, file)}`);
     }
 
