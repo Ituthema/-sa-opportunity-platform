@@ -6,6 +6,7 @@ const SECURITY_HEADERS = Object.freeze({
   "x-robots-tag": "noindex, nofollow, noarchive",
   "referrer-policy": "no-referrer",
   "x-content-type-options": "nosniff",
+  "x-admin-route-guard": "enforced",
 });
 
 const RESPONSE_HEADERS = Object.freeze({
