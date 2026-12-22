@@ -226,6 +226,10 @@ async function main() {
     assert.ok([200, 404, 503].includes(traversal.status));
     assert.equal(traversal.body.includes('"workspace":"admin"'), false);
 
+    const apiTraversal = await rawRequest(unconfigured.baseUrl, "/api/admin/%2e%2e/health");
+    assert.ok([404, 503].includes(apiTraversal.status));
+    assert.equal(apiTraversal.body.includes('"workspace":"admin"'), false);
+
     const spoofed = await rawRequest(unconfigured.baseUrl, "/admin", "POST", {
       "x-original-url": "/health",
       "x-forwarded-uri": "/health",
@@ -362,6 +366,27 @@ async function main() {
     );
     assert.ok([200, 401, 404, 503].includes(configuredTraversal.status));
     assert.equal(configuredTraversal.body.includes('"workspace":"admin"'), false);
+
+    const configuredApiTraversal = await rawRequest(
+      configured.baseUrl,
+      "/api/admin/%2e%2e/health",
+      "GET",
+      { "cf-access-jwt-assertion": "not-a-valid-jwt" },
+    );
+    assert.ok([404, 401, 503].includes(configuredApiTraversal.status));
+    assert.equal(configuredApiTraversal.body.includes('"workspace":"admin"'), false);
+
+    for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "patch", "FROB"]) {
+      const unregisteredApiMethod = await rawRequest(unconfigured.baseUrl, "/api/admin", method);
+      assert.equal(unregisteredApiMethod.status, 404, `${method} on unregistered /api/admin remains 404`);
+      assertSecurityHeaders(unregisteredApiMethod);
+
+      const configuredUnregisteredApiMethod = await rawRequest(configured.baseUrl, "/api/admin", method, {
+        "cf-access-jwt-assertion": "not-a-valid-jwt",
+      });
+      assert.equal(configuredUnregisteredApiMethod.status, 404);
+      assertSecurityHeaders(configuredUnregisteredApiMethod);
+    }
 
     const configuredSpoofed = await rawRequest(configured.baseUrl, "/admin", "POST", {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
