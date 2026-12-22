@@ -158,6 +158,18 @@ export function createAdminRequestBoundary({ env, requirePermission }) {
     const pathPolicies = ADMIN_ROUTE_POLICIES.filter((policy) => policy.path === routePath);
     if (pathPolicies.length === 0) return response(404, "Not found", method);
 
+    if (!routePattern) {
+      // A canonical URL alone is not proof that Astro matched the registered
+      // route. Never authenticate or invoke D1 for an unmatched path. Preserve
+      // a method denial for a known route when the router exposes no pattern
+      // for unsupported methods.
+      if (pathPolicies.some((candidate) => candidate.method === method)) {
+        return response(404, "Not found", method);
+      }
+      const allowed = [...new Set(pathPolicies.map((candidate) => candidate.method))].sort();
+      return response(405, "Method not allowed", method, { allow: allowed.join(", ") });
+    }
+
     const policy = pathPolicies.find((candidate) => candidate.method === method);
     if (!policy) {
       const allowed = [...new Set(pathPolicies.map((candidate) => candidate.method))].sort();
