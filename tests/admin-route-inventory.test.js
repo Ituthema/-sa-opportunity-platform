@@ -145,6 +145,14 @@ test("checker exits non-zero for a static file under the protected admin prefix"
   });
 });
 
+test("checker exits non-zero for an encoded static alias of a protected admin path", () => {
+  withFixture({ assets: { "%61dmin/index.html": "<h1>private</h1>" } }, (root) => {
+    const result = runChecker(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Protected admin static asset/);
+  });
+});
+
 test("checker exits non-zero for an unknown permission", () => {
   const registry = registrySource.replaceAll(
     "admin.dashboard.view",
