@@ -48,7 +48,11 @@ function normalizePathCandidate(value) {
   for (const rawSegment of slashPath.split("/")) {
     // Semicolon path parameters must not turn an admin segment into a
     // superficially different public segment.
-    const segment = rawSegment.split(";", 1)[0].toLowerCase();
+    const segment = rawSegment
+      .split(";", 1)[0]
+      .replace(/[\\u0000-\\u001f\\u007f]/g, "")
+      .replace(/%(?![0-9a-f]{2})[^/]*$/i, "")
+      .toLowerCase();
     if (segment === "" || segment === ".") continue;
     if (segment === "..") {
       segments.pop();
