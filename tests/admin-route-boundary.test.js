@@ -66,10 +66,10 @@ test("canonical path classification protects encoded, repeated, case and separat
   }
 });
 
-test("path classification is segment-aware and normalizes traversal before deciding", () => {
+test("path classification is segment-aware and protects encoded traversal before dispatch", () => {
   assert.equal(isProtectedAdminPath("/administrator"), false);
   assert.equal(isProtectedAdminPath("/api/administrator"), false);
-  assert.equal(isProtectedAdminPath("/admin/%2e%2e/health"), false);
+  assert.equal(isProtectedAdminPath("/admin/%2e%2e/health"), true);
   assert.ok(canonicalPathCandidates("/admin/%2e%2e/health").includes("/health"));
   assert.equal(isProtectedAdminPath("/public?next=/admin"), false);
 });
