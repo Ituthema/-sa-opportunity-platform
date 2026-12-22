@@ -116,6 +116,9 @@ function rawRequest(baseUrl, rawPath, method = "GET", headers = {}) {
         body: Buffer.concat(chunks).toString("utf8"),
       }));
     });
+    request.setTimeout(5000, () => {
+      request.destroy(new Error(`Raw Worker request timed out: ${method} ${rawPath}`));
+    });
     request.on("error", reject);
     request.end();
   });
