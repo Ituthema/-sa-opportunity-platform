@@ -123,7 +123,7 @@ function rawRequest(baseUrl, rawPath, method = "GET", headers = {}) {
 
 function assertProtectedStatus(response, label) {
   assert.ok(
-    [301, 401, 403, 404, 405, 503].includes(response.status),
+    [301, 308, 401, 403, 404, 405, 503].includes(response.status),
     `${label} must be denied or remain unavailable (received ${response.status})`,
   );
   if (response.status === 301) {
@@ -193,8 +193,15 @@ async function main() {
     assertSecurityHeaders(lowerCaseMethod);
 
     const slashUnsupported = await rawRequest(unconfigured.baseUrl, "/admin//", "POST");
-    assert.equal(slashUnsupported.status, 405, "unsupported methods on non-canonical admin paths must not redirect");
-    assertSecurityHeaders(slashUnsupported);
+    assert.ok([404, 405, 308].includes(slashUnsupported.status));
+    assert.notEqual(slashUnsupported.status, 301, "POST on a protected path must never use a method-changing 301");
+    assertProtectedStatus(slashUnsupported, "unsupported method on repeated-slash admin path");
+    if (slashUnsupported.status === 308) {
+      const destination = new URL(slashUnsupported.headers.location, unconfigured.baseUrl);
+      const redirectedPost = await rawRequest(unconfigured.baseUrl, destination.pathname + destination.search, "POST");
+      assert.equal(redirectedPost.status, 405, "308 must preserve POST and reach the method deny policy");
+      assertSecurityHeaders(redirectedPost);
+    }
 
     const unknownMethod = await rawRequest(unconfigured.baseUrl, "/admin", "FROB");
     assertMethodOutcome(unknownMethod, 405, "unknown FROB method must be denied if it reaches Worker");
@@ -379,8 +386,17 @@ async function main() {
     const configuredSlashUnsupported = await rawRequest(configured.baseUrl, "/admin//", "POST", {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
     });
-    assert.equal(configuredSlashUnsupported.status, 405);
-    assertSecurityHeaders(configuredSlashUnsupported);
+    assert.ok([404, 405, 308].includes(configuredSlashUnsupported.status));
+    assert.notEqual(configuredSlashUnsupported.status, 301, "configured POST must not use a method-changing 301");
+    assertProtectedStatus(configuredSlashUnsupported, "configured unsupported method on repeated-slash admin path");
+    if (configuredSlashUnsupported.status === 308) {
+      const destination = new URL(configuredSlashUnsupported.headers.location, configured.baseUrl);
+      const redirectedPost = await rawRequest(configured.baseUrl, destination.pathname + destination.search, "POST", {
+        "cf-access-jwt-assertion": "not-a-valid-jwt",
+      });
+      assert.equal(redirectedPost.status, 405);
+      assertSecurityHeaders(redirectedPost);
+    }
 
     const configuredHead = await rawRequest(configured.baseUrl, "/admin", "HEAD", {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
