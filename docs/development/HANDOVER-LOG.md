@@ -1927,3 +1927,48 @@ Cloudflare's current D1 documentation states that Worker-binding `D1Database.bat
 - The test harness uses a temporary directory, copied migration fixtures, a local-only Wrangler config and `remoteBindings: false`; it must not read the repository's persisted .wrangler state or connect to remote D1.
 - No production migration/schema, application route/auth helper, remote D1, Cloudflare Access, secrets, live identity/account, bootstrap/recovery, deployment, billing or paid service has been changed.
 - The methodology report is now present at `docs/security/ADMIN_D1_AUDIT_ATOMICITY_PROOF.md` and records the first CI failure and correction. SQLite engine version is not exposed by the local D1 SQL API and is not inferred. The rerun must inspect substantive assertions on the corrected head; update the proof matrix with actual results, then request Claude's independent exact-head review. Do not merge before exact-head CI and Claude review pass.
+
+
+## 2026-12-22 — ADMIN-ROUTE-DEFAULT-DENY A-1 STOP / ARCHITECTURE HANDOVER
+
+- **Task ID:** `ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION`
+- **Issue:** [#95](https://github.com/Ituthema/-sa-opportunity-platform/issues/95)
+- **Parent:** [#76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76)
+- **PR:** [#97](https://github.com/Ituthema/-sa-opportunity-platform/pull/97) — remains draft.
+- **Implementation owner:** ChatGPT; Project Owner authorised the bounded task on 2026-12-22.
+- **Independent reviewer:** Claude (read-only; architecture review requested).
+- **Base:** `main@85bcebb01482ed7cc179f664047b28bfa8e80400`.
+- **Branch:** `security/admin-route-default-deny`.
+- **Failing runtime implementation head:** `ba4684d7a4e6cd4108fa6c4c879fe4fb1b8e425f`.
+- **Current branch head after coordination-only updates:** `6703aa7cad9bec3d070e83e6690d675ff7655ae6`.
+- **Status:** PAUSED / BLOCKED at A-1. No further runtime changes, merge or deployment.
+
+### Completed before stop
+- Added central default-deny middleware for `/admin` and `/api/admin` with a code-owned route+method permission registry.
+- Exported one authoritative permission-name list; middleware performs the existing Access identity and D1 permission check once.
+- Handlers require a module-private WeakMap-backed, frozen permission decision bound to the exact request locals object.
+- Added whole Astro route inventory through public `astro:routes:resolved` integration hook; negative-control fixtures; static asset scanning; admin dependency graph checks against Astro Actions/server-island/rewrite use.
+- Added Worker-first patterns for admin roots and descendants and set Workers Static Assets `html_handling: none`.
+- Added built-Worker/raw-`node:http` smoke tests for path/method/header spoofing, HEAD, unmatched 404s, static asset paths, public route availability, and configured/unconfigured Access denial.
+- Added framework-internal inventory classifications for `/_server-islands/[name]`, `/_image`, and `/404`; current generated route inventory has six routes and no Astro Actions route.
+- Updated Issue #95, parent Issue #76, task register and assignment ledger. Issue #96 tracks the separate root lockfile/`npm ci` follow-up.
+
+### Verified evidence
+- Astro `7.4.4`, `@astrojs/cloudflare` `14.4.8`, Wrangler `4.161.0`; CI runtime reported Node `v22.23.4`.
+- Public route inventory hook executes. Generated route set: `/_server-islands/[name]`, `/_image`, `/admin`, `/health`, `/`, `/404`.
+- Workers Static Assets directory is `./dist`; Worker entrypoint is `@astrojs/cloudflare/entrypoints/server`.
+- Earlier built-Worker smoke assertions verified matched `GET /admin`, unmatched nested admin 404, static admin paths, HEAD no-body behaviour, standard unsupported methods and lowercase `patch` through the middleware marker.
+- [CI run #411](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51164984182) at `ba4684d` observed raw `POST /admin//` receiving HTTP `308 Location: /admin/` with only `content-length`, `location`, and `content-type`; it lacked `x-admin-route-guard`, `Cache-Control: private, no-store`, and noindex headers. This persisted despite four explicit Worker-first patterns and `html_handling: none`.
+- The response is therefore outside the central middleware response contract. A-19 fails. The exact source (Workers Static Assets, Astro/adapter routing, or local workerd normalization) still needs independent diagnosis.
+
+### Stop decision and next action
+A-13 and A-19 explicitly require stopping if a protected-path redirect is emitted before middleware without the required headers. That condition occurred. Do not add a global Worker-first setting, generated dispatcher, alternate runtime architecture, or billing-impacting configuration without architecture review and separate Project Owner approval. Do not weaken the response contract.
+
+Claude has been asked to independently:
+1. identify the source of the pre-Worker 308 with evidence;
+2. assess a narrowly scoped supported fix;
+3. identify Worker invocation/cost and public static-delivery impacts of any global Worker-first option;
+4. distinguish local workerd evidence from production-edge behaviour; and
+5. recommend whether an architecture/specification amendment is required.
+
+Await Claude's read-only architecture review and Project Owner decision. Preserve all completed work; do not restart the task. Issue #69 remains open. Lifecycle mutations, bootstrap/recovery, migrations, remote D1, Access configuration, secrets, live identities, denial persistence, deployment and billing remain excluded.
