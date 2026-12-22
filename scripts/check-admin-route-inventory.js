@@ -1,5 +1,5 @@
 import { readFile, readdir, stat } from "node:fs/promises";
-import { resolve, relative, sep } from "node:path";
+import { resolve, relative, sep, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 function fail(message) {
@@ -145,6 +145,66 @@ async function validateStaticAssets(root, wranglerConfig) {
   return { assetsDirectory, files };
 }
 
+async function resolveLocalImport(importer, specifier) {
+  if (!specifier.startsWith(".")) return null;
+  const base = resolve(dirname(importer), specifier);
+  const candidates = [
+    base,
+    `${base}.js`,
+    `${base}.ts`,
+    `${base}.mjs`,
+    `${base}.astro`,
+    `${base}.tsx`,
+    `${base}.jsx`,
+    resolve(base, "index.js"),
+    resolve(base, "index.ts"),
+    resolve(base, "index.astro"),
+  ];
+  for (const candidate of candidates) {
+    const info = await stat(candidate).catch(() => null);
+    if (info?.isFile()) return candidate;
+  }
+  fail(`Cannot resolve admin-route local import ${specifier} from ${relative(process.cwd(), importer)}`);
+}
+
+async function validateNoAdminFrameworkDispatch(root, inventory) {
+  const protectedRoutes = inventory.routes.filter((route) => isProtectedPattern(route.pattern));
+  const pending = [resolve(root, "src/middleware.ts")];
+
+  for (const route of protectedRoutes) {
+    if (typeof route.entrypoint !== "string" || route.entrypoint.startsWith("astro:")) {
+      fail(`Protected route has no inspectable project entrypoint: ${route.pattern}`);
+    }
+    pending.push(resolve(root, route.entrypoint));
+  }
+
+  const visited = new Set();
+  const importPattern = /(?:from\\s*|import\\s*\\(\\s*)["']([^"']+)["']|import\\s*["']([^"']+)["']/g;
+  const forbiddenPattern = /astro:actions|server:defer|\\brewrite\\s*\\(/;
+
+  while (pending.length > 0) {
+    const file = pending.pop();
+    if (visited.has(file)) continue;
+    visited.add(file);
+
+    const info = await stat(file).catch(() => null);
+    if (!info?.isFile()) fail(`Protected route dependency is missing: ${relative(root, file)}`);
+    const source = await readFile(file, "utf8");
+    if (forbiddenPattern.test(source)) {
+      fail(`Astro Actions, server islands and rewrite() are not permitted in admin route dependencies: ${relative(root, file)}`);
+    }
+
+    importPattern.lastIndex = 0;
+    for (const match of source.matchAll(importPattern)) {
+      const specifier = match[1] ?? match[2];
+      if (specifier?.startsWith(".")) {
+        const imported = await resolveLocalImport(file, specifier);
+        if (imported) pending.push(imported);
+      }
+    }
+  }
+}
+
 export async function validateAdminRouteInventory(root = process.cwd()) {
   const registryPath = resolve(root, "src/lib/auth/admin-route-registry.js");
   const authorizationPath = resolve(root, "src/lib/auth/admin-authorization.js");
@@ -244,6 +304,8 @@ export async function validateAdminRouteInventory(root = process.cwd()) {
       fail(`Admin route policy does not correspond to a generated route: ${policyPath}`);
     }
   }
+
+  await validateNoAdminFrameworkDispatch(root, inventory);
 
   const { assetsDirectory, files } = await validateStaticAssets(root, wranglerConfig);
   return {
