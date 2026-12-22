@@ -52,11 +52,16 @@ function makeFixture({
   manifest = null,
   assets = {},
   runWorkerFirst = ["/admin*", "/api/admin*"],
+  adminRouteSource = "export function GET() { return new Response(\\\"admin\\\"); }",
+  middlewareSource = "export const onRequest = async (_context, next) => next();",
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), "admin-route-inventory-"));
   writeFileSync(join(root, "package.json"), JSON.stringify({ type: "module" }));
   mkdirSync(join(root, ".astro"), { recursive: true });
   mkdirSync(join(root, "src/lib/auth"), { recursive: true });
+  mkdirSync(join(root, "src/pages/admin"), { recursive: true });
+  writeFileSync(join(root, "src/pages/admin/index.ts"), adminRouteSource);
+  writeFileSync(join(root, "src/middleware.ts"), middlewareSource);
   mkdirSync(join(root, "dist"), { recursive: true });
 
   writeFileSync(join(root, "src/lib/auth/admin-route-registry.js"), registry);
@@ -231,6 +236,49 @@ test("checker exits non-zero for prohibited Astro Actions/server-islands routes"
     const result = runChecker(root);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Actions\/server-islands routes are prohibited/);
+  });
+});
+
+test("checker explicitly classifies Astro server-islands infrastructure as internal", () => {
+  withFixture({ routes: [...baselineRoutes, {
+    pattern: "/_server-islands/[name]",
+    entrypoint: "astro:server-islands",
+    origin: "internal",
+    type: "endpoint",
+    isPrerendered: false,
+  }] }, (root) => {
+    const result = runChecker(root);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+  });
+});
+
+test("checker rejects Astro Actions in the admin route dependency graph", () => {
+  withFixture({
+    adminRouteSource: 'import { actions } from "astro:actions"; export const GET = () => new Response(String(actions));',
+  }, (root) => {
+    const result = runChecker(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /not permitted in admin route dependencies/);
+  });
+});
+
+test("checker rejects server islands in the admin route dependency graph", () => {
+  withFixture({
+    adminRouteSource: '<Component server:defer />',
+  }, (root) => {
+    const result = runChecker(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /not permitted in admin route dependencies/);
+  });
+});
+
+test("checker rejects rewrites in the admin request boundary", () => {
+  withFixture({
+    middlewareSource: 'export const onRequest = (context, next) => context.rewrite("/admin");',
+  }, (root) => {
+    const result = runChecker(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /not permitted in admin route dependencies/);
   });
 });
 
