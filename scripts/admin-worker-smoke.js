@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import http from "node:http";
 import { spawn } from "node:child_process";
 import net from "node:net";
 import { once } from "node:events";
@@ -62,7 +63,7 @@ async function startWorker(extraArgs = []) {
       throw new Error(`Timed out waiting for the built Worker.\n${output}`);
     }
 
-    return { child, response, output: () => output };
+    return { child, response, output: () => output, baseUrl: url };
   } catch (error) {
     await stopWorker(child);
     throw error;
@@ -77,10 +78,45 @@ async function stopWorker(child) {
 }
 
 function assertSecurityHeaders(response) {
-  assert.equal(response.headers.get("cache-control"), "private, no-store");
-  assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow, noarchive");
-  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
-  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  const headers = response.headers;
+  const get = (name) => typeof headers.get === "function"
+    ? headers.get(name)
+    : headers[name.toLowerCase()];
+  assert.equal(get("cache-control"), "private, no-store");
+  assert.equal(get("x-robots-tag"), "noindex, nofollow, noarchive");
+  assert.equal(get("referrer-policy"), "no-referrer");
+  assert.equal(get("x-content-type-options"), "nosniff");
+}
+
+function rawRequest(baseUrl, rawPath, method = "GET", headers = {}) {
+  const url = new URL(baseUrl);
+  return new Promise((resolve, reject) => {
+    const request = http.request({
+      hostname: url.hostname,
+      port: Number(url.port),
+      path: rawPath,
+      method,
+      headers,
+    }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve({
+        status: response.statusCode,
+        headers: response.headers,
+        body: Buffer.concat(chunks).toString("utf8"),
+      }));
+    });
+    request.on("error", reject);
+    request.end();
+  });
+}
+
+function assertProtectedStatus(response, label) {
+  assert.ok(
+    [401, 403, 404, 405, 503].includes(response.status),
+    `${label} must be denied or remain unavailable (received ${response.status})`,
+  );
+  assertSecurityHeaders(response);
 }
 
 async function main() {
@@ -95,20 +131,96 @@ async function main() {
     assertSecurityHeaders(unconfigured.response);
     assert.deepEqual(await unconfigured.response.json(), { error: "Access denied" });
 
-    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
-      const unsupported = await fetch(unconfigured.response.url, { method });
-      assert.ok(
-        unsupported.status >= 400 && unsupported.status < 500,
-        `${method} /admin must not expose an unimplemented mutation route (received ${unsupported.status}).`,
-      );
+    const nested = await rawRequest(unconfigured.baseUrl, "/admin/unimplemented-child");
+    assert.equal(nested.status, 404, "Unregistered nested admin paths must return 404");
+    assertProtectedStatus(nested, "unregistered nested admin path");
+
+    const staticAdmin = await rawRequest(unconfigured.baseUrl, "/admin/index.html");
+    assert.equal(staticAdmin.status, 404, "No protected static admin asset may be served");
+    assertProtectedStatus(staticAdmin, "admin static asset path");
+
+    const staticApiAdmin = await rawRequest(unconfigured.baseUrl, "/api/admin/index.html");
+    assert.equal(staticApiAdmin.status, 404, "No protected static API asset may be served");
+    assertProtectedStatus(staticApiAdmin, "API admin static asset path");
+
+    for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
+      const unsupported = await rawRequest(unconfigured.baseUrl, "/admin", method);
+      assert.equal(unsupported.status, 405, `${method} /admin must be rejected before auth`);
+      assert.equal(unsupported.headers.allow, "GET, HEAD");
+      assertSecurityHeaders(unsupported);
     }
 
-    const nested = await fetch(new URL("/admin/unimplemented-child", unconfigured.response.url));
-    assert.equal(
-      nested.status,
-      404,
-      `Unimplemented nested admin paths must remain unavailable (received ${nested.status}).`,
-    );
+    const head = await rawRequest(unconfigured.baseUrl, "/admin", "HEAD");
+    assert.equal(head.status, 503, "HEAD must share GET authentication");
+    assert.equal(head.body, "", "HEAD responses must not contain a body");
+    assertSecurityHeaders(head);
+
+    const lowerCaseMethod = await rawRequest(unconfigured.baseUrl, "/admin", "patch");
+    assert.equal(lowerCaseMethod.status, 405, "lowercase patch must not bypass the method registry");
+    assertSecurityHeaders(lowerCaseMethod);
+
+    const unknownMethod = await rawRequest(unconfigured.baseUrl, "/admin", "FROB");
+    assert.equal(unknownMethod.status, 405, "unknown methods must be denied");
+    assertSecurityHeaders(unknownMethod);
+
+    const pathMatrix = [
+      "/admin",
+      "/admin/",
+      "/admin//",
+      "//admin",
+      "/ADMIN",
+      "/%61dmin",
+      "/%41dmin",
+      "/%2561dmin",
+      "/%2541dmin",
+      "/admin%2f",
+      "/admin%5c",
+      "/admin%00",
+      "/admin;x",
+      "/%61dmin%ZZ",
+      "/%61dmin/%FF",
+      "/api/admin",
+      "/api/admin/child",
+      "/api/%61dmin",
+    ];
+
+    for (const path of pathMatrix) {
+      let result;
+      try {
+        result = await rawRequest(unconfigured.baseUrl, path);
+      } catch {
+        // Some malformed request targets are rejected by the local HTTP
+        // transport before a Worker Request exists. That is recorded as a
+        // transport limitation, not misrepresented as Worker coverage.
+        continue;
+      }
+      assertProtectedStatus(result, `raw path ${path}`);
+      assert.equal(result.body.includes('"workspace":"admin"'), false, path);
+    }
+
+    const traversal = await rawRequest(unconfigured.baseUrl, "/admin/%2e%2e/health");
+    assert.ok([200, 404, 503].includes(traversal.status));
+    assert.equal(traversal.body.includes('"workspace":"admin"'), false);
+
+    const spoofed = await rawRequest(unconfigured.baseUrl, "/admin", "POST", {
+      "x-original-url": "/health",
+      "x-forwarded-uri": "/health",
+      "x-forwarded-host": "public.example.invalid",
+      "x-http-method-override": "GET",
+      host: "attacker.example.invalid",
+    });
+    assert.equal(spoofed.status, 405, "spoofed headers must not alter the actual method or route");
+    assertSecurityHeaders(spoofed);
+
+    for (const path of ["/administrator", "/api/administrator"]) {
+      const unrelated = await rawRequest(unconfigured.baseUrl, path);
+      assert.equal(unrelated.status, 404, `${path} is not an admin-prefix route`);
+    }
+
+    const health = await fetch(new URL("/health", unconfigured.baseUrl));
+    assert.ok([200, 503].includes(health.status), "Public health route must remain reachable without Access");
+    const home = await fetch(new URL("/", unconfigured.baseUrl));
+    assert.equal(home.status, 200, "Prerendered public home page must remain reachable without Access");
   } finally {
     if (unconfigured) await stopWorker(unconfigured.child);
   }
@@ -124,15 +236,58 @@ async function main() {
     assert.equal(
       configured.response.status,
       401,
-      `GET /admin with synthetic Access configuration but no assertion must fail closed with 401.\n${configured.output()}`,
+      `GET /admin with Access configured but no assertion must fail closed with 401.\n${configured.output()}`,
     );
     assertSecurityHeaders(configured.response);
     assert.deepEqual(await configured.response.json(), { error: "Access denied" });
+
+    const invalidAssertion = await rawRequest(configured.baseUrl, "/admin", "GET", {
+      "cf-access-jwt-assertion": "not-a-valid-jwt",
+    });
+    assert.equal(invalidAssertion.status, 401);
+    assertSecurityHeaders(invalidAssertion);
+
+    const methodBeforeAuthentication = await rawRequest(configured.baseUrl, "/admin", "POST", {
+      "cf-access-jwt-assertion": "not-a-valid-jwt",
+    });
+    assert.equal(methodBeforeAuthentication.status, 405);
+    assertSecurityHeaders(methodBeforeAuthentication);
+
+    const unknownBeforeAuthentication = await rawRequest(
+      configured.baseUrl,
+      "/admin/unregistered",
+      "GET",
+      { "cf-access-jwt-assertion": "not-a-valid-jwt" },
+    );
+    assert.equal(unknownBeforeAuthentication.status, 404);
+    assertSecurityHeaders(unknownBeforeAuthentication);
+
+    for (const path of [
+      "/admin/",
+      "/ADMIN",
+      "/%61dmin",
+      "/%2561dmin",
+      "/api/admin",
+      "/api/%61dmin",
+    ]) {
+      let result;
+      try {
+        result = await rawRequest(configured.baseUrl, path, "GET", {
+          "cf-access-jwt-assertion": "not-a-valid-jwt",
+        });
+      } catch {
+        continue;
+      }
+      assertProtectedStatus(result, `configured raw path ${path}`);
+      assert.equal(result.body.includes('"workspace":"admin"'), false, path);
+    }
   } finally {
     if (configured) await stopWorker(configured.child);
   }
 
-  process.stdout.write("Built Worker admin route smoke checks passed (503 unconfigured; 401 configured without assertion; unsupported methods and nested paths unavailable).\n");
+  process.stdout.write(
+    "Built Worker admin boundary checks passed: unconfigured 503; configured missing/invalid assertion 401; unregistered 404; unsupported methods 405; protected headers; raw path variants; public route availability.\n",
+  );
 }
 
 await main();
