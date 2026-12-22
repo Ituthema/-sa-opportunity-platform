@@ -202,7 +202,7 @@ export function createAdminRequestBoundary({ env, requirePermission }) {
     }
 
     try {
-      markAdminRequestAuthorized(context.locals);
+      markAdminRequestAuthorized(context.locals, policy);
     } catch {
       return response(503, "Access denied", method);
     }
