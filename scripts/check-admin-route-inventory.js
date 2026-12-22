@@ -26,7 +26,7 @@ function isProtectedPattern(value) {
 }
 
 function staticPathCandidates(value) {
-  const initial = `/${String(value).replaceAll("\\\\", "/").replace(/^\\/+/, "")}`;
+  const initial = `/${String(value).replaceAll("\\", "/").replace(/^\\/+/, "")}`;
   const candidates = new Set();
   let current = initial;
 
@@ -48,7 +48,7 @@ function staticPathCandidates(value) {
   return [...candidates].map((candidate) => {
     const pathOnly = candidate.split(/[?#]/, 1)[0].replace(/\\*.*$/, "");
     const segments = [];
-    for (const rawSegment of pathOnly.replaceAll("\\\\", "/").split("/")) {
+    for (const rawSegment of pathOnly.replaceAll("\\", "/").split("/")) {
       const segment = rawSegment
         .split(";", 1)[0]
         .replace(/[\\u0000-\\u001f\\u007f]/g, "")
