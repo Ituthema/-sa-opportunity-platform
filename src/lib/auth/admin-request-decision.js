@@ -1,19 +1,46 @@
 /**
- * Request-local authorization marker.
+ * Request-local authorization decision.
  *
- * A WeakSet binds the decision to the exact Astro locals object. A plain
- * mutable property would be forgeable by downstream route code or accidental
- * object mutation. Only the central middleware should call the marker writer.
+ * The WeakMap is module-private and keyed by the exact Astro locals object.
+ * The stored decision is frozen, cannot be supplied by the browser, and is
+ * never exposed as a mutable locals property.
  */
-const authorizedLocals = new WeakSet();
+const authorizationDecisions = new WeakMap();
 
-export function markAdminRequestAuthorized(locals) {
+export function markAdminRequestAuthorized(locals, policy) {
   if (!locals || typeof locals !== "object") {
     throw new TypeError("Admin authorization requires request locals");
   }
-  authorizedLocals.add(locals);
+  if (
+    policy?.kind !== "permission" ||
+    typeof policy.path !== "string" ||
+    typeof policy.method !== "string" ||
+    typeof policy.permission !== "string"
+  ) {
+    throw new TypeError("Admin authorization requires a registered permission policy");
+  }
+  if (authorizationDecisions.has(locals)) {
+    throw new TypeError("Admin authorization decision is already set for this request");
+  }
+
+  authorizationDecisions.set(locals, Object.freeze({
+    kind: "permission",
+    path: policy.path,
+    method: policy.method,
+    permission: policy.permission,
+  }));
 }
 
-export function isAdminRequestAuthorized(locals) {
-  return Boolean(locals && typeof locals === "object" && authorizedLocals.has(locals));
+export function getAdminRequestDecision(locals) {
+  if (!locals || typeof locals !== "object") return null;
+  return authorizationDecisions.get(locals) ?? null;
+}
+
+export function isAdminRequestAuthorized(locals, expectedPermission) {
+  const decision = getAdminRequestDecision(locals);
+  return Boolean(
+    decision &&
+    decision.kind === "permission" &&
+    (expectedPermission === undefined || decision.permission === expectedPermission),
+  );
 }
