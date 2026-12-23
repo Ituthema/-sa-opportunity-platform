@@ -2,7 +2,6 @@
 - Last reconciled: 2026-12-23 (PR #97 merged; exact-head CI #476 and Claude delta approval verified).
 - Repository: `Ituthema/-sa-opportunity-platform`.
 - Verified target for this reconciliation: `main@88c916392a17e79f187f6f138a72f0cf0da1ca0c` (2026-12-23).
-- Verified target for this reconciliation: `main@85bcebb01482ed7cc179f664047b28bfa8e80400` (2026-12-23; unchanged).
 - This ledger supplements, and does not override, the task register or live GitHub state.
 - **Live-state convention:** current GitHub issue/PR state, branch heads, formal reviews and checks are authoritative for in-flight work. Keep this ledger synchronised; stale ledger snapshots do not override live GitHub state.
 
