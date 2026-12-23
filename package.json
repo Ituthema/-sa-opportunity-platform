@@ -19,13 +19,13 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.8",
-    "astro": "7.4.4",
+    "astro": "7.5.3",
     "jose": "6.2.18"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "typescript": "5.9.3",
-    "wrangler": "4.161.0"
+    "wrangler": "4.177.0"
   },
   "packageManager": "npm@10.9.9"
 }
