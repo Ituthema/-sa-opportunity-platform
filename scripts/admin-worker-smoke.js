@@ -3,6 +3,7 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import net from "node:net";
 import { once } from "node:events";
+import { isProtectedAdminPath } from "../src/lib/auth/admin-path-classifier.js";
 
 const HOST = "127.0.0.1";
 const STARTUP_TIMEOUT_MS = 30_000;
@@ -266,7 +267,12 @@ async function main() {
         process.stdout.write(`Worker-visible path for raw target ${path}: ${workerPath}\\n`);
       }
       assert.equal(typeof workerPath, 'string', `Worker must report its visible path for ${path}`);
-      if (!/^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/i.test(workerPath)) {
+      if (!isProtectedAdminPath(workerPath)) {
+        assert.notEqual(
+          workerPath,
+          path.split("?")[0],
+          `Worker-visible path ${workerPath} should still classify as protected for raw target ${path}`,
+        );
         process.stdout.write(`Local workerd normalized ${path} before Worker to ${workerPath}; original path bytes are not visible at the Worker boundary.\\n`);
         assert.equal(result.body.includes('"workspace":"admin"'), false, path);
         continue;
@@ -412,7 +418,12 @@ async function main() {
         process.stdout.write(`Configured Worker-visible path for raw target ${path}: ${workerPath}\\n`);
       }
       assert.equal(typeof workerPath, 'string', `Worker must report its visible path for ${path}`);
-      if (!/^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/i.test(workerPath)) {
+      if (!isProtectedAdminPath(workerPath)) {
+        assert.notEqual(
+          workerPath,
+          path.split("?")[0],
+          `Configured Worker-visible path ${workerPath} should still classify as protected for raw target ${path}`,
+        );
         process.stdout.write(`Configured local workerd normalized ${path} before Worker to ${workerPath}.\\n`);
         assert.equal(result.body.includes('"workspace":"admin"'), false, path);
         continue;
