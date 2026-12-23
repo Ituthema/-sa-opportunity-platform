@@ -2122,3 +2122,17 @@ No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, 
 - Local workerd normalises literal `/admin/../health` and `/admin\\..\\health` to `/health` before Worker execution. This is recorded as a local transport limitation; no production-edge normalisation claim is made. Issue #69 remains separate.
 - The assignment ledger and task register have been updated. Branch head immediately before this final handover note: `66f94cf8709e0262e0955e79e83eb6daae760799`. This note is coordination-only; no runtime source changes are introduced.
 - **Next:** run CI on the post-handover documentation head. If green, update the Claude code-review request to that exact final PR head (the diff change is documentation-only) and await Claude's verdict. Keep PR #97 draft and unmerged. No deployment.
+
+
+## 2026-12-23 — CI reproducible install implementation handover
+
+- **Task:** `CI-REPRODUCIBLE-INSTALL`; Issue #96; PR #101.
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only.
+- **Base:** `main@71b2296dd5525b9ec983796554812f882b2986b8`.
+- **Branch:** `ci/reproducible-npm-install`.
+- **Bootstrap head:** `d9274a1c3f03531e40e15a254c41f02f57f04607`.
+- **Bootstrap CI:** [#51303833462](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51303833462) succeeded. The workflow generated and committed the genuine root `package-lock.json`, then completed the full application and local D1 validation.
+- **Final implementation changes now committed to the branch:** `package.json` declares `packageManager: npm@10.9.9`; `.github/workflows/ci.yml` restores `contents: read`, asserts npm `10.9.9`, and runs `npm ci --no-audit --no-fund`. Both temporary artifact-export and branch-push steps have been removed.
+- **Latest known implementation commit:** `f521df47773a221540fe0bebdfdda5939641bdb5` (recheck live PR head; coordination updates may add later commits).
+- **Remaining acceptance work:** run final CI on exact head; demonstrate clean checkout installation and a negative manifest/lockfile mismatch test; inspect lockfile diff and dependency graph for unintended churn; obtain Claude's independent approval of the exact final head; then merge only if all gates pass.
+- **No deployment, remote D1, Cloudflare configuration, secrets, live identity operations, billing or paid services.**

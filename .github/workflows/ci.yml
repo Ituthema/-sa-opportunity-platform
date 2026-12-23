@@ -24,8 +24,36 @@ jobs:
         with:
           node-version: "22.23.4"
 
+      - name: Verify npm version
+        run: test "$(npm --version)" = "10.9.9"
+
       - name: Install pinned dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify npm ci rejects a manifest-lockfile mismatch
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          cp package.json package-lock.json "$temp_dir/"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const path = process.argv[1];
+            const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
+            pkg.dependencies.astro = "7.4.5";
+            fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + "\n");
+          ' "$temp_dir/package.json"
+          if npm ci --prefix "$temp_dir" --ignore-scripts --no-audit --no-fund >"$temp_dir/npm-ci.log" 2>&1; then
+            echo "npm ci unexpectedly accepted a manifest/lockfile mismatch"
+            exit 1
+          fi
+          if ! grep -Eq "Missing: astro@7\\.4\\.5 from lock file|Invalid: lock file's astro@7\\.4\\.4 does not satisfy astro@7\\.4\\.5" "$temp_dir/npm-ci.log"; then
+            cat "$temp_dir/npm-ci.log"
+            echo "npm ci failed for a reason other than the expected lockfile mismatch"
+            exit 1
+          fi
+          echo "npm ci correctly rejected the manifest/lockfile mismatch"
 
       - name: Run application and database validation
         run: npm run validate
