@@ -1,12 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sa-opportunity-platform",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./src/worker.js",
   "compatibility_date": "2026-11-14",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/admin*",
+      "/api/admin*"
+    ]
   },
   "workers_dev": false,
   "preview_urls": false,

@@ -1,13 +1,18 @@
 # Admin Account Lifecycle and Permission Enforcement — Security Design
 
 - **Task:** `ADMIN-ACCOUNT-AND-ROLE-ENFORCEMENT` ([Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76))
-- **Phase:** Design and route-control specification only.
-- **Status:** Proposed design; not implementation-authorised.
+- **Phase:** Bounded admin route-control implementation authorised; account lifecycle design remains unimplemented.
+- **Status:** Default-deny route guard is being implemented under Issue #95. Account lifecycle mutations, provisioning, bootstrap and recovery remain unauthorised.
 - **Baseline:** `main@9feee98bfe48de3a6efe2931ea231e73a56f4ad0` (after design-only PR #91 merge, 2026-12-20).
 - **Prior design:** PR #91 merged at `9feee98bfe48de3a6efe2931ea231e73a56f4ad0`; Claude's exact-head review findings F-1 to F-5 are addressed in this revision.
 - **Implementation owner:** ChatGPT (design phase).
 - **Independent reviewer:** Claude (read-only; exact-head review required).
 - **Approval:** Project Owner authorised proceeding to the next development step in the project conversation on 2026-12-20. This is treated as authority to prepare this design proposal only, not authority to implement account mutations, bootstrap, recovery, infrastructure or live operations.
+
+- **Subsequent bounded approval (2026-12-22):** after Claude's independent APPROVE of the amended Issue #95 specification, the Project Owner separately authorised ChatGPT to implement only the default-deny route boundary, route+method registry, whole-manifest inventory, static-asset guard, protected response semantics and tests defined in Issue #95. This does **not** authorise any account lifecycle mutation, provisioning, bootstrap/recovery, D1 schema/migration, remote operation, Cloudflare Access configuration, secret/live identity operation, denial-event persistence or deployment. Claude remains the independent read-only reviewer.
+- **Implementation task:** [Issue #95](https://github.com/Ituthema/-sa-opportunity-platform/issues/95), branch `security/admin-route-default-deny`, base `85bcebb01482ed7cc179f664047b28bfa8e80400`.
+- **First verification gate:** A-1 must prove middleware coverage for matched routes and protected-prefix unmatched 404s using the pinned Astro/Cloudflare adapter build. If coverage is insufficient, stop and return for architecture review; do not invent an alternative dispatcher in this task.
+- **Reproducible dependency installation:** tracked separately in [Issue #96](https://github.com/Ituthema/-sa-opportunity-platform/issues/96); outside Issue #95 scope.
 
 ## 1. Executive design decision
 

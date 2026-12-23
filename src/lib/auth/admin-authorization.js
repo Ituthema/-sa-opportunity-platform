@@ -44,6 +44,8 @@ const ROLE_PERMISSIONS = Object.freeze({
   ]),
 });
 
+export const ADMIN_PERMISSION_NAMES = Object.freeze([...new Set(Object.values(ROLE_PERMISSIONS).flat())].sort());
+
 const VALID_ROLES = new Set(Object.keys(ROLE_PERMISSIONS));
 
 /**

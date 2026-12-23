@@ -1927,3 +1927,198 @@ Cloudflare's current D1 documentation states that Worker-binding `D1Database.bat
 - The test harness uses a temporary directory, copied migration fixtures, a local-only Wrangler config and `remoteBindings: false`; it must not read the repository's persisted .wrangler state or connect to remote D1.
 - No production migration/schema, application route/auth helper, remote D1, Cloudflare Access, secrets, live identity/account, bootstrap/recovery, deployment, billing or paid service has been changed.
 - The methodology report is now present at `docs/security/ADMIN_D1_AUDIT_ATOMICITY_PROOF.md` and records the first CI failure and correction. SQLite engine version is not exposed by the local D1 SQL API and is not inferred. The rerun must inspect substantive assertions on the corrected head; update the proof matrix with actual results, then request Claude's independent exact-head review. Do not merge before exact-head CI and Claude review pass.
+
+
+## 2026-12-22 — ADMIN-ROUTE-DEFAULT-DENY A-1 STOP / ARCHITECTURE HANDOVER
+
+- **Task ID:** `ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION`
+- **Issue:** [#95](https://github.com/Ituthema/-sa-opportunity-platform/issues/95)
+- **Parent:** [#76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76)
+- **PR:** [#97](https://github.com/Ituthema/-sa-opportunity-platform/pull/97) — remains draft.
+- **Implementation owner:** ChatGPT; Project Owner authorised the bounded task on 2026-12-22.
+- **Independent reviewer:** Claude (read-only; architecture review requested).
+- **Base:** `main@85bcebb01482ed7cc179f664047b28bfa8e80400`.
+- **Branch:** `security/admin-route-default-deny`.
+- **Failing runtime implementation head:** `ba4684d7a4e6cd4108fa6c4c879fe4fb1b8e425f`.
+- **Current branch head after coordination-only updates:** `6703aa7cad9bec3d070e83e6690d675ff7655ae6`.
+- **Status:** PAUSED / BLOCKED at A-1. No further runtime changes, merge or deployment.
+
+### Completed before stop
+- Added central default-deny middleware for `/admin` and `/api/admin` with a code-owned route+method permission registry.
+- Exported one authoritative permission-name list; middleware performs the existing Access identity and D1 permission check once.
+- Handlers require a module-private WeakMap-backed, frozen permission decision bound to the exact request locals object.
+- Added whole Astro route inventory through public `astro:routes:resolved` integration hook; negative-control fixtures; static asset scanning; admin dependency graph checks against Astro Actions/server-island/rewrite use.
+- Added Worker-first patterns for admin roots and descendants and set Workers Static Assets `html_handling: none`.
+- Added built-Worker/raw-`node:http` smoke tests for path/method/header spoofing, HEAD, unmatched 404s, static asset paths, public route availability, and configured/unconfigured Access denial.
+- Added framework-internal inventory classifications for `/_server-islands/[name]`, `/_image`, and `/404`; current generated route inventory has six routes and no Astro Actions route.
+- Updated Issue #95, parent Issue #76, task register and assignment ledger. Issue #96 tracks the separate root lockfile/`npm ci` follow-up.
+
+### Verified evidence
+- Astro `7.4.4`, `@astrojs/cloudflare` `14.4.8`, Wrangler `4.161.0`; CI runtime reported Node `v22.23.4`.
+- Public route inventory hook executes. Generated route set: `/_server-islands/[name]`, `/_image`, `/admin`, `/health`, `/`, `/404`.
+- Workers Static Assets directory is `./dist`; Worker entrypoint is `@astrojs/cloudflare/entrypoints/server`.
+- Earlier built-Worker smoke assertions verified matched `GET /admin`, unmatched nested admin 404, static admin paths, HEAD no-body behaviour, standard unsupported methods and lowercase `patch` through the middleware marker.
+- [CI run #411](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51164984182) at `ba4684d` observed raw `POST /admin//` receiving HTTP `308 Location: /admin/` with only `content-length`, `location`, and `content-type`; it lacked `x-admin-route-guard`, `Cache-Control: private, no-store`, and noindex headers. This persisted despite four explicit Worker-first patterns and `html_handling: none`.
+- The response is therefore outside the central middleware response contract. A-19 fails. The exact source (Workers Static Assets, Astro/adapter routing, or local workerd normalization) still needs independent diagnosis.
+
+### Stop decision and next action
+A-13 and A-19 explicitly require stopping if a protected-path redirect is emitted before middleware without the required headers. That condition occurred. Do not add a global Worker-first setting, generated dispatcher, alternate runtime architecture, or billing-impacting configuration without architecture review and separate Project Owner approval. Do not weaken the response contract.
+
+Claude has been asked to independently:
+1. identify the source of the pre-Worker 308 with evidence;
+2. assess a narrowly scoped supported fix;
+3. identify Worker invocation/cost and public static-delivery impacts of any global Worker-first option;
+4. distinguish local workerd evidence from production-edge behaviour; and
+5. recommend whether an architecture/specification amendment is required.
+
+Await Claude's read-only architecture review and Project Owner decision. Preserve all completed work; do not restart the task. Issue #69 remains open. Lifecycle mutations, bootstrap/recovery, migrations, remote D1, Access configuration, secrets, live identities, denial persistence, deployment and billing remain excluded.
+
+
+## 2026-12-22 — OWNER-APPROVED OUTER WORKER ARCHITECTURE / EXACT-VERSION SOURCE CHECK
+
+- **Task:** ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION; [Issue #95](https://github.com/Ituthema/-sa-opportunity-platform/issues/95), parent [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76), [draft PR #97](https://github.com/Ituthema/-sa-opportunity-platform/pull/97).
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (read-only; amended-spec approval pending).
+- **Branch:** `security/admin-route-default-deny`. **Base:** `85bcebb01482ed7cc179f664047b28bfa8e80400`. **Branch head before these coordination-only updates:** `7df456fd10afec01387a4394de9304fec75911c5`.
+- **Owner decision:** The Project Owner approved replacing the middleware-only boundary with a thin outer Worker guard, subject to exact-version compatibility and Claude's independent approval of the amended specification. Recorded in Issue #95 comment [#7969214600](https://github.com/Ituthema/-sa-opportunity-platform/issues/95#issuecomment-7969214600), PR #97 comment [#7969215460](https://github.com/Ituthema/-sa-opportunity-platform/pull/97#issuecomment-7969215460), and parent Issue #76 comment [#7969216415](https://github.com/Ituthema/-sa-opportunity-platform/issues/76#issuecomment-7969216415).
+- **Specification amendment:** Issue #95 now supersedes middleware-only A-1/A-6/A-13/A-19 assumptions. The outer Worker must classify protected raw request targets before Astro; only exact currently registered admin path forms pass through; no duplicate JWT/D1 authorization; protected adapter redirects or unmarked/missing-header responses are replaced with a generic fail-closed response. Explicit admin Worker-first patterns remain; no global Worker-first. Mandatory `html_handling: none` is removed subject to unchanged public static delivery.
+
+### Exact-version upstream source evidence (read-only)
+- Adapter release tag `@astrojs/cloudflare@14.4.8` package metadata declares version 14.4.8 and exports `./handler` to `./dist/utils/handler.js`: [package.json](https://github.com/withastro/astro/blob/%40astrojs%2Fcloudflare%4014.4.8/packages/integrations/cloudflare/package.json).
+- The exported handler has signature `handle(request: Request, env: Env, context: ExecutionContext): Promise<CfResponse>`: [handler.ts](https://github.com/withastro/astro/blob/%40astrojs%2Fcloudflare%4014.4.8/packages/integrations/cloudflare/src/utils/handler.ts). The stock adapter entrypoint delegates `fetch` to it: [server.ts](https://github.com/withastro/astro/blob/%40astrojs%2Fcloudflare%4014.4.8/packages/integrations/cloudflare/src/entrypoints/server.ts).
+- Astro release tag `astro@7.4.4` confirms request order: invalid-encoding rejection, trailing-slash handling, not-found handling, then render/middleware: [routing handler](https://github.com/withastro/astro/blob/astro%407.4.4/packages/astro/src/core/routing/handler.ts). The [trailing-slash handler](https://github.com/withastro/astro/blob/astro%407.4.4/packages/astro/src/core/routing/trailing-slash-handler.ts) collapses duplicate trailing slashes and emits 301 for GET / 308 for other methods before middleware. The [origin-check middleware](https://github.com/withastro/astro/blob/astro%407.4.4/packages/astro/src/core/app/origin-check.ts) is part of the later middleware stage.
+- The current project route inventory contains only `GET /admin` as an application admin route. Therefore only `/admin` and `/admin/` may pass through to Astro, subject to the route/method registry. `/api/admin` and descendants currently have no registered handler and must be denied by the outer guard.
+- Source verification is against exact upstream release tags and the project's declared exact dependency versions. It does not replace repository CI build/typecheck against the actual dependency graph or effective generated Wrangler config.
+
+### Current gate / next action
+- [Source compatibility evidence is recorded in Issue #95 comment #7969263702](https://github.com/Ituthema/-sa-opportunity-platform/issues/95#issuecomment-7969263702).
+- **No runtime code/config changes were made after the A-1 stop.** PR #97 remains draft. Do not resume implementation until Claude independently reviews and approves the amended Issue #95 specification. After that, create the custom Worker entrypoint using only the verified public handler export, run exact-head CI, and verify public static delivery remains unchanged.
+- Required tests: wrapper stub adapter responses 308 / valid guarded 403 / unmarked response; raw protected request-target matrix; cross-origin form POST probes for /admin and /api/admin; public route/static asset regression; effective generated Wrangler config and asset binding.
+- Production-edge URL normalisation remains separately gated by Issue #69. No deployment, remote D1, Access configuration, secrets, lifecycle mutations, denial-event persistence, billing or paid services are authorised.
+
+
+**A-20 clarification added after source inspection:** the outer guard must classify the Worker-visible path component from the original `request.url` string before project code applies `new URL(...).pathname` or other canonicalisation. Tests include percent-encoded dot segments and must log the exact path string visible inside the Worker. This does not claim access to bytes already normalised by Cloudflare's production edge; Issue #69 remains the separate gate. See Issue #95 A-20 and the updated Claude review request comment #7969291105.
+
+
+## 2026-12-23 — CLAUDE APPROVES AMENDED SPECIFICATION A-20 TO A-23; BUILT-WORKER IDENTITY PROOF IS NEXT
+
+- **Task:** `ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION`; [Issue #95](https://github.com/Ituthema/-sa-opportunity-platform/issues/95), parent [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76), [draft PR #97](https://github.com/Ituthema/-sa-opportunity-platform/pull/97).
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only. Claude's review text is authored by Claude and relayed by ChatGPT; it is not a formal GitHub review submission from Claude's account.
+- **Base:** `main@85bcebb01482ed7cc179f664047b28bfa8e80400` (rechecked 2026-12-23; unchanged).
+- **Branch:** `security/admin-route-default-deny`. **Branch head before coordination reconciliation:** `caeceae2686b955c11949c860c01b006448a83ba`. Coordination-only commits: task register `096ad297756d62232afa703e468e26fc43c8bc32`; assignment ledger `c767e647f2af4a230b310ec4d65b509c1b774805`. PR #97 remains open and draft.
+- **Claude specification verdict:** **APPROVE DELTA**. Claude approved A-20 through A-23, including B-4. Review was read-only; Claude ran no builds or tests. The approval applies to the specification only, not PR #97 code, merge or deployment.
+- **Review relay:** [Issue #95 B-4 review relay](https://github.com/Ituthema/-sa-opportunity-platform/issues/95#issuecomment-7985156326); [focused B-4 review request](https://github.com/Ituthema/-sa-opportunity-platform/issues/95#issuecomment-7985158332). The APPROVE DELTA response has been received in the project conversation; it must be relayed to GitHub with accurate Claude authorship/ChatGPT messenger attribution after checking for duplicates.
+
+### Current approved architecture and evidence contract
+
+- A thin outer Worker guard classifies the Worker-visible raw path before Astro. Only exact `/admin` and `/admin/` GET/HEAD pass through; unsupported methods on those exact paths receive outer 405 with `Allow: GET, HEAD`. Other protected raw paths, including `/api/admin` and ambiguous forms, receive generic 404.
+- Astro middleware remains the only JWT, active-account, role and D1 authorization point. The outer wrapper performs no duplicate authentication/authorization.
+- Private request-bound evidence must be recorded for every final protected middleware response, allowed or denied, immediately before return, and after downstream handler completion where applicable. Evidence includes `allowed`/`denied` and the exact final status. The wrapper requires evidence for the exact Request and matching status; 2xx requires `allowed`. Valid 401, 403 and unconfigured-Access 503 denials pass through with matching `denied` evidence. A 2xx with `denied`, forged response header without private evidence, absent/mismatched evidence, missing headers, redirects or adapter exceptions become generic 503.
+- Claude's non-blocking recommendation: record a 503 caused by a handler exception as `denied`, so it cannot be confused with an allowed outcome. Incorporate this in implementation/tests.
+- Outer-generated HEAD responses must be bodyless. Outer-generated unregistered protected-path responses use generic 404 with private/no-store and noindex headers.
+- Keep the prior stop condition: first prove in the built Worker that the exact Request object is preserved and that outer Worker and Astro middleware share the same module instance for the private evidence channel. If either cannot be proven, stop. No response-header, global mutable flag, URL-only key or unbound-boolean fallback. An ExecutionContext candidate (including `locals.cfContext`) may be investigated only if Request identity fails, and requires concrete CI evidence plus a new independent review before use.
+- Retain explicit Worker-first admin patterns; no global Worker-first. Do not require `html_handling: none`; prove public static delivery remains unchanged.
+- Local workerd cannot establish production Cloudflare edge URL normalisation; Issue #69 remains the separate production-edge gate.
+
+### Next sequence — do not skip
+
+1. Confirm the live task register, assignment ledger, branch head, open PRs, current main SHA and outstanding CI before implementation. This handover is not a substitute for live state.
+2. Implement only the smallest built-Worker probe needed to prove exact Request identity and shared module-instance behaviour for the private evidence channel. This is within the previously Owner-authorised bounded route-guard task, now that Claude has approved the specification. Do not implement broader runtime changes until this proof succeeds.
+3. If the probe fails or cannot establish both properties, stop and return with the actual evidence. Do not silently switch to ExecutionContext or another weaker mechanism.
+4. If proof succeeds, implement the approved path classifier, outer method/route boundary, middleware final-response evidence, adapter containment and required tests. Include the non-blocking handler-exception `denied` evidence rule.
+5. Obtain green CI on the exact final PR head, including build/typecheck, generated Wrangler config, raw Worker path matrix, request-identity/module-sharing proof, response evidence/status tests, public routes/assets regression and bodyless HEAD checks.
+6. Send Claude the exact final commit SHA and diff for independent code review. Resolve blocking findings and rerun affected checks on the final head before any merge decision.
+7. PR #97 remains draft and must not be merged before exact-head Claude code review and all required CI checks are green. No deployment.
+
+### Scope and exclusions remain unchanged
+
+No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration, deployment, billing or paid services. Issue #96 reproducible npm installation remains a separate task.
+
+
+## 2026-12-23 — Outer Worker implementation update / proof and CI reconciliation
+
+- **Task:** `ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION`; [Issue #95](https://github.com/Ituthema/-sa-opportunity-platform/issues/95), parent [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76), [draft PR #97](https://github.com/Ituthema/-sa-opportunity-platform/pull/97).
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only. Claude approved specification A-20–A-23 including B-4; code review has not yet been requested or approved.
+- **Base:** `main@85bcebb01482ed7cc179f664047b28bfa8e80400`, rechecked unchanged.
+- **Branch:** `security/admin-route-default-deny`. **Head at this reconciliation:** `380a3958fd66c65b8755465418f4df98947b42be`. PR #97 remains open and draft.
+
+### Built-Worker request identity proof
+
+- CI run [#429](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51286342873) reached the repeated-slash smoke case after the configured `/admin` request returned the test-only `x-admin-request-identity-probe: passed` diagnostic. That diagnostic is emitted only after the outer Worker retrieves private WeakMap evidence using the exact Request and probe token. This is positive evidence that the built Worker wrapper and Astro middleware share the same module instance and Request identity for that tested path.
+- Run #429 did **not** pass overall. It failed later because raw `POST /admin//` received an unguarded 308 without the required protected response headers. The exact Request proof must not be confused with completion of the broader boundary verification.
+
+### Subsequent CI findings and corrections
+
+- CI run [#448](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51288138712), head `fdd9cfaf3500f4838f079fcc7b0e71f0389626a1`, failed during Astro typecheck because two malformed escaped-slash regex literals in `scripts/admin-worker-smoke.js` generated parser errors. The regex literals were corrected in subsequent branch commits.
+- CI run [#453](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51288433581), head `2a5a0095752c890c5d21bb9d1782858728532cc6`, passed typecheck/build and 226 of 228 tests, but two wrapper tests failed because they were mistakenly placed in `tests/admin-route-boundary.test.js` and referenced an undefined `invoke` helper. Those tests were moved into `tests/admin-worker-wrapper.test.js` in subsequent commits.
+- CI run [#456](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51288627505), head `b038849db9d7ad84aca12c7ada5d0791cd77c021`, likewise failed those two tests. The current branch head `380a3958fd66c65b8755465418f4df98947b42be` contains the corrected test placement.
+- To make the outer Worker intercept ambiguous admin-prefix requests before Static Assets, the selective `run_worker_first` patterns were broadened from `/admin`, `/admin/*`, `/api/admin`, `/api/admin/*` to `/admin*` and `/api/admin*`. This does not classify lookalikes as protected: the outer classifier still passes `/administrator` and `/api/administrator` through unchanged. The raw repeated-slash smoke test now requires the Worker-visible-path diagnostic rather than silently accepting a response that bypasses the Worker.
+- The broad patterns are selective, not global Worker-first. CI must verify repeated-slash handling and unchanged public lookalike/static delivery before acceptance.
+
+### Current status and next gates
+
+1. The initial exact Request/shared-module proof is positive, but the repeated-slash protected request path still needs exact-head built-Worker verification.
+2. CI run #456 applies to a pre-fix head and is not evidence for current head `380a395...`. A fresh successful CI run on the final head is required.
+3. Review the final CI logs for typecheck, all tests, local migrations, build, route inventory, generated Wrangler configuration, raw request-target matrix, configured/unconfigured Access denials, and public routes/assets.
+4. Once CI is green on the exact final head, send that exact SHA and diff to Claude for independent code review. Do not request or claim approval on an earlier head.
+5. PR #97 remains draft and unmerged pending those gates.
+
+### Scope boundary
+
+No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration (Issue #69), deployment, billing or paid services. Issue #96 reproducible npm installation remains separate.
+
+
+## 2026-12-23 — Current implementation verification and exact-head handover
+
+**This entry supersedes earlier status entries that describe the request-identity proof or repeated-slash guard as pending.**
+
+- **Task:** `ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION`; Issue #95; parent Issue #76; draft PR #97.
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only. Claude's amended specification approval A-20 through A-23, including B-4, is recorded in Issue #95. Claude has not yet reviewed the final code diff.
+- **Base:** `main@85bcebb01482ed7cc179f664047b28bfa8e80400`, rechecked unchanged.
+- **Branch:** `security/admin-route-default-deny`. **Last code commit with green CI:** `290a84cdc4e0b665e6192db5155cdbe22167fdf0`. Coordination-only documentation commits followed; branch head immediately before this handover update is `9567cffa998457ae25679322f2499ea09c7c27f3`.
+
+### Implementation completed within approved scope
+
+- Added custom outer Worker entrypoint using the exact-version public `@astrojs/cloudflare/handler` API. Wrangler `main` points to `src/worker.js`.
+- Added a conservative raw-path classifier that checks every percent-decoding, separator-normalisation and dot-segment resolution stage. Segment boundaries preserve `/administrator` and `/api/administrator` as non-protected lookalikes.
+- Outer Worker admits only exact `/admin` and `/admin/` GET/HEAD requests to Astro. Other methods receive generic 405 with `Allow: GET, HEAD`; all other protected raw paths, including `/api/admin`, receive generic 404 before adapter invocation.
+- Private module-scoped WeakMap evidence is request-bound. Middleware records the final allowed/denied outcome and exact status after downstream handler completion. Handler exceptions converted to 503 are recorded as `denied`. The outer Worker checks exact Request evidence, status equality, outcome/status consistency, required headers and redirect absence. A response header is not proof.
+- Adapter exceptions, redirects, missing evidence, status mismatches, inconsistent outcomes and missing protected headers become generic 503. Outer-generated 404/405/503 responses include private/no-store and noindex headers; HEAD responses have no body.
+- `html_handling: none` and its checker requirement were removed. Selective Worker-first patterns are `/admin*` and `/api/admin*`; global Worker-first is explicitly prohibited. The checker and fixture tests enforce this.
+- Added wrapper tests for 401/403/503 denials, valid guarded 200/503, 200 marked denied, forged headers, exact Request identity, status mismatch, missing headers, redirects, exceptions, 404/405, HEAD and unchanged non-protected pass-through.
+
+### Exact CI evidence
+
+**CI run [#439](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51290220404) — SUCCESS on code head `290a84cdc4e0b665e6192db5155cdbe22167fdf0`.**
+
+- 231 tests passed; 0 failed.
+- Astro check/typecheck: 0 errors.
+- Astro build completed.
+- Route inventory: 6 routes, 2 route-method policies; source `astro:routes:resolved`; Static Assets `dist` (16 files).
+- Built-Worker smoke checks passed: configured/unconfigured Access denials, exact Request/shared-module probe, unregistered 404, unsupported-method 405, protected response headers, raw path variants and public route availability.
+- The smoke test imports the same path classifier and asserts that encoded aliases and malformed/ambiguous forms visible to the Worker are denied. The earlier regex-based smoke test accidentally skipped encoded path cases; that test gap was corrected before run #439.
+
+### Local transport limitation — do not overclaim
+
+CI run #439 records that local workerd normalised literal `/admin/../health` and `/admin\\..\\health` to `/health` before the Worker exposed `request.url`. The smoke test records the exact Worker-visible value and treats these as a local transport limitation rather than claiming to test bytes no longer visible. Encoded separator/traversal and encoded-prefix cases that remained visible to the Worker were classified and denied. This local result does not prove Cloudflare production-edge normalisation. Production-edge probes/configuration remain under Issue #69 and require separate Project Owner approval.
+
+### Next gate
+
+1. Coordination-only records and PR description are being reconciled after the green code-head run. These documentation commits change the branch head, so run CI again on the final post-documentation head.
+2. If exact-head CI remains green, send Claude the exact final commit SHA and full diff for independent code review. Claude's specification approval is not code approval.
+3. Keep PR #97 draft and unmerged until Claude approves the exact code head and all required checks are green. No deployment.
+
+### Scope boundary remains binding
+
+No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration, deployment, billing or paid services. Issue #96 remains separate.
+
+
+## 2026-12-23 — Final code-review target and exact-head CI result
+
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only. Specification A-20–A-23 including B-4 is approved; code review is now requested.
+- **Code-review target:** `fab96298138cb2ce0f6bbbfb4e00dd5c8e8d1122` (base `main@85bcebb01482ed7cc179f664047b28bfa8e80400`).
+- **Exact-head CI:** [Run #441 — SUCCESS](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51290820861) on that exact SHA: 231 tests passed, 0 failed; Astro check 0 errors; build completed; route inventory passed (6 routes, 2 route-method policies); built-Worker smoke passed.
+- **Claude code review request:** posted at [Issue #95 comment](https://github.com/Ituthema/-sa-opportunity-platform/issues/95#issuecomment-7986207956) and [PR #97 comment](https://github.com/Ituthema/-sa-opportunity-platform/pull/97#issuecomment-7986209213). The request names exact SHA `fab962...`; no code-review verdict has yet been received.
+- The exact-head CI confirms the private Request-bound evidence handshake, allowed/denied final response evidence, 401/403/503 handling, 404/405 route/method policy, redirects/errors/header containment, encoded raw-path matrix and public-route checks.
+- Local workerd normalises literal `/admin/../health` and `/admin\\..\\health` to `/health` before Worker execution. This is recorded as a local transport limitation; no production-edge normalisation claim is made. Issue #69 remains separate.
+- The assignment ledger and task register have been updated. Branch head immediately before this final handover note: `66f94cf8709e0262e0955e79e83eb6daae760799`. This note is coordination-only; no runtime source changes are introduced.
+- **Next:** run CI on the post-handover documentation head. If green, update the Claude code-review request to that exact final PR head (the diff change is documentation-only) and await Claude's verdict. Keep PR #97 draft and unmerged. No deployment.

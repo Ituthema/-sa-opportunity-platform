@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.23.4" },
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -12,7 +14,8 @@
     "test": "node --test",
     "test:admin-worker": "node scripts/admin-worker-smoke.js",
     "db:migrate:local": "wrangler d1 migrations apply careeropportunities --local --config wrangler.jsonc",
-    "validate": "npm run check && npm test && npm run db:migrate:local && npm run build && npm run test:admin-worker"
+    "validate": "npm run check && npm test && npm run db:migrate:local && npm run build && npm run check:admin-routes && npm run test:admin-worker",
+    "check:admin-routes": "node scripts/check-admin-route-inventory.js"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.8",
