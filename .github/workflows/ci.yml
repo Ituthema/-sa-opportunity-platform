@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - "phase-1/**"
+      - "security/**"
 
 permissions:
   contents: read
@@ -41,19 +42,74 @@ jobs:
             import fs from "node:fs";
             const path = process.argv[1];
             const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
-            pkg.dependencies.astro = "7.4.5";
+            pkg.dependencies.astro = "7.5.2";
             fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + "\n");
           ' "$temp_dir/package.json"
           if npm ci --prefix "$temp_dir" --ignore-scripts --no-audit --no-fund >"$temp_dir/npm-ci.log" 2>&1; then
             echo "npm ci unexpectedly accepted a manifest/lockfile mismatch"
             exit 1
           fi
-          if ! grep -Eq "Missing: astro@7\\.4\\.5 from lock file|Invalid: lock file's astro@7\\.4\\.4 does not satisfy astro@7\\.4\\.5" "$temp_dir/npm-ci.log"; then
+          if ! grep -Fq "npm error code EUSAGE" "$temp_dir/npm-ci.log" || ! grep -Fq "does not satisfy" "$temp_dir/npm-ci.log"; then
             cat "$temp_dir/npm-ci.log"
-            echo "npm ci failed for a reason other than the expected lockfile mismatch"
+            echo "npm ci failed for a reason other than the expected manifest/lockfile mismatch"
             exit 1
           fi
           echo "npm ci correctly rejected the manifest/lockfile mismatch"
 
       - name: Run application and database validation
         run: npm run validate
+
+  security-audit:
+    name: Audit the complete locked npm dependency tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+
+      - name: Verify pinned npm version
+        run: test "$(npm --version)" = "10.9.9"
+
+      - name: Install exact locked dependency tree
+        run: npm ci --no-audit --no-fund
+
+      - name: Run npm audit and print a safe summary
+        shell: bash
+        run: |
+          set +e
+          npm audit --audit-level=low --json > "$RUNNER_TEMP/npm-audit.json"
+          audit_status=$?
+          set -e
+          AUDIT_STATUS="$audit_status" node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const report = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/npm-audit.json", "utf8"));
+          const metadata = report.metadata?.vulnerabilities ?? {};
+          console.log("npm audit exit status:", process.env.AUDIT_STATUS);
+          console.log("Vulnerability totals:", JSON.stringify(metadata));
+          if (report.message) console.error("npm audit error message:", String(report.message));
+          if (report.error) console.error("npm audit registry/error response:", JSON.stringify({ code: report.error.code, summary: report.error.summary, detail: report.error.detail }));
+          for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+            const via = (item.via ?? []).map((entry) =>
+              typeof entry === "string" ? entry : {
+                title: entry.title,
+                url: entry.url,
+                range: entry.range,
+                severity: entry.severity
+              }
+            );
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              via,
+              fixAvailable: item.fixAvailable
+            }));
+          }
+          if (Number(process.env.AUDIT_STATUS) !== 0) process.exitCode = 1;
+          NODE
