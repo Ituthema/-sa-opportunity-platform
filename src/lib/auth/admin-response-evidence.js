@@ -1,36 +1,52 @@
 /**
- * Private built-Worker handshake used to prove the outer Worker and Astro
- * middleware share one module instance and the exact Request object.
+ * Private request-bound evidence shared by the outer Worker and Astro
+ * middleware. The WeakMap is deliberately not exposed.
  *
- * This is a verification probe, not an authorization decision. The final
- * protected-response evidence contract will extend this private channel.
+ * The probe token proves exact Request identity and shared module-instance
+ * behaviour in the built Worker. Middleware then records the final response
+ * outcome and status against that same request.
  */
-const requestProbes = new WeakMap();
+const requestEvidence = new WeakMap();
 
 export function beginAdminRequestProbe(request) {
   if (!(request instanceof Request)) {
     throw new TypeError("Admin request probe requires the adapter Request");
   }
   const token = Symbol("admin-request-probe");
-  requestProbes.set(request, {
+  requestEvidence.set(request, {
     token,
     middlewareObserved: false,
+    response: null,
   });
   return token;
 }
 
-export function markAdminMiddlewareObserved(request) {
-  const probe = requestProbes.get(request);
-  if (!probe) return false;
-  probe.middlewareObserved = true;
+/**
+ * Record the final protected response immediately before middleware returns.
+ * This is a no-op for requests that were not admitted by the outer probe.
+ */
+export function recordAdminResponseEvidence(request, outcome, status) {
+  const record = requestEvidence.get(request);
+  if (!record) return false;
+  if (
+    (outcome !== "allowed" && outcome !== "denied") ||
+    !Number.isInteger(status) ||
+    status < 100 ||
+    status > 599
+  ) {
+    return false;
+  }
+
+  record.middlewareObserved = true;
+  record.response = Object.freeze({ outcome, status });
   return true;
 }
 
-export function hasAdminMiddlewareObserved(request, token) {
-  const probe = requestProbes.get(request);
-  return Boolean(
-    probe &&
-    probe.token === token &&
-    probe.middlewareObserved === true,
-  );
+export function getAdminResponseEvidence(request, token) {
+  const record = requestEvidence.get(request);
+  if (!record || record.token !== token || record.middlewareObserved !== true) {
+    return null;
+  }
+  if (!record.response) return null;
+  return record.response;
 }
