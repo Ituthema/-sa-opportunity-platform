@@ -1,4 +1,5 @@
 name: Refresh security branch lockfile
+# Temporary branch-scoped helper; remove after the lockfile is regenerated.
 
 on:
   push:
