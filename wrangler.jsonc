@@ -10,10 +10,8 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/admin",
-      "/admin/*",
-      "/api/admin",
-      "/api/admin/*"
+      "/admin*",
+      "/api/admin*"
     ]
   },
   "workers_dev": false,
