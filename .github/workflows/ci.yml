@@ -49,7 +49,7 @@ jobs:
             echo "npm ci unexpectedly accepted a manifest/lockfile mismatch"
             exit 1
           fi
-          if ! grep -Fq "npm error code EUSAGE" "$temp_dir/npm-ci.log"; then
+          if ! grep -Fq "npm error code EUSAGE" "$temp_dir/npm-ci.log" || ! grep -Fq "does not satisfy" "$temp_dir/npm-ci.log"; then
             cat "$temp_dir/npm-ci.log"
             echo "npm ci failed for a reason other than the expected manifest/lockfile mismatch"
             exit 1
@@ -58,6 +58,19 @@ jobs:
 
       - name: Run application and database validation
         run: npm run validate
+
+  dependency-review:
+    name: Review dependency changes in pull requests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: low
 
   security-audit:
     name: Audit the complete locked npm dependency tree
@@ -91,6 +104,7 @@ jobs:
           const metadata = report.metadata?.vulnerabilities ?? {};
           console.log("npm audit exit status:", process.env.AUDIT_STATUS);
           console.log("Vulnerability totals:", JSON.stringify(metadata));
+          if (report.message) console.error("npm audit error message:", String(report.message));
           if (report.error) console.error("npm audit registry/error response:", JSON.stringify({ code: report.error.code, summary: report.error.summary, detail: report.error.detail }));
           for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
             const via = (item.via ?? []).map((entry) =>
