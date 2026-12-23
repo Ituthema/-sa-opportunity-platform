@@ -1,5 +1,12 @@
 import { ADMIN_ROUTE_POLICIES } from "./admin-route-registry.js";
 import { markAdminRequestAuthorized } from "./admin-request-decision.js";
+import { recordAdminResponseEvidence } from "./admin-response-evidence.js";
+import {
+  canonicalPathCandidates,
+  isProtectedAdminPath,
+} from "./admin-path-classifier.js";
+
+export { canonicalPathCandidates, isProtectedAdminPath } from "./admin-path-classifier.js";
 
 const SECURITY_HEADERS = Object.freeze({
   "cache-control": "private, no-store",
@@ -13,81 +20,6 @@ const RESPONSE_HEADERS = Object.freeze({
   ...SECURITY_HEADERS,
   "content-type": "application/json; charset=utf-8",
 });
-
-function asciiDecodePercentEscapes(value) {
-  // Decode ASCII escapes even when another malformed/non-UTF-8 escape makes
-  // decodeURIComponent reject the whole pathname.
-  return value.replace(/%([0-7][0-9a-f])/gi, (_match, hex) =>
-    String.fromCharCode(Number.parseInt(hex, 16)),
-  );
-}
-
-function decodePathLayers(pathname) {
-  const candidates = new Set();
-  let current = pathname;
-
-  for (let depth = 0; depth < 8; depth += 1) {
-    candidates.add(current);
-    let decoded;
-    try {
-      decoded = decodeURIComponent(current);
-    } catch {
-      decoded = asciiDecodePercentEscapes(current);
-    }
-    if (decoded === current) break;
-    current = decoded;
-  }
-
-  candidates.add(current);
-  return [...candidates];
-}
-
-function normalizePathCandidate(value) {
-  const slashPath = value.replaceAll("\\", "/");
-  const segments = [];
-
-  for (const rawSegment of slashPath.split("/")) {
-    // Semicolon path parameters must not turn an admin segment into a
-    // superficially different public segment.
-    const segment = rawSegment
-      .split(";", 1)[0]
-      .replace(/[\u0000-\u001f\u007f]/g, "")
-      .replace(/%(?![0-9a-f]{2})[^/]*$/i, "")
-      .toLowerCase();
-    if (segment === "" || segment === ".") continue;
-    if (segment === "..") {
-      segments.pop();
-      continue;
-    }
-    segments.push(segment);
-  }
-
-  return `/${segments.join("/")}`;
-}
-
-export function canonicalPathCandidates(pathname) {
-  if (typeof pathname !== "string" || !pathname.startsWith("/")) return [];
-  return [...new Set(decodePathLayers(pathname).map(normalizePathCandidate))];
-}
-
-export function isProtectedAdminPath(pathname) {
-  if (typeof pathname !== "string") return false;
-  return canonicalPathCandidates(pathname).some((candidate) =>
-    candidate === "/admin" ||
-    candidate.startsWith("/admin/") ||
-    candidate === "/api/admin" ||
-    candidate.startsWith("/api/admin/"),
-  );
-}
-
-function isProtectedRoutePattern(pattern) {
-  return typeof pattern === "string" && (
-    pattern === "/admin" ||
-    pattern.startsWith("/admin/") ||
-    pattern === "/api/admin" ||
-    pattern.startsWith("/api/admin/")
-  );
-}
 
 function response(status, message, method, extraHeaders = {}) {
   const headers = new Headers(RESPONSE_HEADERS);
@@ -114,6 +46,22 @@ function withSecurityHeaders(result, method) {
     statusText: result.statusText,
     headers,
   });
+}
+
+function finish(context, result, outcome) {
+  // The record is private and request-bound. It is present only when the
+  // outer Worker admitted this exact Request to the Astro adapter.
+  recordAdminResponseEvidence(context.request, outcome, result.status);
+  return result;
+}
+
+function isProtectedRoutePattern(pattern) {
+  return typeof pattern === "string" && (
+    pattern === "/admin" ||
+    pattern.startsWith("/admin/") ||
+    pattern === "/api/admin" ||
+    pattern.startsWith("/api/admin/")
+  );
 }
 
 function resolveRegisteredPath(pathname, routePattern) {
@@ -156,27 +104,37 @@ export function createAdminRequestBoundary({ env, requirePermission }) {
     }
 
     const routePath = resolveRegisteredPath(canonicalPathname, routePattern);
-    if (!routePath) return response(404, "Not found", method);
+    if (!routePath) {
+      return finish(context, response(404, "Not found", method), "denied");
+    }
 
     const pathPolicies = ADMIN_ROUTE_POLICIES.filter((policy) => policy.path === routePath);
-    if (pathPolicies.length === 0) return response(404, "Not found", method);
+    if (pathPolicies.length === 0) {
+      return finish(context, response(404, "Not found", method), "denied");
+    }
 
     if (!routePattern) {
       // A canonical URL alone is not proof that Astro matched the registered
-      // route. Never authenticate or invoke D1 for an unmatched path. Preserve
-      // a method denial for a known route when the router exposes no pattern
-      // for unsupported methods.
+      // route. Never authenticate or invoke D1 for an unmatched path.
       if (pathPolicies.some((candidate) => candidate.method === method)) {
-        return response(404, "Not found", method);
+        return finish(context, response(404, "Not found", method), "denied");
       }
       const allowed = [...new Set(pathPolicies.map((candidate) => candidate.method))].sort();
-      return response(405, "Method not allowed", method, { allow: allowed.join(", ") });
+      return finish(
+        context,
+        response(405, "Method not allowed", method, { allow: allowed.join(", ") }),
+        "denied",
+      );
     }
 
     const policy = pathPolicies.find((candidate) => candidate.method === method);
     if (!policy) {
       const allowed = [...new Set(pathPolicies.map((candidate) => candidate.method))].sort();
-      return response(405, "Method not allowed", method, { allow: allowed.join(", ") });
+      return finish(
+        context,
+        response(405, "Method not allowed", method, { allow: allowed.join(", ") }),
+        "denied",
+      );
     }
 
     let authorization;
@@ -191,28 +149,33 @@ export function createAdminRequestBoundary({ env, requirePermission }) {
         permission: policy.permission,
       });
     } catch {
-      return response(503, "Access denied", method);
+      return finish(context, response(503, "Access denied", method), "denied");
     }
 
     if (!authorization?.ok) {
       const status = [401, 403, 503].includes(authorization?.status)
         ? authorization.status
         : 503;
-      return response(status, "Access denied", method);
+      return finish(context, response(status, "Access denied", method), "denied");
     }
 
     try {
       markAdminRequestAuthorized(context.locals, policy);
     } catch {
-      return response(503, "Access denied", method);
+      return finish(context, response(503, "Access denied", method), "denied");
     }
 
     try {
       const result = await next();
-      if (!(result instanceof Response)) return response(503, "Access denied", method);
-      return withSecurityHeaders(result, method);
+      if (!(result instanceof Response)) {
+        return finish(context, response(503, "Access denied", method), "denied");
+      }
+      const finalResponse = withSecurityHeaders(result, method);
+      return finish(context, finalResponse, "allowed");
     } catch {
-      return response(503, "Access denied", method);
+      // Handler exceptions are denied outcomes even though authorization had
+      // succeeded. The wrapper must not mistake this 503 for an allowed result.
+      return finish(context, response(503, "Access denied", method), "denied");
     }
   };
 }
