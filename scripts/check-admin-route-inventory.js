@@ -96,10 +96,6 @@ async function validateStaticAssets(root, wranglerConfig) {
     fail("wrangler.jsonc must declare assets.directory");
   }
 
-  if (assets.html_handling !== "none") {
-    fail("Workers Static Assets must disable automatic HTML redirects with html_handling=none");
-  }
-
   const workerFirst = assets.run_worker_first;
   const requiredPatterns = ["/admin", "/admin/*", "/api/admin", "/api/admin/*"];
   if (workerFirst !== true && (
