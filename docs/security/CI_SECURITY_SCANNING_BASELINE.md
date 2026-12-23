@@ -44,7 +44,7 @@ The existing `.github/workflows/ci.yml` now has a separate `security-audit` job.
 5. prints a concise, non-secret summary for each affected package (severity, directness, range, advisory title/URL and fix availability); and
 6. fails the check when npm audit reports any known vulnerability.
 
-The security audit job runs on pull requests and on pushes to `main`, `phase-1/**` and `security/**`. **Whether it is a required branch-protection/ruleset check is unverified.** The active `Protect main` ruleset is visible, but its required-check configuration could not be retrieved through the available GitHub integration; track that verification under [Issue #68](https://github.com/Ituthema/-sa-opportunity-platform/issues/68). A workflow job is not automatically a required check. The job does not run an unpinned install or update dependencies in CI.
+The security audit job runs on pull requests and on pushes to `main`, `phase-1/**` and `security/**`. **The npm audit job is not a required check on `main`.** Inspection of active repository ruleset `Protect main` (ID `29433203`, target `refs/heads/main`) shows the only required status check is `Build, test and validate local D1 migrations`. The audit job is not included. This resolves the factual uncertainty raised by Claude; Issue #68 remains open for the wider ruleset-readiness task. A workflow job is not automatically a required check. The job does not run an unpinned install or update dependencies in CI.
 
 ## 4. Dependabot update policy
 
