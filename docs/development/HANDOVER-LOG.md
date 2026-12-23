@@ -2136,3 +2136,20 @@ No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, 
 - **Latest known implementation commit:** `f521df47773a221540fe0bebdfdda5939641bdb5` (recheck live PR head; coordination updates may add later commits).
 - **Remaining acceptance work:** run final CI on exact head; demonstrate clean checkout installation and a negative manifest/lockfile mismatch test; inspect lockfile diff and dependency graph for unintended churn; obtain Claude's independent approval of the exact final head; then merge only if all gates pass.
 - **No deployment, remote D1, Cloudflare configuration, secrets, live identity operations, billing or paid services.**
+
+
+## 2026-12-23 — CI security scanning baseline implementation handover
+
+- **Task:** `CI-SECURITY-SCANNING-BASELINE`; Issue #70; draft PR #102.
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only; exact-final-head review is required.
+- **Base:** `main@9d4936bb45729bbbddaec2383c9f1f6a3fefdcd8`.
+- **Branch:** `security/ci-security-scanning-baseline`. Current branch head at this handover entry: `bbae4a30bd1a8e791480707ab5b27bcdf669dcc6` (recheck live).
+- **Initial audit:** 8 vulnerable package entries (5 high, 3 moderate, 0 critical) against the committed lockfile.
+- **Remediation:** Astro updated to 7.5.3 and Wrangler to 4.177.0. The SVGO selector dependency chain is patched through a narrowly scoped override to css-select 7.0.0 and css-what 8.1.0; the regenerated lockfile resolves domutils 4.1.2. No forced framework downgrade or `npm audit fix --force`.
+- **Audit evidence:** [CI run #51308114433](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51308114433) reports npm audit totals 0 info / 0 low / 0 moderate / 0 high / 0 critical / 0 total. Clean `npm ci` passed with Node 22.23.4 and npm 10.9.9.
+- **Application verification:** the same CI run passed the manifest/lockfile mismatch negative test and full application/local D1 validation: 231 tests passed, 0 failed; Astro check/build, six-route inventory, two route-method policies and built-Worker boundary smoke passed. This run is on implementation head `5c86d72b72b2f182e15397d94916660e1cb82a13`, before later coordination/documentation commits; final CI must run on the final PR head.
+- **CI changes:** existing `.github/workflows/ci.yml` now includes a strict npm audit job and validates `security/**` branches. The temporary lockfile-refresh helper and standalone duplicate audit workflow were removed; the final branch retains only the audit job in the main CI workflow.
+- **Update policy:** `.github/dependabot.yml` schedules weekly npm and GitHub Actions updates. npm version-update PRs use a seven-day cooldown; security updates are not delayed by this cooldown.
+- **Secret/code scanning:** a limited code-search marker check returned no matches for common token markers, but it is not a full history scan. The GitHub connector cannot inspect repository security settings or alert endpoints. No claim is made that Secret Scanning/push protection, Dependabot alerts/security updates or CodeQL default setup are enabled or that their alert queues are empty. Owner must verify those settings in GitHub Settings → Code security and analysis. No repository security settings were changed. CodeQL advanced workflow was not added because default setup status is unknown and could conflict.
+- **Next:** update PR #102 description with final evidence; verify the final PR head and exact-head CI after coordination commits; inspect existing PR comments/reviews before posting anything; request Claude's independent review of that exact final head; keep draft/unmerged until approval and all required checks pass.
+- **Scope:** no paid features, billing, secrets, credential rotation, remote D1, Cloudflare Access/configuration, live identity operations or production deployment.
