@@ -2065,3 +2065,48 @@ No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, 
 ### Scope boundary
 
 No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration (Issue #69), deployment, billing or paid services. Issue #96 reproducible npm installation remains separate.
+
+
+## 2026-12-23 — Current implementation verification and exact-head handover
+
+**This entry supersedes earlier status entries that describe the request-identity proof or repeated-slash guard as pending.**
+
+- **Task:** `ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION`; Issue #95; parent Issue #76; draft PR #97.
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only. Claude's amended specification approval A-20 through A-23, including B-4, is recorded in Issue #95. Claude has not yet reviewed the final code diff.
+- **Base:** `main@85bcebb01482ed7cc179f664047b28bfa8e80400`, rechecked unchanged.
+- **Branch:** `security/admin-route-default-deny`. **Last code commit with green CI:** `290a84cdc4e0b665e6192db5155cdbe22167fdf0`. Coordination-only documentation commits followed; branch head immediately before this handover update is `9567cffa998457ae25679322f2499ea09c7c27f3`.
+
+### Implementation completed within approved scope
+
+- Added custom outer Worker entrypoint using the exact-version public `@astrojs/cloudflare/handler` API. Wrangler `main` points to `src/worker.js`.
+- Added a conservative raw-path classifier that checks every percent-decoding, separator-normalisation and dot-segment resolution stage. Segment boundaries preserve `/administrator` and `/api/administrator` as non-protected lookalikes.
+- Outer Worker admits only exact `/admin` and `/admin/` GET/HEAD requests to Astro. Other methods receive generic 405 with `Allow: GET, HEAD`; all other protected raw paths, including `/api/admin`, receive generic 404 before adapter invocation.
+- Private module-scoped WeakMap evidence is request-bound. Middleware records the final allowed/denied outcome and exact status after downstream handler completion. Handler exceptions converted to 503 are recorded as `denied`. The outer Worker checks exact Request evidence, status equality, outcome/status consistency, required headers and redirect absence. A response header is not proof.
+- Adapter exceptions, redirects, missing evidence, status mismatches, inconsistent outcomes and missing protected headers become generic 503. Outer-generated 404/405/503 responses include private/no-store and noindex headers; HEAD responses have no body.
+- `html_handling: none` and its checker requirement were removed. Selective Worker-first patterns are `/admin*` and `/api/admin*`; global Worker-first is explicitly prohibited. The checker and fixture tests enforce this.
+- Added wrapper tests for 401/403/503 denials, valid guarded 200/503, 200 marked denied, forged headers, exact Request identity, status mismatch, missing headers, redirects, exceptions, 404/405, HEAD and unchanged non-protected pass-through.
+
+### Exact CI evidence
+
+**CI run [#439](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51290220404) — SUCCESS on code head `290a84cdc4e0b665e6192db5155cdbe22167fdf0`.**
+
+- 231 tests passed; 0 failed.
+- Astro check/typecheck: 0 errors.
+- Astro build completed.
+- Route inventory: 6 routes, 2 route-method policies; source `astro:routes:resolved`; Static Assets `dist` (16 files).
+- Built-Worker smoke checks passed: configured/unconfigured Access denials, exact Request/shared-module probe, unregistered 404, unsupported-method 405, protected response headers, raw path variants and public route availability.
+- The smoke test imports the same path classifier and asserts that encoded aliases and malformed/ambiguous forms visible to the Worker are denied. The earlier regex-based smoke test accidentally skipped encoded path cases; that test gap was corrected before run #439.
+
+### Local transport limitation — do not overclaim
+
+CI run #439 records that local workerd normalised literal `/admin/../health` and `/admin\\..\\health` to `/health` before the Worker exposed `request.url`. The smoke test records the exact Worker-visible value and treats these as a local transport limitation rather than claiming to test bytes no longer visible. Encoded separator/traversal and encoded-prefix cases that remained visible to the Worker were classified and denied. This local result does not prove Cloudflare production-edge normalisation. Production-edge probes/configuration remain under Issue #69 and require separate Project Owner approval.
+
+### Next gate
+
+1. Coordination-only records and PR description are being reconciled after the green code-head run. These documentation commits change the branch head, so run CI again on the final post-documentation head.
+2. If exact-head CI remains green, send Claude the exact final commit SHA and full diff for independent code review. Claude's specification approval is not code approval.
+3. Keep PR #97 draft and unmerged until Claude approves the exact code head and all required checks are green. No deployment.
+
+### Scope boundary remains binding
+
+No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration, deployment, billing or paid services. Issue #96 remains separate.
