@@ -19,7 +19,7 @@ async function reservePort() {
   return port;
 }
 
-async function startWorker(extraArgs = []) {
+async function startWorker(extraArgs = [], { requestProbe = true } = {}) {
   const port = await reservePort();
   const child = spawn(
     process.execPath,
@@ -31,8 +31,7 @@ async function startWorker(extraArgs = []) {
       HOST,
       "--port",
       String(port),
-      "--var",
-      "ADMIN_REQUEST_PROBE:enabled",
+      ...(requestProbe ? ["--var", "ADMIN_REQUEST_PROBE:enabled"] : []),
       ...extraArgs,
     ],
     { stdio: ["ignore", "pipe", "pipe"] },
@@ -317,6 +316,35 @@ async function main() {
     assert.equal(home.status, 200, "Prerendered public home page must remain reachable without Access");
   } finally {
     if (unconfigured) await stopWorker(unconfigured.child);
+  }
+
+  let staticWorker;
+  try {
+    staticWorker = await startWorker([], { requestProbe: false });
+    const publicHome = await fetch(new URL("/", staticWorker.baseUrl));
+    assert.equal(publicHome.status, 200, "public home page must remain available with the admin diagnostic probe disabled");
+    assert.equal(publicHome.headers.get("x-admin-request-identity-probe"), null);
+    assert.equal(publicHome.headers.get("x-admin-worker-visible-path"), null);
+
+    const html = await publicHome.text();
+    const stylesheetLink = [...html.matchAll(/<link\\b[^>]*>/gi)]
+      .map(([tag]) => tag)
+      .find((tag) => /\\brel=["']stylesheet["']/i.test(tag));
+    assert.ok(stylesheetLink, "built public home page must reference a real generated stylesheet asset");
+
+    const stylesheetHref = stylesheetLink.match(/\\bhref=["']([^"']+)["']/i)?.[1];
+    assert.ok(stylesheetHref, "generated stylesheet link must include an href");
+    const stylesheetUrl = new URL(stylesheetHref, staticWorker.baseUrl);
+    assert.equal(stylesheetUrl.origin, new URL(staticWorker.baseUrl).origin, "stylesheet must be served by this Worker origin");
+
+    const stylesheet = await fetch(stylesheetUrl);
+    assert.equal(stylesheet.status, 200, "real generated public stylesheet must be served successfully");
+    assert.match(stylesheet.headers.get("content-type") ?? "", /text\\/css/i);
+    assert.ok((await stylesheet.text()).length > 0, "generated public stylesheet must not be empty");
+    assert.equal(stylesheet.headers.get("x-admin-request-identity-probe"), null, "public asset response must not carry the admin diagnostic probe");
+    assert.equal(stylesheet.headers.get("x-admin-worker-visible-path"), null, "public asset response must not carry the admin path diagnostic");
+  } finally {
+    if (staticWorker) await stopWorker(staticWorker.child);
   }
 
   let configured;
