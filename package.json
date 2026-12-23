@@ -29,7 +29,7 @@
   },
   "packageManager": "npm@10.9.9",
   "overrides": {
-    "svgo": {
+    "svgo@4.1.0": {
       "css-select": "7.0.0",
       "css-what": "8.1.0"
     }
