@@ -193,12 +193,15 @@ async function main() {
 
     const slashUnsupported = await rawRequest(unconfigured.baseUrl, "/admin//", "POST");
     const slashWorkerPath = slashUnsupported.headers["x-admin-worker-visible-path"];
+    assert.equal(
+      typeof slashWorkerPath,
+      "string",
+      "repeated-slash admin request must reach the outer Worker before static asset handling",
+    );
     if (slashWorkerPath === "/admin" || slashWorkerPath === "/admin/") {
       assertMethodOutcome(slashUnsupported, 405, "normalized repeated-slash POST must be rejected by outer method policy");
-    } else if (slashWorkerPath && /^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/i.test(slashWorkerPath)) {
-      assertProtectedStatus(slashUnsupported, 404, "unsupported method on repeated-slash admin path");
     } else {
-      process.stdout.write(`Local workerd normalized /admin// before Worker to ${slashWorkerPath}; raw form is not visible at the Worker boundary.\\n`);
+      assertProtectedStatus(slashUnsupported, 404, "unregistered repeated-slash admin path");
     }
 
     const unknownMethod = await rawRequest(unconfigured.baseUrl, "/admin", "FROB");
