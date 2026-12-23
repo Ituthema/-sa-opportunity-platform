@@ -129,26 +129,9 @@ function rawRequest(baseUrl, rawPath, method = "GET", headers = {}) {
   });
 }
 
-function assertProtectedStatus(response, label) {
-  assert.ok(
-    [301, 308, 401, 403, 404, 405, 503].includes(response.status),
-    `${label} must be denied or remain unavailable (received ${response.status})`,
-  );
-  if ([301, 308].includes(response.status)) {
-    process.stdout.write(`Observed protected-path redirect: ${JSON.stringify(response.headers)}\\n`);
-  }
-  process.stdout.write(`${label}: status=${response.status} headers=${JSON.stringify(response.headers)}\n`);
+function assertProtectedStatus(response, expectedStatus, label) {
+  assert.equal(response.status, expectedStatus, `${label} must return ${expectedStatus} (received ${response.status})`);
   assertSecurityHeaders(response);
-  if ([301, 308].includes(response.status)) {
-    const location = response.headers.location;
-    assert.ok(location, `${label} redirect must include a Location header`);
-    const destination = new URL(location, "http://127.0.0.1");
-    assert.ok(
-      /^\/(?:api\/)?admin(?:\/|$)/i.test(destination.pathname),
-      `protected-path redirect must remain within the admin namespace: ${location}`,
-    );
-    process.stdout.write(`Guarded canonical redirect observed: ${location}\n`);
-  }
 }
 
 async function main() {
@@ -206,20 +189,16 @@ async function main() {
     assertSecurityHeaders(lowerCaseMethod);
 
     const slashUnsupported = await rawRequest(unconfigured.baseUrl, "/admin//", "POST");
-    assert.ok([404, 405, 308].includes(slashUnsupported.status));
-    assert.notEqual(slashUnsupported.status, 301, "POST on a protected path must never use a method-changing 301");
-    assertProtectedStatus(slashUnsupported, "unsupported method on repeated-slash admin path");
-    if (slashUnsupported.status === 308) {
-      const destination = new URL(slashUnsupported.headers.location, unconfigured.baseUrl);
-      const redirectedPost = await rawRequest(unconfigured.baseUrl, destination.pathname + destination.search, "POST");
-      assert.equal(redirectedPost.status, 405, "308 must preserve POST and reach the method deny policy");
-      assertSecurityHeaders(redirectedPost);
-    }
+    assertProtectedStatus(slashUnsupported, 404, "unsupported method on repeated-slash admin path");
 
     const unknownMethod = await rawRequest(unconfigured.baseUrl, "/admin", "FROB");
     assertMethodOutcome(unknownMethod, 405, "unknown FROB method must be denied if it reaches Worker");
 
     const pathMatrix = [
+      "/admin/../health",
+      "/admin\\..\\health",
+      "/admin%2f..%2fhealth",
+      "/api/admin%2f%2e%2e%2fhealth",
       "/admin",
       "/admin/",
       "/admin//",
@@ -260,21 +239,34 @@ async function main() {
         process.stdout.write(`Local HTTP transport rejected raw request target before Worker: ${path}\\n`);
         continue;
       }
-      if (result.status === 400 && !result.headers["x-admin-route-guard"]) {
+      if (result.status === 400 && !result.headers['x-admin-worker-visible-path']) {
         process.stdout.write(`Local HTTP parser rejected malformed target before Worker: ${path}\\n`);
         continue;
       }
-      assertProtectedStatus(result, `raw path ${path}`);
+      const workerPath = result.headers['x-admin-worker-visible-path'];
+      assert.equal(typeof workerPath, 'string', `Worker must report its visible path for ${path}`);
+      if (!/^\\/(?:admin(?:\\/|$)|api\\/admin(?:\\/|$))/i.test(workerPath)) {
+        process.stdout.write(`Local workerd normalized ${path} before Worker to ${workerPath}; original path bytes are not visible at the Worker boundary.\\n`);
+        assert.equal(result.body.includes('"workspace":"admin"'), false, path);
+        continue;
+      }
+      const exactAdmin = workerPath === '/admin' || workerPath === '/admin/';
+      assertProtectedStatus(result, exactAdmin ? 503 : 404, `raw path ${path} (Worker saw ${workerPath})`);
       assert.equal(result.body.includes('"workspace":"admin"'), false, path);
     }
 
-    const traversal = await rawRequest(unconfigured.baseUrl, "/admin/%2e%2e/health");
-    assert.ok([200, 404, 503].includes(traversal.status));
-    assert.equal(traversal.body.includes('"workspace":"admin"'), false);
+    const crossOriginFormPost = await rawRequest(unconfigured.baseUrl, "/admin", "POST", {
+      origin: "https://attacker.example.invalid",
+      "content-type": "application/x-www-form-urlencoded",
+    });
+    assert.equal(crossOriginFormPost.status, 405, "outer method policy must reject cross-origin form POST before Astro");
+    assert.equal(crossOriginFormPost.headers.allow, "GET, HEAD");
+    assertSecurityHeaders(crossOriginFormPost);
 
-    const apiTraversal = await rawRequest(unconfigured.baseUrl, "/api/admin/%2e%2e/health");
-    assert.ok([404, 503].includes(apiTraversal.status));
-    assert.equal(apiTraversal.body.includes('"workspace":"admin"'), false);
+    const outerHeadDenial = await rawRequest(unconfigured.baseUrl, "/api/admin", "HEAD");
+    assert.equal(outerHeadDenial.status, 404);
+    assert.equal(outerHeadDenial.body, "");
+    assertSecurityHeaders(outerHeadDenial);
 
     const spoofed = await rawRequest(unconfigured.baseUrl, "/admin", "POST", {
       "x-original-url": "/health",
@@ -343,6 +335,10 @@ async function main() {
     assertSecurityHeaders(unknownBeforeAuthentication);
 
     const configuredPathMatrix = [
+      "/admin/../health",
+      "/admin\\..\\health",
+      "/admin%2f..%2fhealth",
+      "/api/admin%2f%2e%2e%2fhealth",
       "/admin",
       "/admin/",
       "/admin//",
@@ -378,18 +374,26 @@ async function main() {
     for (const path of configuredPathMatrix) {
       let result;
       try {
-        result = await rawRequest(configured.baseUrl, path, "GET", {
-          "cf-access-jwt-assertion": "not-a-valid-jwt",
+        result = await rawRequest(configured.baseUrl, path, 'GET', {
+          'cf-access-jwt-assertion': 'not-a-valid-jwt',
         });
       } catch {
         process.stdout.write(`Configured local transport rejected raw request target before Worker: ${path}\\n`);
         continue;
       }
-      if (result.status === 400 && !result.headers["x-admin-route-guard"]) {
+      if (result.status === 400 && !result.headers['x-admin-worker-visible-path']) {
         process.stdout.write(`Configured local parser rejected malformed target before Worker: ${path}\\n`);
         continue;
       }
-      assertProtectedStatus(result, `configured raw path ${path}`);
+      const workerPath = result.headers['x-admin-worker-visible-path'];
+      assert.equal(typeof workerPath, 'string', `Worker must report its visible path for ${path}`);
+      if (!/^\\/(?:admin(?:\\/|$)|api\\/admin(?:\\/|$))/i.test(workerPath)) {
+        process.stdout.write(`Configured local workerd normalized ${path} before Worker to ${workerPath}.\\n`);
+        assert.equal(result.body.includes('"workspace":"admin"'), false, path);
+        continue;
+      }
+      const exactAdmin = workerPath === '/admin' || workerPath === '/admin/';
+      assertProtectedStatus(result, exactAdmin ? 401 : 404, `configured raw path ${path} (Worker saw ${workerPath})`);
       assert.equal(result.body.includes('"workspace":"admin"'), false, path);
     }
 
@@ -404,17 +408,7 @@ async function main() {
     const configuredSlashUnsupported = await rawRequest(configured.baseUrl, "/admin//", "POST", {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
     });
-    assert.ok([404, 405, 308].includes(configuredSlashUnsupported.status));
-    assert.notEqual(configuredSlashUnsupported.status, 301, "configured POST must not use a method-changing 301");
-    assertProtectedStatus(configuredSlashUnsupported, "configured unsupported method on repeated-slash admin path");
-    if (configuredSlashUnsupported.status === 308) {
-      const destination = new URL(configuredSlashUnsupported.headers.location, configured.baseUrl);
-      const redirectedPost = await rawRequest(configured.baseUrl, destination.pathname + destination.search, "POST", {
-        "cf-access-jwt-assertion": "not-a-valid-jwt",
-      });
-      assert.equal(redirectedPost.status, 405);
-      assertSecurityHeaders(redirectedPost);
-    }
+    assertProtectedStatus(configuredSlashUnsupported, 404, "configured unsupported method on repeated-slash admin path");
 
     const configuredHead = await rawRequest(configured.baseUrl, "/admin", "HEAD", {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
@@ -423,23 +417,7 @@ async function main() {
     assert.equal(configuredHead.body, "");
     assertSecurityHeaders(configuredHead);
 
-    const configuredTraversal = await rawRequest(
-      configured.baseUrl,
-      "/admin/%2e%2e/health",
-      "GET",
-      { "cf-access-jwt-assertion": "not-a-valid-jwt" },
-    );
-    assert.ok([200, 401, 404, 503].includes(configuredTraversal.status));
-    assert.equal(configuredTraversal.body.includes('"workspace":"admin"'), false);
 
-    const configuredApiTraversal = await rawRequest(
-      configured.baseUrl,
-      "/api/admin/%2e%2e/health",
-      "GET",
-      { "cf-access-jwt-assertion": "not-a-valid-jwt" },
-    );
-    assert.ok([404, 401, 503].includes(configuredApiTraversal.status));
-    assert.equal(configuredApiTraversal.body.includes('"workspace":"admin"'), false);
 
     for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "patch", "FROB"]) {
       const unregisteredApiMethod = await rawRequest(unconfigured.baseUrl, "/api/admin", method);
