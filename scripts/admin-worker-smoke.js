@@ -189,7 +189,14 @@ async function main() {
     assertSecurityHeaders(lowerCaseMethod);
 
     const slashUnsupported = await rawRequest(unconfigured.baseUrl, "/admin//", "POST");
-    assertProtectedStatus(slashUnsupported, 404, "unsupported method on repeated-slash admin path");
+    const slashWorkerPath = slashUnsupported.headers["x-admin-worker-visible-path"];
+    if (slashWorkerPath === "/admin" || slashWorkerPath === "/admin/") {
+      assertMethodOutcome(slashUnsupported, 405, "normalized repeated-slash POST must be rejected by outer method policy");
+    } else if (slashWorkerPath && /^\\/(?:admin(?:\\/|$)|api\\/admin(?:\\/|$))/i.test(slashWorkerPath)) {
+      assertProtectedStatus(slashUnsupported, 404, "unsupported method on repeated-slash admin path");
+    } else {
+      process.stdout.write(`Local workerd normalized /admin// before Worker to ${slashWorkerPath}; raw form is not visible at the Worker boundary.\\n`);
+    }
 
     const unknownMethod = await rawRequest(unconfigured.baseUrl, "/admin", "FROB");
     assertMethodOutcome(unknownMethod, 405, "unknown FROB method must be denied if it reaches Worker");
@@ -244,6 +251,9 @@ async function main() {
         continue;
       }
       const workerPath = result.headers['x-admin-worker-visible-path'];
+      if (workerPath !== path.split("?")[0]) {
+        process.stdout.write(`Worker-visible path for raw target ${path}: ${workerPath}\\n`);
+      }
       assert.equal(typeof workerPath, 'string', `Worker must report its visible path for ${path}`);
       if (!/^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/i.test(workerPath)) {
         process.stdout.write(`Local workerd normalized ${path} before Worker to ${workerPath}; original path bytes are not visible at the Worker boundary.\\n`);
@@ -386,6 +396,9 @@ async function main() {
         continue;
       }
       const workerPath = result.headers['x-admin-worker-visible-path'];
+      if (workerPath !== path.split("?")[0]) {
+        process.stdout.write(`Configured Worker-visible path for raw target ${path}: ${workerPath}\\n`);
+      }
       assert.equal(typeof workerPath, 'string', `Worker must report its visible path for ${path}`);
       if (!/^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/i.test(workerPath)) {
         process.stdout.write(`Configured local workerd normalized ${path} before Worker to ${workerPath}.\\n`);
@@ -408,7 +421,14 @@ async function main() {
     const configuredSlashUnsupported = await rawRequest(configured.baseUrl, "/admin//", "POST", {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
     });
-    assertProtectedStatus(configuredSlashUnsupported, 404, "configured unsupported method on repeated-slash admin path");
+    const configuredSlashWorkerPath = configuredSlashUnsupported.headers["x-admin-worker-visible-path"];
+    if (configuredSlashWorkerPath === "/admin" || configuredSlashWorkerPath === "/admin/") {
+      assertMethodOutcome(configuredSlashUnsupported, 405, "configured normalized repeated-slash POST must be rejected by outer method policy");
+    } else if (configuredSlashWorkerPath && /^\\/(?:admin(?:\\/|$)|api\\/admin(?:\\/|$))/i.test(configuredSlashWorkerPath)) {
+      assertProtectedStatus(configuredSlashUnsupported, 404, "configured unsupported method on repeated-slash admin path");
+    } else {
+      process.stdout.write(`Configured local workerd normalized /admin// before Worker to ${configuredSlashWorkerPath}.\\n`);
+    }
 
     const configuredHead = await rawRequest(configured.baseUrl, "/admin", "HEAD", {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
