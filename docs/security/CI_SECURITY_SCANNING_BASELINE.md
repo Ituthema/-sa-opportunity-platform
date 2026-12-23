@@ -21,17 +21,17 @@ The remediation was applied without `npm audit fix --force`:
 
 | Dependency | Before | After |
 |---|---:|---:|
-| `astro` | 7.4.4 | 7.5.3 |
-| `wrangler` | 4.161.0 | 4.177.0 |
+| `astro` | 7.4.4 | 7.4.14 (Claude-tested candidate; pending lockfile commit) |
+| `wrangler` | 4.161.0 | 4.175.0 (Claude-tested candidate; pending lockfile commit) |
 | `css-select` (under SVGO) | 6.0.0 | 7.0.0 |
 | `css-what` (under SVGO) | 7.0.0 | 8.1.0 |
 | `domutils` | 3.2.2 | 4.1.2 |
 
-The `package.json` override is scoped to `svgo`; it is not a global override of selector libraries. This updates the selector dependency chain to patched releases while avoiding a forced Astro major downgrade. The exact lockfile was regenerated using npm 10.9.9 with package scripts disabled during lockfile generation. The regeneration changed 67 lockfile package entries across the Astro/Wrangler dependency graphs (including required transitive major-version changes); no other root direct dependency version changed. The resulting graph was verified by clean install, the full application test/build suite and npm audit.
+The override will be scoped to the currently locked `svgo@4.1.0` only, with removal condition: remove it when the SVGO release used by the project accepts patched `css-select`/`css-what` versions in its declared dependency ranges. It is not a global override of selector libraries. This updates the selector dependency chain to patched releases while avoiding a forced Astro major downgrade. The exact lockfile was regenerated using npm 10.9.9 with package scripts disabled during lockfile generation. The regeneration changed 67 lockfile package entries across the Astro/Wrangler dependency graphs (including required transitive major-version changes); no other root direct dependency version changed. The resulting graph was verified by clean install, the full application test/build suite and npm audit.
 
 The latest observed audit completed with **0 info, 0 low, 0 moderate, 0 high, 0 critical and 0 total vulnerabilities**. Exact audit run: [GitHub Actions #51308114433](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51308114433), job **Audit the complete locked npm dependency tree**. It used Node 22.23.4, npm 10.9.9 and a successful clean `npm ci`.
 
-The existing local D1 toolchain test pinned Wrangler 4.161.0. Its assertion was updated to the security-patched 4.177.0 release. The manifest/lockfile negative test was also made independent of the previous Astro patch version and now checks npm's `EUSAGE` mismatch error class.
+The existing local D1 toolchain test pinned Wrangler 4.161.0. Its assertion will be updated to the Claude-tested 4.175.0 release. The manifest/lockfile negative test checks both npm's `EUSAGE` error class and the `does not satisfy` detail, preventing a missing-lockfile failure from passing as a mismatch test.
 
 ## 3. CI dependency-audit control
 
@@ -44,7 +44,7 @@ The existing `.github/workflows/ci.yml` now has a separate `security-audit` job.
 5. prints a concise, non-secret summary for each affected package (severity, directness, range, advisory title/URL and fix availability); and
 6. fails the check when npm audit reports any known vulnerability.
 
-The security audit is part of the existing CI workflow, so it is a required check on pull requests and on pushes to `main`, `phase-1/**` and `security/**`. It does not run an unpinned install or update dependencies in CI.
+The security audit job runs on pull requests and on pushes to `main`, `phase-1/**` and `security/**`. **Whether it is a required branch-protection/ruleset check is unverified.** The active `Protect main` ruleset is visible, but its required-check configuration could not be retrieved through the available GitHub integration; track that verification under [Issue #68](https://github.com/Ituthema/-sa-opportunity-platform/issues/68). A workflow job is not automatically a required check. The job does not run an unpinned install or update dependencies in CI.
 
 ## 4. Dependabot update policy
 
@@ -52,7 +52,7 @@ The security audit is part of the existing CI workflow, so it is a required chec
 
 For ordinary npm version updates, the configured cooldown is **7 days**. This gives newly published versions time to be observed before an automated update PR is proposed. Dependabot security updates are not delayed by this cooldown; urgent vulnerability fixes remain eligible for immediate PRs. This is an update-PR policy, not a claim that `npm ci` can reject every package published within the last seven days.
 
-The seven-day value is a deliberate project policy rather than a minimum release-age enforcement on the build itself. The committed lockfile and `npm ci` remain the reproducibility control.
+The seven-day value is a deliberate project policy rather than a minimum release-age enforcement on the build itself. It governs Dependabot version-update PRs, not manually edited manifests/lockfiles. For manual dependency changes, reviewers must inspect release dates in the dependency diff and normally prefer versions at least seven days old. Any exception must be explicitly recorded in the PR with package/version, release age, reason, audit result, tests, and Project Owner acceptance. Security updates remain eligible immediately; an urgent security exception may therefore be younger than seven days but must be documented. The committed lockfile and `npm ci` remain the reproducibility control.
 
 ## 5. Secret scanning and code scanning
 
@@ -71,7 +71,7 @@ The available GitHub connector could not read the repository's private security-
 - confirm Dependabot alerts and Dependabot security updates status;
 - confirm CodeQL default setup is enabled for JavaScript/TypeScript, or enable it if absent.
 
-An advanced CodeQL workflow was not added because the existing default-setup status could not be inspected; adding an advanced workflow without checking could conflict with an already enabled default setup. CodeQL default setup is the preferred minimal option if it is not already active.
+Dependency review is available at no additional cost for public GitHub.com repositories. The CI workflow now runs the official `actions/dependency-review-action@v5` on pull requests and fails for low-or-higher severity vulnerabilities introduced by dependency changes. This is distinct from making the check mandatory in branch protection; required-check status remains unverified under Issue #68. See [GitHub's dependency review documentation](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review) and [action repository](https://github.com/actions/dependency-review-action). An advanced CodeQL workflow was not added because the existing default-setup status could not be inspected; adding an advanced workflow without checking could conflict with an already enabled default setup. CodeQL default setup is the preferred minimal option if it is not already active.
 
 ## 6. Verification status and remaining gates
 
@@ -79,8 +79,13 @@ An advanced CodeQL workflow was not added because the existing default-setup sta
 - npm audit: passed with zero vulnerabilities on run #51308114433.
 - Negative manifest/lockfile mismatch test: passed on CI run #51308114433 after the test correction.
 - Full application and local D1 validation: [CI run #51309137409](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51309137409) passed on implementation head `0d1ca53ef9727fdfb1a72cbf53ae0e7c52eb6d31`: 231 tests passed, 0 failed; local D1 validation, route inventory (6 routes, 2 route-method policies), Astro check/build and built-Worker boundary smoke all passed. The npm audit job in the same run reported 0 vulnerabilities. This run validates the final implementation and report/configuration changes up to that head; later coordination-only commits still require a green check on the live PR head before merge.
-- Independent Claude review: required on the exact final PR head; Claude is read-only and its authored review content will be relayed by ChatGPT only after checking for an existing equivalent comment.
+- Claude independent review of `c38f74832a14cc0f5c931305b9d0c9505a7c3748`: REQUEST CHANGES, relayed by ChatGPT in [PR comment #7989940983](https://github.com/Ituthema/-sa-opportunity-platform/pull/102#issuecomment-7989940983). Two blockers: very-new dependency versions and unsupported required-check claim. The tested lower-age dependency alternative requires its generated lockfile to be supplied/committed before re-review.
+- Strict audit gate exception policy: the default is fail closed. If an advisory has no safe fix, do not add an unreviewed suppression or silently bypass the job. Open/record an issue with affected package and advisory, severity, exposure/exploitability evidence, fix availability, mitigation, owner, and expiry/recheck date. The Project Owner must explicitly accept the temporary risk. Merge-control bypass is governed separately by the active main ruleset; do not claim an exception authorises a bypass. Prefer an upstream fix or safe patched version.
 - No production or remote database operations were performed.
+
+## 8. Review follow-up (2026-12-23)
+
+Claude's independent review of PR head `c38f74832a14cc0f5c931305b9d0c9505a7c3748` returned REQUEST CHANGES. The tested lower-age candidate is Astro 7.4.14 and Wrangler 4.175.0; one version (`wrangler@4.175.0`) was 6.7 days old at review and reaches seven days on 2026-12-23. Do not substitute these manifest versions without regenerating the lockfile using the exact npm 10.9.9 command and validating the resulting full tree. The candidate lockfile is not yet available to ChatGPT in this session. The two blocking findings remain open until that lockfile is committed, CI passes, and Claude re-reviews the new exact head.
 
 ## 7. Deliberate non-goals
 
