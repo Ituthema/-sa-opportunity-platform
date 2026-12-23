@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { defineMiddleware } from "astro:middleware";
 import { requireAdminPermission } from "./lib/auth/require-admin.js";
 import { createAdminRequestBoundary } from "./lib/auth/admin-route-boundary.js";
 import { markAdminMiddlewareObserved } from "./lib/auth/admin-response-evidence.js";
@@ -13,7 +14,7 @@ const adminRequestBoundary = createAdminRequestBoundary({
   requirePermission: requireAdminPermission,
 });
 
-export const onRequest = async (context, next) => {
+export const onRequest = defineMiddleware(async (context, next) => {
   const response = await adminRequestBoundary(context, next);
 
   // A no-op for ordinary requests. For the probe request, this updates the
@@ -21,4 +22,4 @@ export const onRequest = async (context, next) => {
   // handshake therefore proves exact Request identity and module sharing.
   markAdminMiddlewareObserved(context.request);
   return response;
-};
+});
