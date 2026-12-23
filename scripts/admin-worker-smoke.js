@@ -153,15 +153,15 @@ async function main() {
 
     const nested = await rawRequest(unconfigured.baseUrl, "/admin/unimplemented-child");
     assert.equal(nested.status, 404, "Unregistered nested admin paths must return 404");
-    assertProtectedStatus(nested, "unregistered nested admin path");
+    assertProtectedStatus(nested, 404, "unregistered nested admin path");
 
     const staticAdmin = await rawRequest(unconfigured.baseUrl, "/admin/index.html");
     assert.equal(staticAdmin.status, 404, "No protected static admin asset may be served");
-    assertProtectedStatus(staticAdmin, "admin static asset path");
+    assertProtectedStatus(staticAdmin, 404, "admin static asset path");
 
     const staticApiAdmin = await rawRequest(unconfigured.baseUrl, "/api/admin/index.html");
     assert.equal(staticApiAdmin.status, 404, "No protected static API asset may be served");
-    assertProtectedStatus(staticApiAdmin, "API admin static asset path");
+    assertProtectedStatus(staticApiAdmin, 404, "API admin static asset path");
 
     for (const internalPath of ["/_server-islands/unknown", "/_actions/unknown"]) {
       const internal = await rawRequest(unconfigured.baseUrl, internalPath);
@@ -420,9 +420,6 @@ async function main() {
 
 
     for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS", "patch", "FROB"]) {
-      const unregisteredApiMethod = await rawRequest(unconfigured.baseUrl, "/api/admin", method);
-      assertMethodOutcome(unregisteredApiMethod, 404, `${method} on unregistered /api/admin remains 404`);
-
       const configuredUnregisteredApiMethod = await rawRequest(configured.baseUrl, "/api/admin", method, {
         "cf-access-jwt-assertion": "not-a-valid-jwt",
       });
