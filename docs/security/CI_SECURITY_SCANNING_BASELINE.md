@@ -3,7 +3,7 @@
 **Date:** 2026-12-23  
 **Task:** `CI-SECURITY-SCANNING-BASELINE` — [Issue #70](https://github.com/Ituthema/-sa-opportunity-platform/issues/70)  
 **Implementation owner:** ChatGPT  
-**Independent reviewer:** Claude (Anthropic), read-only; exact-final-head review required  
+**Independent reviewer:** Claude (Anthropic); the repin commit `7a220f0` was authored by Claude, so this review is not independent for `package.json`, `package-lock.json` or the Wrangler test assertion  
 **Base:** `main@9d4936bb45729bbbddaec2383c9f1f6a3fefdcd8`  
 **Branch:** `security/ci-security-scanning-baseline`
 
@@ -27,7 +27,7 @@ The remediation was applied without `npm audit fix --force`:
 | `css-what` (under SVGO) | 7.0.0 | 8.1.0 |
 | `domutils` | 3.2.2 | 4.1.2 |
 
-The override is now scoped to `svgo@4.1.0` only, with removal condition: remove it when the SVGO release used by the project accepts patched `css-select`/`css-what` versions in its declared dependency ranges. It is not a global override of selector libraries. This updates the selector dependency chain to patched releases while avoiding a forced Astro major downgrade. The exact lockfile was regenerated using npm 10.9.9 with package scripts disabled during lockfile generation. The regeneration changed 67 lockfile package entries across the Astro/Wrangler dependency graphs (including required transitive major-version changes); no other root direct dependency version changed. The resulting graph was verified by clean install, the full application test/build suite and npm audit.
+The override is now scoped to `svgo@4.1.0` only, with removal condition: remove it when the SVGO release used by the project accepts patched `css-select`/`css-what` versions in its declared dependency ranges. It is not a global override of selector libraries. This updates the selector dependency chain to patched releases while avoiding a forced Astro major downgrade. The exact lockfile was regenerated using npm 10.9.9 with package scripts disabled during lockfile generation. Against the PR base, the repinned lockfile diff contains 56 added entries, 44 removed entries and 24 version changes (counted by lockfile path); no other root direct dependency version changed. The resulting graph was verified by clean install, the full application test/build suite and npm audit.
 
 The latest observed audit completed with **0 info, 0 low, 0 moderate, 0 high, 0 critical and 0 total vulnerabilities**. Historical baseline audit run: [GitHub Actions #51308114433](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51308114433), job **Audit the complete locked npm dependency tree**. The repinned lockfile was subsequently re-audited on the exact PR head; see Section 8. It used Node 22.23.4, npm 10.9.9 and a successful clean `npm ci`.
 
@@ -54,6 +54,8 @@ For ordinary npm version updates, the configured cooldown is **7 days**. This gi
 
 The seven-day value is a deliberate project policy rather than a minimum release-age enforcement on the build itself. It governs Dependabot version-update PRs, not manually edited manifests/lockfiles. For manual dependency changes, reviewers must inspect release dates in the dependency diff and normally prefer versions at least seven days old. Any exception must be explicitly recorded in the PR with package/version, release age, reason, audit result, tests, and Project Owner acceptance. Security updates remain eligible immediately; an urgent security exception may therefore be younger than seven days but must be documented. The committed lockfile and `npm ci` remain the reproducibility control.
 
+**Current manual-change exception:** `wrangler@4.175.0` was less than seven days old when committed. It reaches seven days at 2026-12-23 20:30:06 SAST. The exception's package/version, release timing, zero-vulnerability audit result and CI evidence are recorded below; **Project Owner acceptance is pending and has not been assumed.**
+
 ## 5. Secret scanning and code scanning
 
 The repository is public. GitHub documents secret scanning and CodeQL code scanning as available for public repositories without purchasing GitHub Code Security. Relevant documentation:
@@ -71,15 +73,16 @@ The available GitHub connector could not read the repository's private security-
 - confirm Dependabot alerts and Dependabot security updates status;
 - confirm CodeQL default setup is enabled for JavaScript/TypeScript, or enable it if absent.
 
-Dependency review is available at no additional cost for public GitHub.com repositories, once the dependency graph is enabled. An initial attempt to run `actions/dependency-review-action@v5` on PR #102 returned HTTP 403 from the dependency-review API. GitHub's documentation says the feature becomes available when the dependency graph is enabled; the 403 can also reflect token permission/access restrictions, so the cause is not yet proven. The attempted job was removed to avoid leaving a consistently failing CI check. Project Owner follow-up: verify/enable the dependency graph in repository Settings → Code security and analysis, then retry the official action with the minimum required token permissions. This is separate from required-check enforcement, which remains unverified under Issue #68. See [GitHub's dependency review documentation](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review) and [action repository](https://github.com/actions/dependency-review-action). An advanced CodeQL workflow was not added because the existing default-setup status could not be inspected; adding an advanced workflow without checking could conflict with an already enabled default setup. CodeQL default setup is the preferred minimal option if it is not already active.
+Dependency review is available at no additional cost for public GitHub.com repositories, once the dependency graph is enabled. An initial attempt to run `actions/dependency-review-action@v5` on PR #102 returned HTTP 403 from the dependency-review API. GitHub's documentation says the feature becomes available when the dependency graph is enabled; the 403 can also reflect token permission/access restrictions, so the cause is not yet proven. The attempted job was removed to avoid leaving a consistently failing CI check. Project Owner follow-up: verify/enable the dependency graph in repository Settings → Code security and analysis, then retry the official action with the minimum required token permissions. Issue #68 remains open for wider ruleset-readiness follow-up. See [GitHub's dependency review documentation](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review) and [action repository](https://github.com/actions/dependency-review-action). An advanced CodeQL workflow was not added because the existing default-setup status could not be inspected; adding an advanced workflow without checking could conflict with an already enabled default setup. CodeQL default setup is the preferred minimal option if it is not already active.
 
 ## 6. Verification status and remaining gates
 
 - Clean `npm ci`: passed on the audit job.
 - npm audit: passed with zero vulnerabilities on run #51308114433.
 - Negative manifest/lockfile mismatch test: passed on CI run #51308114433 after the test correction.
-- Full application and local D1 validation: [CI run #51309137409](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51309137409) passed on implementation head `0d1ca53ef9727fdfb1a72cbf53ae0e7c52eb6d31`: 231 tests passed, 0 failed; local D1 validation, route inventory (6 routes, 2 route-method policies), Astro check/build and built-Worker boundary smoke all passed. The npm audit job in the same run reported 0 vulnerabilities. This run validates the final implementation and report/configuration changes up to that head; later coordination-only commits still require a green check on the live PR head before merge.
-- Claude independent review of `c38f74832a14cc0f5c931305b9d0c9505a7c3748`: REQUEST CHANGES, relayed by ChatGPT in [PR comment #7989940983](https://github.com/Ituthema/-sa-opportunity-platform/pull/102#issuecomment-7989940983). Two blockers: very-new dependency versions and unsupported required-check claim. The tested lower-age dependency alternative requires its generated lockfile to be supplied/committed before re-review.
+- Exact repin CI: [run #51320637347](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51320637347) and [run #51320628766](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51320628766), both on repin commit `7a220f07466c0428cc4004b25097c8d82a1c8798`; both the audit and application/local-D1 validation jobs succeeded in each run (four successful job executions total).
+- Final documentation-head CI: [run #51321577126](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51321577126) and [run #51321566119](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51321566119) passed all four job executions on reviewed head `3d42f90b43bee26e960c74bce7cf4da739d32b7b`.
+- Claude's earlier review of `c38f74832a14cc0f5c931305b9d0c9505a7c3748` returned REQUEST CHANGES and is recorded in [PR comment #7989940983](https://github.com/Ituthema/-sa-opportunity-platform/pull/102#issuecomment-7989940983). The focused documentation-only re-review of `3d42f90b43bee26e960c74bce7cf4da739d32b7b` returned REQUEST CHANGES; it is relayed in [PR comment #7991349552](https://github.com/Ituthema/-sa-opportunity-platform/pull/102#issuecomment-7991349552).
 - Strict audit gate exception policy: the default is fail closed. If an advisory has no safe fix, do not add an unreviewed suppression or silently bypass the job. Open/record an issue with affected package and advisory, severity, exposure/exploitability evidence, fix availability, mitigation, owner, and expiry/recheck date. The Project Owner must explicitly accept the temporary risk. Merge-control bypass is governed separately by the active main ruleset; do not claim an exception authorises a bypass. Prefer an upstream fix or safe patched version.
 - No production or remote database operations were performed.
 
@@ -92,12 +95,12 @@ Claude's independent review of PR head `c38f74832a14cc0f5c931305b9d0c9505a7c3748
 - `astro@7.4.14` and `wrangler@4.175.0` are committed in `package.json` and `package-lock.json`.
 - The existing SVGO override remains scoped to `svgo@4.1.0`, retaining `css-select@7.0.0` and `css-what@8.1.0`.
 - The Wrangler test assertion was updated to the committed `4.175.0` version.
-- `wrangler@4.175.0` was published at **2026-12-16T18:30:06Z** (2026-12-16 20:30:06 SAST). It was less than seven days old when commit `7a220f0` was created. It reached seven days of age at **2026-12-23 20:30:06 SAST**. This is recorded as a historical release-age exception at commit time; the version has since passed the seven-day observation period. This record does not claim the Project Owner accepted the earlier, newer Astro 7.5.3 / Wrangler 4.177.0 set.
+- `wrangler@4.175.0` was published at **2026-12-16T18:30:06Z** (2026-12-16 20:30:06 SAST). It was less than seven days old when commit `7a220f0` was created. It reaches seven days at **2026-12-23 20:30:06 SAST**. The release-age exception is not yet accepted: Section 4 requires explicit Project Owner acceptance, which remains pending. The Owner has not accepted the earlier, newer Astro 7.5.3 / Wrangler 4.177.0 set either.
 - No hand-edited lockfile was used; Claude committed the tested generated alternative.
 
 ### Exact-head CI evidence
 
-The live PR head is `7a220f07466c0428cc4004b25097c8d82a1c8798`. Both associated GitHub Actions runs completed successfully:
+The repin commit is `7a220f07466c0428cc4004b25097c8d82a1c8798`. Both associated GitHub Actions runs completed successfully:
 
 - [Run #51320637347](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51320637347): **Audit the complete locked npm dependency tree** — success; **Build, test and validate local D1 migrations** — success.
 - [Run #51320628766](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51320628766): **Audit the complete locked npm dependency tree** — success; **Build, test and validate local D1 migrations** — success.
