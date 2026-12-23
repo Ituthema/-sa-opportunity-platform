@@ -51,7 +51,7 @@ function makeFixture({
   registry = registrySource,
   manifest = null,
   assets = {},
-  runWorkerFirst = ["/admin", "/admin/*", "/api/admin", "/api/admin/*"],
+  runWorkerFirst = ["/admin*", "/api/admin*"],
   adminRouteSource = 'export function GET() { return new Response("admin"); }',
   middlewareSource = "export const onRequest = async (_context, next) => next();",
 } = {}) {
@@ -319,5 +319,17 @@ test("checker exits non-zero when redirects reference a protected path", () => {
     const result = runChecker(root);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Protected path referenced by _redirects/);
+  });
+});
+
+
+test("checker rejects global Worker-first because public traffic must remain on Static Assets", () => {
+  withFixture({ runWorkerFirst: true }, (root) => {
+    const result = spawnSync(process.execPath, [checkerPath], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /global Worker-first is prohibited/);
   });
 });
