@@ -2032,3 +2032,36 @@ Await Claude's read-only architecture review and Project Owner decision. Preserv
 ### Scope and exclusions remain unchanged
 
 No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration, deployment, billing or paid services. Issue #96 reproducible npm installation remains a separate task.
+
+
+## 2026-12-23 — Outer Worker implementation update / proof and CI reconciliation
+
+- **Task:** `ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION`; [Issue #95](https://github.com/Ituthema/-sa-opportunity-platform/issues/95), parent [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76), [draft PR #97](https://github.com/Ituthema/-sa-opportunity-platform/pull/97).
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only. Claude approved specification A-20–A-23 including B-4; code review has not yet been requested or approved.
+- **Base:** `main@85bcebb01482ed7cc179f664047b28bfa8e80400`, rechecked unchanged.
+- **Branch:** `security/admin-route-default-deny`. **Head at this reconciliation:** `380a3958fd66c65b8755465418f4df98947b42be`. PR #97 remains open and draft.
+
+### Built-Worker request identity proof
+
+- CI run [#429](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51286342873) reached the repeated-slash smoke case after the configured `/admin` request returned the test-only `x-admin-request-identity-probe: passed` diagnostic. That diagnostic is emitted only after the outer Worker retrieves private WeakMap evidence using the exact Request and probe token. This is positive evidence that the built Worker wrapper and Astro middleware share the same module instance and Request identity for that tested path.
+- Run #429 did **not** pass overall. It failed later because raw `POST /admin//` received an unguarded 308 without the required protected response headers. The exact Request proof must not be confused with completion of the broader boundary verification.
+
+### Subsequent CI findings and corrections
+
+- CI run [#448](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51288138712), head `fdd9cfaf3500f4838f079fcc7b0e71f0389626a1`, failed during Astro typecheck because two malformed escaped-slash regex literals in `scripts/admin-worker-smoke.js` generated parser errors. The regex literals were corrected in subsequent branch commits.
+- CI run [#453](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51288433581), head `2a5a0095752c890c5d21bb9d1782858728532cc6`, passed typecheck/build and 226 of 228 tests, but two wrapper tests failed because they were mistakenly placed in `tests/admin-route-boundary.test.js` and referenced an undefined `invoke` helper. Those tests were moved into `tests/admin-worker-wrapper.test.js` in subsequent commits.
+- CI run [#456](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51288627505), head `b038849db9d7ad84aca12c7ada5d0791cd77c021`, likewise failed those two tests. The current branch head `380a3958fd66c65b8755465418f4df98947b42be` contains the corrected test placement.
+- To make the outer Worker intercept ambiguous admin-prefix requests before Static Assets, the selective `run_worker_first` patterns were broadened from `/admin`, `/admin/*`, `/api/admin`, `/api/admin/*` to `/admin*` and `/api/admin*`. This does not classify lookalikes as protected: the outer classifier still passes `/administrator` and `/api/administrator` through unchanged. The raw repeated-slash smoke test now requires the Worker-visible-path diagnostic rather than silently accepting a response that bypasses the Worker.
+- The broad patterns are selective, not global Worker-first. CI must verify repeated-slash handling and unchanged public lookalike/static delivery before acceptance.
+
+### Current status and next gates
+
+1. The initial exact Request/shared-module proof is positive, but the repeated-slash protected request path still needs exact-head built-Worker verification.
+2. CI run #456 applies to a pre-fix head and is not evidence for current head `380a395...`. A fresh successful CI run on the final head is required.
+3. Review the final CI logs for typecheck, all tests, local migrations, build, route inventory, generated Wrangler configuration, raw request-target matrix, configured/unconfigured Access denials, and public routes/assets.
+4. Once CI is green on the exact final head, send that exact SHA and diff to Claude for independent code review. Do not request or claim approval on an earlier head.
+5. PR #97 remains draft and unmerged pending those gates.
+
+### Scope boundary
+
+No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration (Issue #69), deployment, billing or paid services. Issue #96 reproducible npm installation remains separate.
