@@ -55,7 +55,7 @@ function withLocalProbeDiagnostics(response, env, rawPath, method) {
   if (env?.ADMIN_REQUEST_PROBE !== "enabled") return response;
   const headers = new Headers(response.headers);
   const safePath = typeof rawPath === "string"
-    ? rawPath.replace(/[\u0000-\u001f\u007f]/g, "?").slice(0, 2048)
+    ? rawPath.replace(/[^\x20-\x7e]/g, "?").slice(0, 2048)
     : "invalid";
   headers.set("x-admin-worker-visible-path", safePath);
   return new Response(method === "HEAD" ? null : response.body, {
