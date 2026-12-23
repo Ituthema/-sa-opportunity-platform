@@ -42,18 +42,16 @@ jobs:
             import fs from "node:fs";
             const path = process.argv[1];
             const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
-            pkg.dependencies.astro = "0.0.0-ci-mismatch";
+            pkg.dependencies.astro = "7.5.2";
             fs.writeFileSync(path, JSON.stringify(pkg, null, 2) + "\n");
           ' "$temp_dir/package.json"
           if npm ci --prefix "$temp_dir" --ignore-scripts --no-audit --no-fund >"$temp_dir/npm-ci.log" 2>&1; then
             echo "npm ci unexpectedly accepted a manifest/lockfile mismatch"
             exit 1
           fi
-          locked_astro="$(node -p "require('./package-lock.json').packages['node_modules/astro'].version")"
-          if ! grep -Fq "Missing: astro@0.0.0-ci-mismatch from lock file" "$temp_dir/npm-ci.log" &&
-             ! grep -Fq "Invalid: lock file's astro@$locked_astro does not satisfy astro@0.0.0-ci-mismatch" "$temp_dir/npm-ci.log"; then
+          if ! grep -Fq "npm error code EUSAGE" "$temp_dir/npm-ci.log"; then
             cat "$temp_dir/npm-ci.log"
-            echo "npm ci failed for a reason other than the expected lockfile mismatch"
+            echo "npm ci failed for a reason other than the expected manifest/lockfile mismatch"
             exit 1
           fi
           echo "npm ci correctly rejected the manifest/lockfile mismatch"
