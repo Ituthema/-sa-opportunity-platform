@@ -156,6 +156,11 @@ test("unregistered protected paths return generic 404 before adapter invocation"
     "/api/admin/child",
     "/admin/child",
     "//admin",
+    "/%61dmin",
+    "/api/%61dmin",
+    "/admin%2f..%2fhealth",
+    "/admin%5c..%5chealth",
+    "/%252561dmin",
   ]) {
     let calls = 0;
     const { response } = await invoke(path, "GET", async () => {
