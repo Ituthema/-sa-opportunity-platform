@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createOuterAdminWorker } from "../src/worker.js";
+import { createOuterAdminWorker } from "../src/lib/auth/admin-worker-boundary.js";
 import { recordAdminResponseEvidence } from "../src/lib/auth/admin-response-evidence.js";
 
 const protectedHeaders = {
