@@ -434,12 +434,15 @@ async function main() {
       "cf-access-jwt-assertion": "not-a-valid-jwt",
     });
     const configuredSlashWorkerPath = configuredSlashUnsupported.headers["x-admin-worker-visible-path"];
+    assert.equal(
+      typeof configuredSlashWorkerPath,
+      "string",
+      "configured repeated-slash admin request must reach the outer Worker before static asset handling",
+    );
     if (configuredSlashWorkerPath === "/admin" || configuredSlashWorkerPath === "/admin/") {
       assertMethodOutcome(configuredSlashUnsupported, 405, "configured normalized repeated-slash POST must be rejected by outer method policy");
-    } else if (configuredSlashWorkerPath && /^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/i.test(configuredSlashWorkerPath)) {
-      assertProtectedStatus(configuredSlashUnsupported, 404, "configured unsupported method on repeated-slash admin path");
     } else {
-      process.stdout.write(`Configured local workerd normalized /admin// before Worker to ${configuredSlashWorkerPath}.\\n`);
+      assertProtectedStatus(configuredSlashUnsupported, 404, "configured unregistered repeated-slash admin path");
     }
 
     const configuredHead = await rawRequest(configured.baseUrl, "/admin", "HEAD", {
