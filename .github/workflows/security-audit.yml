@@ -1,5 +1,6 @@
 name: Security dependency audit
 # Re-run against the regenerated, patched dependency lockfile.
+# Selector dependency overrides are exercised by the existing build/test workflow.
 
 on:
   pull_request:
