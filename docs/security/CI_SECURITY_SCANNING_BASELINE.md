@@ -54,7 +54,7 @@ For ordinary npm version updates, the configured cooldown is **7 days**. This gi
 
 The seven-day value is a deliberate project policy rather than a minimum release-age enforcement on the build itself. It governs Dependabot version-update PRs, not manually edited manifests/lockfiles. For manual dependency changes, reviewers must inspect release dates in the dependency diff and normally prefer versions at least seven days old. Any exception must be explicitly recorded in the PR with package/version, release age, reason, audit result, tests, and Project Owner acceptance. Security updates remain eligible immediately; an urgent security exception may therefore be younger than seven days but must be documented. The committed lockfile and `npm ci` remain the reproducibility control.
 
-**Current manual-change exception:** `wrangler@4.175.0` was less than seven days old when committed. It reaches seven days at 2026-12-23 20:30:06 SAST. The exception's package/version, release timing, zero-vulnerability audit result and CI evidence are recorded below; **Project Owner acceptance is pending and has not been assumed.**
+**Current manual-change exception:** `wrangler@4.175.0` was less than seven days old when committed (seven-day mark: 2026-12-23 20:30:06 SAST). Reason: it clears the npm audit findings while locking far fewer under-seven-day versions than the earlier Astro 7.5.3 / Wrangler 4.177.0 set. The Project Owner explicitly accepted this exception on 2026-12-23. Release timing, audit result and CI evidence are recorded below.
 
 ## 5. Secret scanning and code scanning
 
@@ -95,7 +95,7 @@ Claude's independent review of PR head `c38f74832a14cc0f5c931305b9d0c9505a7c3748
 - `astro@7.4.14` and `wrangler@4.175.0` are committed in `package.json` and `package-lock.json`.
 - The existing SVGO override remains scoped to `svgo@4.1.0`, retaining `css-select@7.0.0` and `css-what@8.1.0`.
 - The Wrangler test assertion was updated to the committed `4.175.0` version.
-- `wrangler@4.175.0` was published at **2026-12-16T18:30:06Z** (2026-12-16 20:30:06 SAST). It was less than seven days old when commit `7a220f0` was created. It reaches seven days at **2026-12-23 20:30:06 SAST**. The release-age exception is not yet accepted: Section 4 requires explicit Project Owner acceptance, which remains pending. The Owner has not accepted the earlier, newer Astro 7.5.3 / Wrangler 4.177.0 set either.
+- `wrangler@4.175.0` was published at **2026-12-16T18:30:06Z** (2026-12-16 20:30:06 SAST). It was less than seven days old when commit `7a220f0` was created. The Project Owner explicitly accepted this exception on 2026-12-23 (Section 4).
 - No hand-edited lockfile was used; Claude committed the tested generated alternative.
 
 ### Exact-head CI evidence
