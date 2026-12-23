@@ -310,7 +310,7 @@ test("checker exits non-zero when Worker-first static routing is not configured"
   withFixture({ runWorkerFirst: ["/api/*"] }, (root) => {
     const result = runChecker(root);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /run the Worker first/);
+    assert.match(result.stderr, /selective .*Worker-first patterns/);
   });
 });
 
@@ -325,10 +325,7 @@ test("checker exits non-zero when redirects reference a protected path", () => {
 
 test("checker rejects global Worker-first because public traffic must remain on Static Assets", () => {
   withFixture({ runWorkerFirst: true }, (root) => {
-    const result = spawnSync(process.execPath, [checkerPath], {
-      cwd: root,
-      encoding: "utf8",
-    });
+    const result = runChecker(root);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /global Worker-first is prohibited/);
   });
