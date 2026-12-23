@@ -70,6 +70,11 @@ test("canonical path classification protects encoded, repeated, case and separat
     "/admin\\..\\health",
     "/admin%2f..%2fhealth",
     "/api/admin%2f%2e%2e%2fhealth",
+    "/admin%5c..%5chealth",
+    "/admin%255c..%255chealth",
+    "/api/admin%5c%2e%2e%5chealth",
+    "/%252561dmin",
+    "/admin%252f..%252fhealth",
   ]) {
     assert.equal(isProtectedAdminPath(path), true, path);
   }
@@ -84,6 +89,11 @@ test("path classification is segment-aware and protects encoded traversal before
   assert.equal(isProtectedAdminPath("/admin\\..\\health"), true);
   assert.equal(isProtectedAdminPath("/admin%2f..%2fhealth"), true);
   assert.equal(isProtectedAdminPath("/api/admin%2f%2e%2e%2fhealth"), true);
+  assert.equal(isProtectedAdminPath("/admin%5c..%5chealth"), true);
+  assert.equal(isProtectedAdminPath("/admin%255c..%255chealth"), true);
+  assert.equal(isProtectedAdminPath("/api/admin%5c%2e%2e%5chealth"), true);
+  assert.equal(isProtectedAdminPath("/%252561dmin"), true);
+  assert.equal(isProtectedAdminPath("/admin%252f..%252fhealth"), true);
   assert.equal(isProtectedAdminPath("/foo/../admin"), true);
   assert.equal(isProtectedAdminPath("/administrator"), false);
   assert.equal(isProtectedAdminPath("/api/administrator"), false);
@@ -344,4 +354,23 @@ test("a handler exception is recorded as denied with its final 503 status", asyn
     outcome: "denied",
     status: 503,
   });
+});
+
+
+test("outer wrapper strips bodies from allowed HEAD responses", async () => {
+  const { response } = await invoke("/admin", "HEAD", async (req) => {
+    recordAdminResponseEvidence(req, "allowed", 200);
+    return guardedResponse(200, "must not be sent");
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "");
+});
+
+test("a valid guarded middleware 404 denial passes through", async () => {
+  const { response } = await invoke("/admin", "GET", async (req) => {
+    recordAdminResponseEvidence(req, "denied", 404);
+    return guardedResponse(404, JSON.stringify({ error: "Not found" }));
+  });
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: "Not found" });
 });
