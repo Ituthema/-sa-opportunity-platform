@@ -52,6 +52,20 @@ function outerResponse(status, message, method, extraHeaders = {}) {
   );
 }
 
+function withLocalProbeDiagnostics(response, env, rawPath, method) {
+  if (env?.ADMIN_REQUEST_PROBE !== "enabled") return response;
+  const headers = new Headers(response.headers);
+  const safePath = typeof rawPath === "string"
+    ? rawPath.replace(/[\\u0000-\\u001f\\u007f]/g, "?").slice(0, 2048)
+    : "invalid";
+  headers.set("x-admin-worker-visible-path", safePath);
+  return new Response(method === "HEAD" ? null : response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function isEvidenceConsistent(evidence, response) {
   if (!evidence || evidence.status !== response.status) return false;
   if (evidence.outcome !== "allowed" && evidence.outcome !== "denied") return false;
@@ -88,27 +102,48 @@ export function createOuterAdminWorker({ adapterHandler = handle } = {}) {
 
       // Public requests are passed to the adapter unchanged.
       if (!protectedPath) {
-        return adapterHandler(request, env, executionContext);
+        const publicResponse = await adapterHandler(request, env, executionContext);
+        return withLocalProbeDiagnostics(
+          publicResponse,
+          env,
+          rawPath,
+          request.method,
+        );
       }
 
       // The only currently registered protected pass-through forms.
       if (rawPath !== "/admin" && rawPath !== "/admin/") {
-        return outerResponse(404, "Not found", request.method);
+        return withLocalProbeDiagnostics(
+          outerResponse(404, "Not found", request.method),
+          env,
+          rawPath,
+          request.method,
+        );
       }
 
       // Enforce the route/method policy before Astro's origin check, routing,
       // trailing-slash handling, static handling or any authentication work.
       if (request.method !== "GET" && request.method !== "HEAD") {
-        return outerResponse(405, "Method not allowed", request.method, {
-          allow: "GET, HEAD",
-        });
+        return withLocalProbeDiagnostics(
+          outerResponse(405, "Method not allowed", request.method, {
+            allow: "GET, HEAD",
+          }),
+          env,
+          rawPath,
+          request.method,
+        );
       }
 
       let probeToken;
       try {
         probeToken = beginAdminRequestProbe(request);
       } catch {
-        return outerResponse(503, "Service unavailable", request.method);
+        return withLocalProbeDiagnostics(
+          outerResponse(503, "Service unavailable", request.method),
+          env,
+          rawPath,
+          request.method,
+        );
       }
 
       let response;
@@ -125,7 +160,12 @@ export function createOuterAdminWorker({ adapterHandler = handle } = {}) {
         !isEvidenceConsistent(evidence, response) ||
         !hasRequiredProtectedHeaders(response)
       ) {
-        return outerResponse(503, "Service unavailable", request.method);
+        return withLocalProbeDiagnostics(
+          outerResponse(503, "Service unavailable", request.method),
+          env,
+          rawPath,
+          request.method,
+        );
       }
 
       const headers = new Headers(response.headers);
@@ -133,6 +173,7 @@ export function createOuterAdminWorker({ adapterHandler = handle } = {}) {
       // signal and is absent from the normal Worker configuration.
       if (env?.ADMIN_REQUEST_PROBE === "enabled") {
         headers.set("x-admin-request-identity-probe", "passed");
+        headers.set("x-admin-worker-visible-path", rawPath);
       }
 
       return new Response(
