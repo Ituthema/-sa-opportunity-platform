@@ -150,7 +150,21 @@ export function createOuterAdminWorker({ adapterHandler = handle } = {}) {
       try {
         response = await adapterHandler(request, env, executionContext);
       } catch {
-        return outerResponse(503, "Service unavailable", request.method);
+        return withLocalProbeDiagnostics(
+          outerResponse(503, "Service unavailable", request.method),
+          env,
+          rawPath,
+          request.method,
+        );
+      }
+
+      if (!(response instanceof Response)) {
+        return withLocalProbeDiagnostics(
+          outerResponse(503, "Service unavailable", request.method),
+          env,
+          rawPath,
+          request.method,
+        );
       }
 
       const evidence = getAdminResponseEvidence(request, probeToken);
