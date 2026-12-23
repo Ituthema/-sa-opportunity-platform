@@ -2110,3 +2110,15 @@ CI run #439 records that local workerd normalised literal `/admin/../health` and
 ### Scope boundary remains binding
 
 No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration, deployment, billing or paid services. Issue #96 remains separate.
+
+
+## 2026-12-23 — Final code-review target and exact-head CI result
+
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only. Specification A-20–A-23 including B-4 is approved; code review is now requested.
+- **Code-review target:** `fab96298138cb2ce0f6bbbfb4e00dd5c8e8d1122` (base `main@85bcebb01482ed7cc179f664047b28bfa8e80400`).
+- **Exact-head CI:** [Run #441 — SUCCESS](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51290820861) on that exact SHA: 231 tests passed, 0 failed; Astro check 0 errors; build completed; route inventory passed (6 routes, 2 route-method policies); built-Worker smoke passed.
+- **Claude code review request:** posted at [Issue #95 comment](https://github.com/Ituthema/-sa-opportunity-platform/issues/95#issuecomment-7986207956) and [PR #97 comment](https://github.com/Ituthema/-sa-opportunity-platform/pull/97#issuecomment-7986209213). The request names exact SHA `fab962...`; no code-review verdict has yet been received.
+- The exact-head CI confirms the private Request-bound evidence handshake, allowed/denied final response evidence, 401/403/503 handling, 404/405 route/method policy, redirects/errors/header containment, encoded raw-path matrix and public-route checks.
+- Local workerd normalises literal `/admin/../health` and `/admin\\..\\health` to `/health` before Worker execution. This is recorded as a local transport limitation; no production-edge normalisation claim is made. Issue #69 remains separate.
+- The assignment ledger and task register have been updated. Branch head immediately before this final handover note: `66f94cf8709e0262e0955e79e83eb6daae760799`. This note is coordination-only; no runtime source changes are introduced.
+- **Next:** run CI on the post-handover documentation head. If green, update the Claude code-review request to that exact final PR head (the diff change is documentation-only) and await Claude's verdict. Keep PR #97 draft and unmerged. No deployment.
