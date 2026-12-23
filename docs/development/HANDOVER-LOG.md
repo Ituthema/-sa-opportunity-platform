@@ -1997,3 +1997,38 @@ Await Claude's read-only architecture review and Project Owner decision. Preserv
 
 
 **A-20 clarification added after source inspection:** the outer guard must classify the Worker-visible path component from the original `request.url` string before project code applies `new URL(...).pathname` or other canonicalisation. Tests include percent-encoded dot segments and must log the exact path string visible inside the Worker. This does not claim access to bytes already normalised by Cloudflare's production edge; Issue #69 remains the separate gate. See Issue #95 A-20 and the updated Claude review request comment #7969291105.
+
+
+## 2026-12-23 — CLAUDE APPROVES AMENDED SPECIFICATION A-20 TO A-23; BUILT-WORKER IDENTITY PROOF IS NEXT
+
+- **Task:** `ADMIN-ROUTE-DEFAULT-DENY-IMPLEMENTATION`; [Issue #95](https://github.com/Ituthema/-sa-opportunity-platform/issues/95), parent [Issue #76](https://github.com/Ituthema/-sa-opportunity-platform/issues/76), [draft PR #97](https://github.com/Ituthema/-sa-opportunity-platform/pull/97).
+- **Implementation owner:** ChatGPT. **Independent reviewer:** Claude (Anthropic), read-only. Claude's review text is authored by Claude and relayed by ChatGPT; it is not a formal GitHub review submission from Claude's account.
+- **Base:** `main@85bcebb01482ed7cc179f664047b28bfa8e80400` (rechecked 2026-12-23; unchanged).
+- **Branch:** `security/admin-route-default-deny`. **Branch head before coordination reconciliation:** `caeceae2686b955c11949c860c01b006448a83ba`. Coordination-only commits: task register `096ad297756d62232afa703e468e26fc43c8bc32`; assignment ledger `c767e647f2af4a230b310ec4d65b509c1b774805`. PR #97 remains open and draft.
+- **Claude specification verdict:** **APPROVE DELTA**. Claude approved A-20 through A-23, including B-4. Review was read-only; Claude ran no builds or tests. The approval applies to the specification only, not PR #97 code, merge or deployment.
+- **Review relay:** [Issue #95 B-4 review relay](https://github.com/Ituthema/-sa-opportunity-platform/issues/95#issuecomment-7985156326); [focused B-4 review request](https://github.com/Ituthema/-sa-opportunity-platform/issues/95#issuecomment-7985158332). The APPROVE DELTA response has been received in the project conversation; it must be relayed to GitHub with accurate Claude authorship/ChatGPT messenger attribution after checking for duplicates.
+
+### Current approved architecture and evidence contract
+
+- A thin outer Worker guard classifies the Worker-visible raw path before Astro. Only exact `/admin` and `/admin/` GET/HEAD pass through; unsupported methods on those exact paths receive outer 405 with `Allow: GET, HEAD`. Other protected raw paths, including `/api/admin` and ambiguous forms, receive generic 404.
+- Astro middleware remains the only JWT, active-account, role and D1 authorization point. The outer wrapper performs no duplicate authentication/authorization.
+- Private request-bound evidence must be recorded for every final protected middleware response, allowed or denied, immediately before return, and after downstream handler completion where applicable. Evidence includes `allowed`/`denied` and the exact final status. The wrapper requires evidence for the exact Request and matching status; 2xx requires `allowed`. Valid 401, 403 and unconfigured-Access 503 denials pass through with matching `denied` evidence. A 2xx with `denied`, forged response header without private evidence, absent/mismatched evidence, missing headers, redirects or adapter exceptions become generic 503.
+- Claude's non-blocking recommendation: record a 503 caused by a handler exception as `denied`, so it cannot be confused with an allowed outcome. Incorporate this in implementation/tests.
+- Outer-generated HEAD responses must be bodyless. Outer-generated unregistered protected-path responses use generic 404 with private/no-store and noindex headers.
+- Keep the prior stop condition: first prove in the built Worker that the exact Request object is preserved and that outer Worker and Astro middleware share the same module instance for the private evidence channel. If either cannot be proven, stop. No response-header, global mutable flag, URL-only key or unbound-boolean fallback. An ExecutionContext candidate (including `locals.cfContext`) may be investigated only if Request identity fails, and requires concrete CI evidence plus a new independent review before use.
+- Retain explicit Worker-first admin patterns; no global Worker-first. Do not require `html_handling: none`; prove public static delivery remains unchanged.
+- Local workerd cannot establish production Cloudflare edge URL normalisation; Issue #69 remains the separate production-edge gate.
+
+### Next sequence — do not skip
+
+1. Confirm the live task register, assignment ledger, branch head, open PRs, current main SHA and outstanding CI before implementation. This handover is not a substitute for live state.
+2. Implement only the smallest built-Worker probe needed to prove exact Request identity and shared module-instance behaviour for the private evidence channel. This is within the previously Owner-authorised bounded route-guard task, now that Claude has approved the specification. Do not implement broader runtime changes until this proof succeeds.
+3. If the probe fails or cannot establish both properties, stop and return with the actual evidence. Do not silently switch to ExecutionContext or another weaker mechanism.
+4. If proof succeeds, implement the approved path classifier, outer method/route boundary, middleware final-response evidence, adapter containment and required tests. Include the non-blocking handler-exception `denied` evidence rule.
+5. Obtain green CI on the exact final PR head, including build/typecheck, generated Wrangler config, raw Worker path matrix, request-identity/module-sharing proof, response evidence/status tests, public routes/assets regression and bodyless HEAD checks.
+6. Send Claude the exact final commit SHA and diff for independent code review. Resolve blocking findings and rerun affected checks on the final head before any merge decision.
+7. PR #97 remains draft and must not be merged before exact-head Claude code review and all required CI checks are green. No deployment.
+
+### Scope and exclusions remain unchanged
+
+No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, D1 schema/migrations, remote D1, Cloudflare Access configuration, secrets, live identity operations, denial-event persistence/retention, production-edge configuration, deployment, billing or paid services. Issue #96 reproducible npm installation remains a separate task.
