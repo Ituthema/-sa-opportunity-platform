@@ -27,12 +27,12 @@ function request(path, method = "GET") {
   return new Request(`https://worker.example.invalid${path}`, { method });
 }
 
-async function invoke(path, method, adapterHandler) {
+async function invoke(path, method, adapterHandler, env = { ADMIN_REQUEST_PROBE: "enabled" }) {
   const worker = makeWorker(adapterHandler);
   const req = request(path, method);
   const response = await worker.fetch(
     req,
-    { ADMIN_REQUEST_PROBE: "enabled" },
+    env,
     {},
   );
   return { request: req, response };
@@ -156,7 +156,6 @@ test("unregistered protected paths return generic 404 before adapter invocation"
     "/api/admin/child",
     "/admin/child",
     "//admin",
-    "/administrator", // lookalike is public and must not be classified as protected
   ]) {
     let calls = 0;
     const { response } = await invoke(path, "GET", async () => {
@@ -198,4 +197,28 @@ test("raw path extraction preserves dot segments, repeated separators and query 
     "/admin%2f..%2fhealth",
   );
   assert.equal(extractWorkerVisiblePath("https://worker.example.invalid?tab=1"), "/");
+});
+
+
+test("non-protected requests pass through with the original Response unchanged", async () => {
+  for (const path of ["/administrator", "/api/administrator", "/health"]) {
+    const upstream = new Response("public response", {
+      status: 200,
+      headers: { "x-public": "unchanged" },
+    });
+    let receivedRequest;
+    const { request: originalRequest, response } = await invoke(
+      path,
+      "GET",
+      async (req) => {
+        receivedRequest = req;
+        return upstream;
+      },
+      {},
+    );
+    assert.equal(receivedRequest, originalRequest);
+    assert.equal(response, upstream);
+    assert.equal(response.headers.get("x-public"), "unchanged");
+    assert.equal(response.headers.get("x-admin-worker-visible-path"), null);
+  }
 });
