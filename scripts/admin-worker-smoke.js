@@ -314,6 +314,7 @@ async function main() {
     assert.ok([200, 503].includes(health.status), "Public health route must remain reachable without Access");
     const home = await fetch(new URL("/", unconfigured.baseUrl));
     assert.equal(home.status, 200, "Prerendered public home page must remain reachable without Access");
+    assert.equal(home.headers.get("x-admin-worker-visible-path"), null);
   } finally {
     if (unconfigured) await stopWorker(unconfigured.child);
   }
