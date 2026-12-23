@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - "phase-1/**"
+      - "security/**"
 
 permissions:
   contents: read
