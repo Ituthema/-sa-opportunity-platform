@@ -330,7 +330,7 @@ async function main() {
     assert.match(html, /<title>South African Opportunity Platform<\/title>/i, "prerendered public home page must contain its expected title");
     assert.match(
       html,
-      /<h1\\b[^>]*>\\s*Find your next opportunity\\.\\s*<\\/h1\\s*>/i,
+      /<h1\b[^>]*>\s*Find your next opportunity\.\s*<\/h1\s*>/i,
       "prerendered public home page must contain its expected page heading",
     );
   } finally {
