@@ -2167,3 +2167,19 @@ No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, 
 - **Branch-head convention:** the live PR #102 head is authoritative; always fetch it before review or takeover rather than relying on a static SHA in this handover.
 - **PR status:** #102 is open and not draft. Claude's REQUEST CHANGES comment is recorded; no formal GitHub review was submitted from Claude's account.
 - **Next:** obtain or generate the tested alternative `package-lock.json`; update `package.json` and the Wrangler test assertion; rerun exact-head CI; request Claude focused re-review of the new SHA. Do not merge before approval.
+
+
+## 2026-12-23 — Claude-authored repin and current PR #102 handover (supersedes prior pending-lockfile notes)
+
+- **Task:** `CI-SECURITY-SCANNING-BASELINE`; Issue #70; [PR #102](https://github.com/Ituthema/-sa-opportunity-platform/pull/102).
+- **Task implementation owner:** ChatGPT. **Repin commit author:** Claude (Anthropic), read-only GitHub access; Claude's work was relayed through the Project Owner/ChatGPT workflow. Claude does not have repository write permission.
+- **Branch:** `security/ci-security-scanning-baseline`; base `main@9d4936bb45729bbbddaec2383c9f1f6a3fefdcd8`.
+- **Current verified head:** `7a220f07466c0428cc4004b25097c8d82a1c8798`, a normal fast-forward from `a8fad074e0b301769f844088eb6b091ce5b773e7`.
+- **Commit scope:** changed only `package.json`, `package-lock.json` and the Wrangler test assertion. The committed versions are Astro `7.4.14` and Wrangler `4.175.0`; the working SVGO override remains scoped to `svgo@4.1.0`.
+- **Release-age record:** `wrangler@4.175.0` was published at `2026-12-16T18:30:06Z` (20:30:06 SAST). It was less than seven days old when `7a220f0` was committed; it crossed seven days at `2026-12-23 20:30:06 SAST`. This records the historical age at commit time; the package has since passed the seven-day observation period.
+- **Exact-head CI:** runs [#51320637347](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51320637347) and [#51320628766](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51320628766) each completed with both jobs successful: `Audit the complete locked npm dependency tree` and `Build, test and validate local D1 migrations`. Four job executions passed across the two runs. Claude reports local npm audit 0 and 231/231 tests on identical files.
+- **Required-check fact:** the audit job is not a required branch-protection check. Active `Protect main` ruleset #29433203 requires only `Build, test and validate local D1 migrations`; no branch-protection settings were changed.
+- **Claude review state:** Claude's earlier REQUEST CHANGES review at `c38f74832a14cc0f5c931305b9d0c9505a7c3748` remains historical and is not approval of the repin. Claude must independently review the final documentation-updated head. Existing review comment #7989114531 is the review-request thread to update; avoid creating a duplicate request.
+- **Outstanding:** update the security baseline, task register, assignment ledger, handover and PR description to the committed state; then relay the final SHA and focused review request to Claude. Project Owner still needs to verify Secret Scanning/push protection, Dependabot alerts/security updates, CodeQL default setup, and dependency-graph/token permissions. The dependency-review job remains removed after API 403.
+- **Status:** PR #102 remains open, not draft, unapproved and unmerged. Do not merge until Claude approves the final exact head and applicable required checks pass.
+- **Scope boundary:** no paid features, billing, security-setting changes, credentials/secrets, remote D1, Cloudflare configuration, production deployment or live identity operations.
