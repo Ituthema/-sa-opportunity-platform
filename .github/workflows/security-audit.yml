@@ -1,4 +1,5 @@
 name: Security dependency audit
+# Re-run against the regenerated, patched dependency lockfile.
 
 on:
   pull_request:
