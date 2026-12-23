@@ -328,7 +328,11 @@ async function main() {
 
     const html = await publicHome.text();
     assert.match(html, /<title>South African Opportunity Platform<\/title>/i, "prerendered public home page must contain its expected title");
-    assert.match(html, /<h1>Find your next opportunity\.<\/h1>/i, "prerendered public home page must contain its expected page heading");
+    assert.match(
+      html,
+      /<h1\\b[^>]*>\\s*Find your next opportunity\\.\\s*<\\/h1\\s*>/i,
+      "prerendered public home page must contain its expected page heading",
+    );
   } finally {
     if (staticWorker) await stopWorker(staticWorker.child);
   }
