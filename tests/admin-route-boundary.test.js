@@ -6,6 +6,10 @@ import {
   isProtectedAdminPath,
 } from "../src/lib/auth/admin-route-boundary.js";
 import { isAdminRequestAuthorized } from "../src/lib/auth/admin-request-decision.js";
+import {
+  beginAdminRequestProbe,
+  getAdminResponseEvidence,
+} from "../src/lib/auth/admin-response-evidence.js";
 
 const env = {
   DB: { prepare() {} },
@@ -62,6 +66,10 @@ test("canonical path classification protects encoded, repeated, case and separat
     "/%61dmin/%FF",
     "/api/admin",
     "/api/%61dmin",
+    "/admin/../health",
+    "/admin\\..\\health",
+    "/admin%2f..%2fhealth",
+    "/api/admin%2f%2e%2e%2fhealth",
   ]) {
     assert.equal(isProtectedAdminPath(path), true, path);
   }
@@ -72,6 +80,13 @@ test("path classification is segment-aware and protects encoded traversal before
   assert.equal(isProtectedAdminPath("/api/administrator"), false);
   assert.equal(isProtectedAdminPath("/admin/%2e%2e/health"), true);
   assert.ok(canonicalPathCandidates("/admin/%2e%2e/health").includes("/health"));
+  assert.equal(isProtectedAdminPath("/admin/../health"), true);
+  assert.equal(isProtectedAdminPath("/admin\\..\\health"), true);
+  assert.equal(isProtectedAdminPath("/admin%2f..%2fhealth"), true);
+  assert.equal(isProtectedAdminPath("/api/admin%2f%2e%2e%2fhealth"), true);
+  assert.equal(isProtectedAdminPath("/foo/../admin"), true);
+  assert.equal(isProtectedAdminPath("/administrator"), false);
+  assert.equal(isProtectedAdminPath("/api/administrator"), false);
   assert.equal(isProtectedAdminPath("/public?next=/admin"), false);
 });
 
@@ -281,4 +296,52 @@ test("middleware responses for protected paths include headers even when no rout
   );
   assert.equal(response.status, 404);
   assertProtectedHeaders(response);
+});
+
+
+test("middleware records final allowed evidence after the downstream handler completes", async () => {
+  const context = makeContext("/admin", { routePattern: "/admin" });
+  const token = beginAdminRequestProbe(context.request);
+  const { boundary } = makeBoundary(async () => ({ ok: true }));
+  let handlerCompleted = false;
+  const response = await boundary(context, async () => {
+    handlerCompleted = true;
+    return new Response("created", { status: 201 });
+  });
+  assert.equal(handlerCompleted, true);
+  assert.equal(response.status, 201);
+  assert.deepEqual(getAdminResponseEvidence(context.request, token), {
+    outcome: "allowed",
+    status: 201,
+  });
+});
+
+test("middleware records every final authorization denial with denied outcome and exact status", async () => {
+  for (const status of [401, 403, 503]) {
+    const context = makeContext("/admin", { routePattern: "/admin" });
+    const token = beginAdminRequestProbe(context.request);
+    const { boundary } = makeBoundary(async () => ({ ok: false, status }));
+    const response = await boundary(context, async () => {
+      assert.fail("denied authorization must not invoke the handler");
+    });
+    assert.equal(response.status, status);
+    assert.deepEqual(getAdminResponseEvidence(context.request, token), {
+      outcome: "denied",
+      status,
+    });
+  }
+});
+
+test("a handler exception is recorded as denied with its final 503 status", async () => {
+  const context = makeContext("/admin", { routePattern: "/admin" });
+  const token = beginAdminRequestProbe(context.request);
+  const { boundary } = makeBoundary(async () => ({ ok: true }));
+  const response = await boundary(context, async () => {
+    throw new Error("private handler failure");
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(getAdminResponseEvidence(context.request, token), {
+    outcome: "denied",
+    status: 503,
+  });
 });
