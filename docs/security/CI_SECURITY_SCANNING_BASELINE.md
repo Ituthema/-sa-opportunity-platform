@@ -21,17 +21,17 @@ The remediation was applied without `npm audit fix --force`:
 
 | Dependency | Before | After |
 |---|---:|---:|
-| `astro` | 7.4.4 | 7.4.14 (Claude-tested candidate; pending lockfile commit) |
-| `wrangler` | 4.161.0 | 4.175.0 (Claude-tested candidate; pending lockfile commit) |
+| `astro` | 7.4.4 | 7.4.14 (committed in `7a220f07466c0428cc4004b25097c8d82a1c8798`; Claude-tested) |
+| `wrangler` | 4.161.0 | 4.175.0 (committed in `7a220f07466c0428cc4004b25097c8d82a1c8798`; Claude-tested) |
 | `css-select` (under SVGO) | 6.0.0 | 7.0.0 |
 | `css-what` (under SVGO) | 7.0.0 | 8.1.0 |
 | `domutils` | 3.2.2 | 4.1.2 |
 
 The override is now scoped to `svgo@4.1.0` only, with removal condition: remove it when the SVGO release used by the project accepts patched `css-select`/`css-what` versions in its declared dependency ranges. It is not a global override of selector libraries. This updates the selector dependency chain to patched releases while avoiding a forced Astro major downgrade. The exact lockfile was regenerated using npm 10.9.9 with package scripts disabled during lockfile generation. The regeneration changed 67 lockfile package entries across the Astro/Wrangler dependency graphs (including required transitive major-version changes); no other root direct dependency version changed. The resulting graph was verified by clean install, the full application test/build suite and npm audit.
 
-The latest observed audit completed with **0 info, 0 low, 0 moderate, 0 high, 0 critical and 0 total vulnerabilities**. Exact audit run: [GitHub Actions #51308114433](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51308114433), job **Audit the complete locked npm dependency tree**. It used Node 22.23.4, npm 10.9.9 and a successful clean `npm ci`.
+The latest observed audit completed with **0 info, 0 low, 0 moderate, 0 high, 0 critical and 0 total vulnerabilities**. Historical baseline audit run: [GitHub Actions #51308114433](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51308114433), job **Audit the complete locked npm dependency tree**. The repinned lockfile was subsequently re-audited on the exact PR head; see Section 8. It used Node 22.23.4, npm 10.9.9 and a successful clean `npm ci`.
 
-The existing local D1 toolchain test pinned Wrangler 4.161.0. Its assertion will be updated to the Claude-tested 4.175.0 release. The manifest/lockfile negative test checks both npm's `EUSAGE` error class and the `does not satisfy` detail, preventing a missing-lockfile failure from passing as a mismatch test.
+The local D1 toolchain test assertion is updated to the committed Wrangler 4.175.0 release. The manifest/lockfile negative test checks both npm's `EUSAGE` error class and the `does not satisfy` detail, preventing a missing-lockfile failure from passing as a mismatch test.
 
 ## 3. CI dependency-audit control
 
@@ -83,9 +83,37 @@ Dependency review is available at no additional cost for public GitHub.com repos
 - Strict audit gate exception policy: the default is fail closed. If an advisory has no safe fix, do not add an unreviewed suppression or silently bypass the job. Open/record an issue with affected package and advisory, severity, exposure/exploitability evidence, fix availability, mitigation, owner, and expiry/recheck date. The Project Owner must explicitly accept the temporary risk. Merge-control bypass is governed separately by the active main ruleset; do not claim an exception authorises a bypass. Prefer an upstream fix or safe patched version.
 - No production or remote database operations were performed.
 
-## 8. Review follow-up (2026-12-23)
+## 8. Review follow-up and committed repin (2026-12-23)
 
-Claude's independent review of PR head `c38f74832a14cc0f5c931305b9d0c9505a7c3748` returned REQUEST CHANGES. The tested lower-age candidate is Astro 7.4.14 and Wrangler 4.175.0; one version (`wrangler@4.175.0`) was 6.7 days old at review and reaches seven days on 2026-12-23. Do not substitute these manifest versions without regenerating the lockfile using the exact npm 10.9.9 command and validating the resulting full tree. The candidate lockfile is not yet available to ChatGPT in this session. The two blocking findings remain open until that lockfile is committed, CI passes, and Claude re-reviews the new exact head.
+Claude's independent review of PR head `c38f74832a14cc0f5c931305b9d0c9505a7c3748` returned REQUEST CHANGES. The tested alternative was committed by Claude (Anthropic) to the existing branch as `7a220f07466c0428cc4004b25097c8d82a1c8798`, a normal fast-forward from `a8fad074e0b301769f844088eb6b091ce5b773e7`. Claude authored the commit; ChatGPT remains the task implementation owner and is responsible for the remaining coordination/documentation updates.
+
+### Committed dependency versions and age disclosure
+
+- `astro@7.4.14` and `wrangler@4.175.0` are committed in `package.json` and `package-lock.json`.
+- The existing SVGO override remains scoped to `svgo@4.1.0`, retaining `css-select@7.0.0` and `css-what@8.1.0`.
+- The Wrangler test assertion was updated to the committed `4.175.0` version.
+- `wrangler@4.175.0` was published at **2026-12-16T18:30:06Z** (2026-12-16 20:30:06 SAST). It was less than seven days old when commit `7a220f0` was created. It reached seven days of age at **2026-12-23 20:30:06 SAST**. This is recorded as a historical release-age exception at commit time; the version has since passed the seven-day observation period. This record does not claim the Project Owner accepted the earlier, newer Astro 7.5.3 / Wrangler 4.177.0 set.
+- No hand-edited lockfile was used; Claude committed the tested generated alternative.
+
+### Exact-head CI evidence
+
+The live PR head is `7a220f07466c0428cc4004b25097c8d82a1c8798`. Both associated GitHub Actions runs completed successfully:
+
+- [Run #51320637347](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51320637347): **Audit the complete locked npm dependency tree** — success; **Build, test and validate local D1 migrations** — success.
+- [Run #51320628766](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51320628766): **Audit the complete locked npm dependency tree** — success; **Build, test and validate local D1 migrations** — success.
+
+All four job executions passed on the exact repin commit. The workflow steps confirm clean locked dependency installation, the manifest/lockfile mismatch negative test, and application/local-D1 validation completed successfully. Claude additionally reports local `npm audit` with 0 findings and 231/231 tests on identical files. These CI jobs are not evidence that the npm audit job is a required branch-protection check.
+
+### Required-check accuracy and security settings
+
+The report's required-check statement remains: active `Protect main` ruleset #29433203 requires only `Build, test and validate local D1 migrations`; npm audit is not currently a required check. Issue #68 remains open for wider ruleset readiness. The dependency-review action remains removed after the dependency-review API returned HTTP 403; Owner follow-up to verify dependency-graph enablement and token permissions remains outstanding. Secret Scanning, push protection, Dependabot alerts/security updates and CodeQL settings remain unverified; no repository security settings were changed.
+
+### Remaining acceptance gates
+
+- Update all coordination records and this report to the committed state.
+- Obtain Claude's focused independent re-review of the final documentation-updated PR head. Claude's prior REQUEST CHANGES verdict applies to `c38f748...`; it is not approval of `7a220f0...` or any later head.
+- Keep PR #102 open and unmerged until Claude approves the exact final head and all applicable required checks pass.
+- Project Owner's security-settings follow-up remains outstanding. No production or remote database operations were performed.
 
 ## 7. Deliberate non-goals
 
