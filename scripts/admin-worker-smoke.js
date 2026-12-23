@@ -30,6 +30,8 @@ async function startWorker(extraArgs = []) {
       HOST,
       "--port",
       String(port),
+      "--var",
+      "ADMIN_REQUEST_PROBE:enabled",
       ...extraArgs,
     ],
     { stdio: ["ignore", "pipe", "pipe"] },
@@ -82,6 +84,9 @@ function assertSecurityHeaders(response) {
   const get = (name) => typeof headers.get === "function"
     ? headers.get(name)
     : headers[name.toLowerCase()];
+  // This test-only marker is emitted by the outer Worker only after the
+  // private WeakMap handshake succeeds. It proves the built entrypoint ran,
+  // the exact Request reached middleware, and both imported one module.
   assert.equal(get("cache-control"), "private, no-store");
   assert.equal(get("x-robots-tag"), "noindex, nofollow, noarchive");
   assert.equal(get("referrer-policy"), "no-referrer");
@@ -156,6 +161,11 @@ async function main() {
       `GET /admin without Access configuration must fail closed with 503.\n${unconfigured.output()}`,
     );
     assertSecurityHeaders(unconfigured.response);
+    assert.equal(
+      unconfigured.response.headers.get("x-admin-request-identity-probe"),
+      "passed",
+      "built Worker must prove exact Request identity and shared evidence-module instance",
+    );
     assert.deepEqual(await unconfigured.response.json(), { error: "Access denied" });
 
     const nested = await rawRequest(unconfigured.baseUrl, "/admin/unimplemented-child");
@@ -304,6 +314,11 @@ async function main() {
       `GET /admin with Access configured but no assertion must fail closed with 401.\n${configured.output()}`,
     );
     assertSecurityHeaders(configured.response);
+    assert.equal(
+      configured.response.headers.get("x-admin-request-identity-probe"),
+      "passed",
+      "configured built Worker must preserve the exact Request and shared module instance",
+    );
     assert.deepEqual(await configured.response.json(), { error: "Access denied" });
 
     const invalidAssertion = await rawRequest(configured.baseUrl, "/admin", "GET", {
