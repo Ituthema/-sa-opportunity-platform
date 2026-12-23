@@ -1,7 +1,8 @@
 import { handle } from "@astrojs/cloudflare/handler";
+import { isProtectedAdminPath } from "./lib/auth/admin-path-classifier.js";
 import {
   beginAdminRequestProbe,
-  hasAdminMiddlewareObserved,
+  getAdminResponseEvidence,
 } from "./lib/auth/admin-response-evidence.js";
 
 const PROTECTED_HEADERS = Object.freeze({
@@ -10,67 +11,140 @@ const PROTECTED_HEADERS = Object.freeze({
   "referrer-policy": "no-referrer",
   "x-content-type-options": "nosniff",
   "x-robots-tag": "noindex, nofollow, noarchive",
+  // Consistency/debugging signal only. The private WeakMap evidence below is
+  // the wrapper's proof; this response header is never treated as authority.
   "x-admin-route-guard": "enforced",
 });
 
-function unavailable(method) {
+function extractWorkerVisiblePath(requestUrl) {
+  if (typeof requestUrl !== "string") return null;
+  const schemeEnd = requestUrl.indexOf("://");
+  if (schemeEnd <= 0) return null;
+
+  const authorityStart = schemeEnd + 3;
+  let pathStart = -1;
+  for (let index = authorityStart; index < requestUrl.length; index += 1) {
+    const character = requestUrl[index];
+    if (character === "/") {
+      pathStart = index;
+      break;
+    }
+    if (character === "?" || character === "#") return "/";
+  }
+
+  if (pathStart === -1) return "/";
+  let pathEnd = requestUrl.length;
+  for (const delimiter of ["?", "#"]) {
+    const index = requestUrl.indexOf(delimiter, pathStart);
+    if (index !== -1 && index < pathEnd) pathEnd = index;
+  }
+  return requestUrl.slice(pathStart, pathEnd) || "/";
+}
+
+function outerResponse(status, message, method, extraHeaders = {}) {
+  const headers = new Headers(PROTECTED_HEADERS);
+  for (const [name, value] of Object.entries(extraHeaders)) {
+    headers.set(name, value);
+  }
   return new Response(
-    method === "HEAD" ? null : JSON.stringify({ error: "Service unavailable" }),
-    { status: 503, headers: PROTECTED_HEADERS },
+    method === "HEAD" ? null : JSON.stringify({ error: message }),
+    { status, headers },
   );
 }
 
-export default {
-  async fetch(request, env, executionContext) {
-    // This exact-path selection is only the first identity/module-sharing
-    // probe. The complete raw-target classifier and outer route/method policy
-    // are implemented only after the built-Worker proof succeeds.
-    let pathname;
-    try {
-      pathname = new URL(request.url).pathname;
-    } catch {
-      return handle(request, env, executionContext);
-    }
+function isEvidenceConsistent(evidence, response) {
+  if (!evidence || evidence.status !== response.status) return false;
+  if (evidence.outcome !== "allowed" && evidence.outcome !== "denied") return false;
 
-    if (pathname !== "/admin" && pathname !== "/admin/") {
-      return handle(request, env, executionContext);
-    }
+  const { status, outcome } = evidence;
+  if (status >= 200 && status < 300) return outcome === "allowed";
+  if (status === 401 || status === 403 || status === 405) return outcome === "denied";
+  if (status === 404 || status === 503) return true;
+  return false;
+}
 
-    let probeToken;
-    try {
-      probeToken = beginAdminRequestProbe(request);
-    } catch {
-      return unavailable(request.method);
-    }
+function hasRequiredProtectedHeaders(response) {
+  const expected = {
+    "cache-control": "private, no-store",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex, nofollow, noarchive",
+    "x-admin-route-guard": "enforced",
+  };
+  return Object.entries(expected).every(([name, value]) =>
+    response.headers.get(name) === value,
+  );
+}
 
-    let response;
-    try {
-      response = await handle(request, env, executionContext);
-    } catch {
-      return unavailable(request.method);
-    }
+export function createOuterAdminWorker({ adapterHandler = handle } = {}) {
+  if (typeof adapterHandler !== "function") {
+    throw new TypeError("Outer admin Worker requires the public Astro adapter handler");
+  }
 
-    // A match proves both that middleware saw the exact Request instance
-    // passed to the public adapter handler and that both bundles share this
-    // module-scoped WeakMap instance. No response header is used as proof.
-    if (!hasAdminMiddlewareObserved(request, probeToken)) {
-      return unavailable(request.method);
-    }
+  return {
+    async fetch(request, env, executionContext) {
+      const rawPath = extractWorkerVisiblePath(request.url);
+      const protectedPath = rawPath === null || isProtectedAdminPath(rawPath);
 
-    const headers = new Headers(response.headers);
-    // Wrangler's local smoke test opts into this diagnostic only. It is not
-    // an authorization signal and is absent from the normal Worker config.
-    if (env?.ADMIN_REQUEST_PROBE === "enabled") {
-      headers.set("x-admin-request-identity-probe", "passed");
-    }
+      // Public requests are passed to the adapter unchanged.
+      if (!protectedPath) {
+        return adapterHandler(request, env, executionContext);
+      }
 
-    return new Response(
-      request.method === "HEAD" ? null : response.body,
-      {
-        status: response.status,
-        statusText: response.statusText,
-        headers,
-      },
-    );
-  },
-};
+      // The only currently registered protected pass-through forms.
+      if (rawPath !== "/admin" && rawPath !== "/admin/") {
+        return outerResponse(404, "Not found", request.method);
+      }
+
+      // Enforce the route/method policy before Astro's origin check, routing,
+      // trailing-slash handling, static handling or any authentication work.
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return outerResponse(405, "Method not allowed", request.method, {
+          allow: "GET, HEAD",
+        });
+      }
+
+      let probeToken;
+      try {
+        probeToken = beginAdminRequestProbe(request);
+      } catch {
+        return outerResponse(503, "Service unavailable", request.method);
+      }
+
+      let response;
+      try {
+        response = await adapterHandler(request, env, executionContext);
+      } catch {
+        return outerResponse(503, "Service unavailable", request.method);
+      }
+
+      const evidence = getAdminResponseEvidence(request, probeToken);
+      const isRedirect = response.status >= 300 && response.status < 400;
+      if (
+        isRedirect ||
+        !isEvidenceConsistent(evidence, response) ||
+        !hasRequiredProtectedHeaders(response)
+      ) {
+        return outerResponse(503, "Service unavailable", request.method);
+      }
+
+      const headers = new Headers(response.headers);
+      // Local smoke tests opt into this diagnostic. It is not an authorization
+      // signal and is absent from the normal Worker configuration.
+      if (env?.ADMIN_REQUEST_PROBE === "enabled") {
+        headers.set("x-admin-request-identity-probe", "passed");
+      }
+
+      return new Response(
+        request.method === "HEAD" ? null : response.body,
+        {
+          status: response.status,
+          statusText: response.statusText,
+          headers,
+        },
+      );
+    },
+  };
+}
+
+export default createOuterAdminWorker();
