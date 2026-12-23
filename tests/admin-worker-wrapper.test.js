@@ -222,3 +222,22 @@ test("non-protected requests pass through with the original Response unchanged",
     assert.equal(response.headers.get("x-admin-worker-visible-path"), null);
   }
 });
+
+test("outer wrapper strips bodies from allowed HEAD responses", async () => {
+  const { response } = await invoke("/admin", "HEAD", async (req) => {
+    recordAdminResponseEvidence(req, "allowed", 200);
+    return guardedResponse(200, "must not be sent");
+  });
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "");
+});
+
+test("a valid guarded middleware 404 denial passes through", async () => {
+  const { response } = await invoke("/admin", "GET", async (req) => {
+    recordAdminResponseEvidence(req, "denied", 404);
+    return guardedResponse(404, JSON.stringify({ error: "Not found" }));
+  });
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: "Not found" });
+});
+
