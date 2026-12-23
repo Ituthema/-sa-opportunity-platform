@@ -245,7 +245,7 @@ async function main() {
       }
       const workerPath = result.headers['x-admin-worker-visible-path'];
       assert.equal(typeof workerPath, 'string', `Worker must report its visible path for ${path}`);
-      if (!/^\\/(?:admin(?:\\/|$)|api\\/admin(?:\\/|$))/i.test(workerPath)) {
+      if (!/^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/i.test(workerPath)) {
         process.stdout.write(`Local workerd normalized ${path} before Worker to ${workerPath}; original path bytes are not visible at the Worker boundary.\\n`);
         assert.equal(result.body.includes('"workspace":"admin"'), false, path);
         continue;
@@ -387,7 +387,7 @@ async function main() {
       }
       const workerPath = result.headers['x-admin-worker-visible-path'];
       assert.equal(typeof workerPath, 'string', `Worker must report its visible path for ${path}`);
-      if (!/^\\/(?:admin(?:\\/|$)|api\\/admin(?:\\/|$))/i.test(workerPath)) {
+      if (!/^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/i.test(workerPath)) {
         process.stdout.write(`Configured local workerd normalized ${path} before Worker to ${workerPath}.\\n`);
         assert.equal(result.body.includes('"workspace":"admin"'), false, path);
         continue;
