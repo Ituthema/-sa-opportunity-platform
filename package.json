@@ -27,5 +27,11 @@
     "typescript": "5.9.3",
     "wrangler": "4.177.0"
   },
-  "packageManager": "npm@10.9.9"
+  "packageManager": "npm@10.9.9",
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  }
 }
