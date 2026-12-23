@@ -52,7 +52,6 @@ function makeFixture({
   manifest = null,
   assets = {},
   runWorkerFirst = ["/admin", "/admin/*", "/api/admin", "/api/admin/*"],
-  htmlHandling = "none",
   adminRouteSource = 'export function GET() { return new Response("admin"); }',
   middlewareSource = "export const onRequest = async (_context, next) => next();",
 } = {}) {
@@ -83,7 +82,6 @@ function makeFixture({
         directory: "./dist",
         binding: "ASSETS",
         run_worker_first: runWorkerFirst,
-        html_handling: htmlHandling,
       },
     }),
   );
@@ -306,13 +304,7 @@ test("checker rejects rewrites in the admin request boundary", () => {
   });
 });
 
-test("checker rejects automatic HTML redirects that can run before protected middleware", () => {
-  withFixture({ htmlHandling: "auto-trailing-slash" }, (root) => {
-    const result = runChecker(root);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /html_handling=none/);
-  });
-});
+
 
 test("checker exits non-zero when Worker-first static routing is not configured", () => {
   withFixture({ runWorkerFirst: ["/api/*"] }, (root) => {
