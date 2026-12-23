@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createOuterAdminWorker } from "../src/lib/auth/admin-worker-boundary.js";
+import { createOuterAdminWorker, extractWorkerVisiblePath } from "../src/lib/auth/admin-worker-boundary.js";
 import { recordAdminResponseEvidence } from "../src/lib/auth/admin-response-evidence.js";
 
 const protectedHeaders = {
@@ -181,4 +181,21 @@ test("outer-generated HEAD denials have no response body", async () => {
   assert.equal(response.status, 404);
   assert.equal(await response.text(), "");
   assert.equal(response.headers.get("cache-control"), "private, no-store");
+});
+
+
+test("raw path extraction preserves dot segments, repeated separators and query separation", () => {
+  assert.equal(
+    extractWorkerVisiblePath("https://worker.example.invalid/admin/../health?tab=1"),
+    "/admin/../health",
+  );
+  assert.equal(
+    extractWorkerVisiblePath("https://worker.example.invalid//admin"),
+    "//admin",
+  );
+  assert.equal(
+    extractWorkerVisiblePath("https://worker.example.invalid/admin%2f..%2fhealth"),
+    "/admin%2f..%2fhealth",
+  );
+  assert.equal(extractWorkerVisiblePath("https://worker.example.invalid?tab=1"), "/");
 });
