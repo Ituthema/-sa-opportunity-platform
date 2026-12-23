@@ -1,0 +1,87 @@
+# CI Security Scanning Baseline
+
+**Date:** 2026-12-23  
+**Task:** `CI-SECURITY-SCANNING-BASELINE` — [Issue #70](https://github.com/Ituthema/-sa-opportunity-platform/issues/70)  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude (Anthropic), read-only; exact-final-head review required  
+**Base:** `main@9d4936bb45729bbbddaec2383c9f1f6a3fefdcd8`  
+**Branch:** `security/ci-security-scanning-baseline`
+
+## 1. Scope and safety boundaries
+
+This task establishes a reproducible npm dependency audit, safe dependency-update automation and a documented GitHub security-feature baseline. It uses GitHub's free capabilities for this public repository and the existing Node/npm toolchain.
+
+No paid feature, subscription, plan upgrade, billing change, repository security-setting change, credential rotation, secret access, remote D1 operation, Cloudflare configuration change, production deployment or live identity operation was performed.
+
+## 2. Dependency audit and remediation
+
+The initial `npm audit --json` against the committed lockfile found **8 vulnerable package entries: 5 high and 3 moderate; 0 critical**. The affected entries were `astro`, `css-select`, `css-what`, `domutils`, `miniflare`, `svgo`, `wrangler` and `ws`.
+
+The remediation was applied without `npm audit fix --force`:
+
+| Dependency | Before | After |
+|---|---:|---:|
+| `astro` | 7.4.4 | 7.5.3 |
+| `wrangler` | 4.161.0 | 4.177.0 |
+| `css-select` (under SVGO) | 6.0.0 | 7.0.0 |
+| `css-what` (under SVGO) | 7.0.0 | 8.1.0 |
+| `domutils` | 3.2.2 | 4.1.2 |
+
+The `package.json` override is scoped to `svgo`; it is not a global override of selector libraries. This updates the selector dependency chain to patched releases while avoiding a forced Astro major downgrade. The exact lockfile was regenerated using npm 10.9.9 with package scripts disabled during lockfile generation.
+
+The latest observed audit completed with **0 info, 0 low, 0 moderate, 0 high, 0 critical and 0 total vulnerabilities**. Exact audit run: [GitHub Actions #51308114433](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51308114433), job **Audit the complete locked npm dependency tree**. It used Node 22.23.4, npm 10.9.9 and a successful clean `npm ci`.
+
+The existing local D1 toolchain test pinned Wrangler 4.161.0. Its assertion was updated to the security-patched 4.177.0 release. The manifest/lockfile negative test was also made independent of the previous Astro patch version and now checks npm's `EUSAGE` mismatch error class.
+
+## 3. CI dependency-audit control
+
+The existing `.github/workflows/ci.yml` now has a separate `security-audit` job. It:
+
+1. checks out the exact commit;
+2. installs Node 22.23.4 and asserts npm 10.9.9;
+3. runs `npm ci --no-audit --no-fund` against the committed lockfile;
+4. runs `npm audit --json`;
+5. prints a concise, non-secret summary for each affected package (severity, directness, range, advisory title/URL and fix availability); and
+6. fails the check when npm audit reports any known vulnerability.
+
+The security audit is part of the existing CI workflow, so it is a required check on pull requests and on pushes to `main`, `phase-1/**` and `security/**`. It does not run an unpinned install or update dependencies in CI.
+
+## 4. Dependabot update policy
+
+`.github/dependabot.yml` configures weekly Tuesday updates (Africa/Johannesburg time) for npm dependencies and GitHub Actions.
+
+For ordinary npm version updates, the configured cooldown is **7 days**. This gives newly published versions time to be observed before an automated update PR is proposed. Dependabot security updates are not delayed by this cooldown; urgent vulnerability fixes remain eligible for immediate PRs. This is an update-PR policy, not a claim that `npm ci` can reject every package published within the last seven days.
+
+The seven-day value is a deliberate project policy rather than a minimum release-age enforcement on the build itself. The committed lockfile and `npm ci` remain the reproducibility control.
+
+## 5. Secret scanning and code scanning
+
+The repository is public. GitHub documents secret scanning and CodeQL code scanning as available for public repositories without purchasing GitHub Code Security. Relevant documentation:
+
+- [Secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning)
+- [CodeQL code scanning](https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-code-scanning)
+- [Default CodeQL setup](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configure-code-scanning)
+
+A limited repository code-search pass checked common credential markers including `ghp_`, `github_pat_`, `AKIA`, `SECRET_ACCESS_KEY` and `CLOUDFLARE_API_TOKEN`; no matches were returned. This is not a full historical secret scan and is not a substitute for the GitHub Secret Scanning alert dashboard.
+
+The available GitHub connector could not read the repository's private security-settings/alert endpoints. Therefore this task does **not** claim that Secret Scanning alerts, push protection, Dependabot alerts/security updates or CodeQL default setup have been verified as enabled, nor that their alert queues are empty. No settings were changed.
+
+**Owner follow-up required in repository Settings → Code security and analysis:**
+- confirm Secret Scanning and push protection status;
+- confirm Dependabot alerts and Dependabot security updates status;
+- confirm CodeQL default setup is enabled for JavaScript/TypeScript, or enable it if absent.
+
+An advanced CodeQL workflow was not added because the existing default-setup status could not be inspected; adding an advanced workflow without checking could conflict with an already enabled default setup. CodeQL default setup is the preferred minimal option if it is not already active.
+
+## 6. Verification status and remaining gates
+
+- Clean `npm ci`: passed on the audit job.
+- npm audit: passed with zero vulnerabilities on run #51308114433.
+- Negative manifest/lockfile mismatch test: passed on CI run #51308114433 after the test correction.
+- Full application and local D1 validation: run #51308114433 was still executing at the time of this document's initial draft; final exact-head CI must be recorded after documentation and cleanup commits.
+- Independent Claude review: required on the exact final PR head; Claude is read-only and its authored review content will be relayed by ChatGPT only after checking for an existing equivalent comment.
+- No production or remote database operations were performed.
+
+## 7. Deliberate non-goals
+
+No paid GitHub Advanced Security subscription, third-party scanning service, automatic dependency merge, automatic credential rotation, broad package upgrades, runtime security architecture change or production deployment is part of this task.
