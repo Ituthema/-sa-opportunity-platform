@@ -78,7 +78,7 @@ An advanced CodeQL workflow was not added because the existing default-setup sta
 - Clean `npm ci`: passed on the audit job.
 - npm audit: passed with zero vulnerabilities on run #51308114433.
 - Negative manifest/lockfile mismatch test: passed on CI run #51308114433 after the test correction.
-- Full application and local D1 validation: [CI run #51308114433](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51308114433) passed on implementation head `5c86d72b72b2f182e15397d94916660e1cb82a13`: 231 tests passed, 0 failed; local D1 validation, route inventory (6 routes, 2 route-method policies), Astro check/build and built-Worker boundary smoke all passed. This is the implementation-level evidence; PR #102's check suite is the source of truth for final-head verification, and its green run must match the live PR head before merge.
+- Full application and local D1 validation: [CI run #51309137409](https://github.com/Ituthema/-sa-opportunity-platform/actions/runs/51309137409) passed on implementation head `0d1ca53ef9727fdfb1a72cbf53ae0e7c52eb6d31`: 231 tests passed, 0 failed; local D1 validation, route inventory (6 routes, 2 route-method policies), Astro check/build and built-Worker boundary smoke all passed. The npm audit job in the same run reported 0 vulnerabilities. This run validates the final implementation and report/configuration changes up to that head; later coordination-only commits still require a green check on the live PR head before merge.
 - Independent Claude review: required on the exact final PR head; Claude is read-only and its authored review content will be relayed by ChatGPT only after checking for an existing equivalent comment.
 - No production or remote database operations were performed.
 
