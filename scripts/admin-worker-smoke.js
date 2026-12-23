@@ -84,15 +84,22 @@ function assertSecurityHeaders(response) {
   const get = (name) => typeof headers.get === "function"
     ? headers.get(name)
     : headers[name.toLowerCase()];
-  // This test-only marker is emitted by the outer Worker only after the
-  // private WeakMap handshake succeeds. It proves the built entrypoint ran,
-  // the exact Request reached middleware, and both imported one module.
   assert.equal(get("cache-control"), "private, no-store");
   assert.equal(get("x-robots-tag"), "noindex, nofollow, noarchive");
   assert.equal(get("referrer-policy"), "no-referrer");
   assert.equal(get("x-content-type-options"), "nosniff");
   assert.equal(get("x-admin-route-guard"), "enforced");
 }
+
+function assertRequestIdentityProbe(response) {
+  assert.equal(
+    response.headers.get("x-admin-request-identity-probe"),
+    "passed",
+    "built Worker must prove exact Request identity and shared evidence-module instance",
+  );
+  assert.equal(response.headers.get("x-admin-worker-visible-path"), "/admin");
+}
+
 
 function assertMethodOutcome(response, expectedStatus, label) {
   if (response.status === 501 && !response.headers["x-admin-route-guard"]) {
@@ -144,11 +151,7 @@ async function main() {
       `GET /admin without Access configuration must fail closed with 503.\n${unconfigured.output()}`,
     );
     assertSecurityHeaders(unconfigured.response);
-    assert.equal(
-      unconfigured.response.headers.get("x-admin-request-identity-probe"),
-      "passed",
-      "built Worker must prove exact Request identity and shared evidence-module instance",
-    );
+    assertRequestIdentityProbe(unconfigured.response);
     assert.deepEqual(await unconfigured.response.json(), { error: "Access denied" });
 
     const nested = await rawRequest(unconfigured.baseUrl, "/admin/unimplemented-child");
@@ -321,11 +324,7 @@ async function main() {
       `GET /admin with Access configured but no assertion must fail closed with 401.\n${configured.output()}`,
     );
     assertSecurityHeaders(configured.response);
-    assert.equal(
-      configured.response.headers.get("x-admin-request-identity-probe"),
-      "passed",
-      "configured built Worker must preserve the exact Request and shared module instance",
-    );
+    assertRequestIdentityProbe(configured.response);
     assert.deepEqual(await configured.response.json(), { error: "Access denied" });
 
     const invalidAssertion = await rawRequest(configured.baseUrl, "/admin", "GET", {
