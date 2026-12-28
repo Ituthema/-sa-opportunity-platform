@@ -160,7 +160,9 @@ Findings must identify severity, affected file/area, evidence, impact and requir
 
 ## 11. Current verified coordination baseline
 
-As of 2026-11-29:
+### Historical snapshot — 2026-11-29 (preserved for chronology; not current repository status)
+
+The following facts describe the repository as it stood on 2026-11-29 and must not be used as current branch, PR or CI state:
 
 - `main` points to merge commit `b00ec13ccc8ef23bd91db8526c90130cf3ad3493`, which merged PR #20.
 - PR #19 merged the seven-file documentation-only coordination workflow. Its final head was `f193935da9472e2559008829633339941bb1ae4a`; merge commit `bd3919f3ca3e54305f2333ba19410592ce4c7bef`.
