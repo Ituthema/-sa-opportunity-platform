@@ -18,7 +18,7 @@
     "check:admin-routes": "node scripts/check-admin-route-inventory.js"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.8",
+    "@astrojs/cloudflare": "15.0.0",
     "astro": "7.4.14",
     "jose": "6.2.18"
   },
