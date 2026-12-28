@@ -5,7 +5,7 @@
 - **Independent reviewer:** Claude (read-only); Gemini.ai or another AI agent may be assigned an additional independent review by the Project Owner.
 - **Audit baseline:** `main@167ac64f27548c51baf86f8dad1d2107be0c7963`
 - **Working branch:** `security/main-ruleset-readiness`
-- **Status:** Proposal prepared; independent review and PR-head CI pending.
+- **Status:** Submitted in [PR #109](https://github.com/Ituthema/-sa-opportunity-platform/pull/109); independent review and exact-head CI pending. Fetch the live PR head before review.
 - **Live changes:** None. No ruleset, branch protection setting, collaborator permission or production setting was changed.
 
 ## 1. Verified current state
