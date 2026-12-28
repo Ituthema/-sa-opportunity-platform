@@ -5,7 +5,7 @@
 - **Independent reviewer:** Claude; Gemini.ai or another AI agent may be assigned an additional independent review by the Project Owner. No account or AI agent is restricted to read-only operation by project policy.
 - **Audit baseline:** `main@167ac64f27548c51baf86f8dad1d2107be0c7963`
 - **Working branch:** `security/main-ruleset-readiness`
-- **Status:** Review required after corrective documentation revision. Claude's consolidated REQUEST CHANGES applied to superseded head `dc9e89ba1f63a0ba06325cc4f0a652548dcc9792`; the attributed relay is [PR comment #8150545411](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8150545411). R-1/R-2 and R-3/N-A/N-B have been reconciled in the subsequent revision. The live PR #109 page is authoritative for current head and exact-head CI; earlier runs on superseded commits must not be carried forward. Fresh exact-head CI and independent review are required.
+- **Status:** Changes required after Claude's independent review of exact head `9ea721b301c9040f2b4f48a738f1e037d2b83c34`; Claude's REQUEST CHANGES review was relayed in [PR comment #8151494811](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8151494811). Blocking findings: R-2, R-4 and R-5. Non-blocking follow-ups: R-3 remainder and N-C. The live PR #109 page is authoritative for current head, reviews and CI; volatile check status is intentionally not duplicated here.
 - **Live changes:** None. No ruleset, branch protection setting, collaborator permission or production setting was changed.
 
 ## 1. Verified current state
@@ -33,12 +33,12 @@ The Project Owner account `Ituthema` is repository admin, numeric GitHub user ID
 
 | GitHub account | Numeric ID | Repository permission | Identity/control evidence |
 |---|---:|---|---|
-| `Ituthema` | `94208070` | admin | Project Owner account; verified in prior collaborator-permission check |
-| `itumelengthema24-alt` | `364972666` | write | Claude reports this is the account its connector authenticates as; numeric ID supplied by Claude; permission independently checked through GitHub connector |
-| `alice1thema` | `290375397` | write | Numeric ID supplied by Claude; permission independently checked through GitHub connector |
-| `itumelengthema90-collab` | `290453325` | write | Numeric ID supplied by Claude; permission independently checked through GitHub connector |
+| `Ituthema` | `94208070` | admin | Project Owner account; verified in the earlier repository-permission check. Project Owner expressly authorised Claude to use this connector on 2026-12-28; the current Claude connector session through this account has not been independently observed by ChatGPT. |
+| `itumelengthema24-alt` | `364972666` | write | Previously reported by Claude as a connector identity; repository permission was reported as independently checked in the earlier permission review. |
+| `alice1thema` | `290375397` | write (earlier check; current connector permission not established by 403) | Claude's 2026-12-28 review session reported this connector identity. Claude's attempted PR comment returned HTTP 403 `Resource not accessible by integration`; this failure does not establish the account's repository permission. |
+| `itumelengthema90-collab` | `290453325` | write | Collaborator account; included in the Owner-stated single-controller group. No claim that this was the connector identity in the current review session. |
 
-**Project Owner confirmation (2026-12-28):** the Project Owner stated that one other person controls all three collaborator accounts and approved retaining their existing `write` repository permissions: `itumelengthema24-alt` (`364972666`), `alice1thema` (`290375397`) and `itumelengthema90-collab` (`290453325`). For review-independence purposes, treat these three accounts as one human controller, not three independent reviewers. Claude's consolidated review reports that this same account holder agreed to Claude's connector operating through `itumelengthema24-alt`; that agreement is Owner-stated as relayed by Claude and has not been independently verified. GitHub independently reported `write` for the accounts in the earlier permission check; no permission change was requested or performed. The Project Owner's approval to retain write access does not designate any of these accounts as a ruleset bypass actor. Do not count reviews from these three accounts as independent of one another unless the Project Owner establishes a different controller relationship.
+**Project Owner confirmation and connector authorisation (2026-12-28):** the Project Owner expressly authorises Claude to use the GitHub connectors for `itumelengthema24-alt` (`364972666`), `alice1thema` (`290375397`) and the Project Owner account `Ituthema` (`94208070`). The latest Claude review session reported `alice1thema`; earlier Claude reports identified `itumelengthema24-alt`. The `alice1thema` comment attempt returned HTTP 403; do not infer repository permission from that response. The Owner-stated controller relationship is that one other person controls the three collaborator accounts `itumelengthema24-alt`, `alice1thema` and `itumelengthema90-collab`; count them as one human for review independence, not three. The Project Owner directs Claude. Therefore a Claude-authored approval or review submitted through any of these connector identities—including `Ituthema`—is not an independent human approval. Connector authorisation does not change GitHub permissions or designate any account as a ruleset bypass actor.
 
 ## 2. Workflow and check evidence
 
@@ -104,12 +104,13 @@ This layered interaction must be confirmed during a controlled pre-activation re
 **Safe application order (only after separate Owner approval):**
 
 1. Export the complete existing ruleset `29433203` to a durable backup and record its exact JSON, current enforcement state and API response. Do not modify it.
-2. Create **Protect main - core integrity** while the existing `Protect main` ruleset remains active.
-3. Create **Protect main - independent review approval gate** while both the existing ruleset and new core ruleset remain active.
-4. Fetch all three live rulesets again. Verify targets, enforcement, bypass actor IDs/modes, required check contexts and integration IDs. Confirm the effective aggregated rules for `main`.
-5. Exercise a normal PR path and a controlled bypass-path test using a harmless PR against a disposable `ruleset-test/*` branch. Create temporary test rulesets that duplicate the proposed core and review-gate logic but target only that disposable branch; verify that bypassing the review gate does not bypass core CI, PR, deletion or force-push protections. Remove the temporary test rulesets and branch after recording evidence. Never exercise bypass by weakening protections on `main`.
-6. Only after the two new rulesets are verified and the Owner accepts the evidence, disable the old `Protect main` ruleset. Keep its exported JSON and record the old ruleset ID/state. Do not delete the old ruleset until a further explicit Owner decision.
-7. Record the operator, timestamp, ruleset IDs, before/after exports and verification evidence in Issue #68.
+2. Before creating or activating either proposed ruleset on `main`, create a disposable `ruleset-test/*` branch and temporary test rulesets that duplicate the proposed core-integrity and review-gate logic but target only that disposable branch.
+3. Exercise a normal PR path and a controlled bypass-path test on the disposable branch. Verify that bypassing the review gate does not bypass core CI, PR, deletion or force-push protections. Record evidence, then remove the temporary test rulesets and branch. Never exercise bypass by weakening protections on `main`.
+4. Only after the disposable-branch tests pass, create **Protect main - core integrity** while the existing `Protect main` ruleset remains active.
+5. Create **Protect main - independent review approval gate** while the existing `Protect main` ruleset and new core ruleset remain active.
+6. Fetch all three live rulesets again. Verify targets, enforcement, bypass actor IDs/modes, required check contexts and integration IDs. Confirm the effective aggregated rules for `main`.
+7. Only after both new rulesets are verified and the Owner accepts the evidence, disable the old `Protect main` ruleset. Keep its exported JSON and record the old ruleset ID/state. Do not delete the old ruleset until a further explicit Owner decision.
+8. Record the operator, timestamp, ruleset IDs, before/after exports and verification evidence in Issue #68.
 
 **Rollback order:**
 
@@ -125,11 +126,11 @@ Never disable the new core ruleset before the old protection is restored and ver
 
 - **Workflow self-modification:** the CI workflow is evaluated from the PR revision. A PR could change or hollow out a job while retaining its check name. Mitigations to assess before activation include CODEOWNERS/review protection for `.github/workflows/**`, a trusted reusable workflow or other controls that protect the workflow definition itself. Required check names and integration ID alone do not prove that the intended commands ran unchanged.
 - **Administrator control:** repository administrators can edit or disable rulesets. Rulesets do not defend against an authorised administrator deliberately changing repository policy. Monitor ruleset changes and retain exports/audit evidence.
-- **Connector/account control (Owner-stated, not independently verified):** one person controls `itumelengthema24-alt`, `alice1thema` and `itumelengthema90-collab`; count these as one human for review independence. Claude reports that this person agreed to Claude's connector using `itumelengthema24-alt`. The GitHub permission check reported `write` for all three. Do not treat them as separate independent approvers or bypass actors.
+- **Connector/account control (Owner-stated, not independently verified):** the Project Owner authorises Claude to use `itumelengthema24-alt` (`364972666`), `alice1thema` (`290375397`) and `Ituthema` (`94208070`) connectors as of 2026-12-28. Claude reported `alice1thema` in the latest review session; its comment attempt returned HTTP 403, which does not establish repository permission. One other person controls the three collaborator accounts `itumelengthema24-alt`, `alice1thema` and `itumelengthema90-collab`; count them as one human. The Project Owner directs Claude, so Claude's approvals through any of these connectors, including `Ituthema`, are not independent human approvals. No connector account is designated as a ruleset bypass actor.
 - **Independent approval:** a relayed AI review comment is not a GitHub approval. A GitHub approval from an account controlled by the implementer or the same AI reviewer is not independent, even if GitHub technically counts it.
-- **Claude independent review:** Claude's original REQUEST CHANGES review on `7bbdaab2480e7a0905735945d509dee3b29aa333` was superseded by its consolidated REQUEST CHANGES review on `dc9e89ba1f63a0ba06325cc4f0a652548dcc9792`, relayed at [PR comment #8150545411](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8150545411). R-1/R-2 remain blocking; R-3, N-A and N-B are being reconciled.
-- Fix or separately resolve PR #108's failing mismatch-fixture test before expecting the D1 check to pass on that dependency update.
-- Confirm layered bypass behaviour in a controlled review before activating the two-ruleset design.
+- **Claude independent review:** the consolidated review on superseded head `dc9e89ba1f63a0ba06325cc4f0a652548dcc9792` was relayed at [PR comment #8150545411](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8150545411). Claude's fresh review of exact head `9ea721b301c9040f2b4f48a738f1e037d2b83c34` returned REQUEST CHANGES and was relayed at [PR comment #8151494811](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8151494811). Blocking findings are R-2 (status contradictions), R-4 (PR #102 historical review conditions) and R-5 (session-specific connector identity). R-3's independence clarification and N-C's test-order correction are also recorded for closure.
+- PR #108 remains a separate open dependency issue; consult its live PR page for current state before any related action.
+- Run and record the disposable-branch layered-bypass test before creating or activating the proposed rulesets on `main`.
 - Obtain separate explicit Project Owner approval before importing, enabling, editing or deleting any live ruleset.
 
 ## 7. References
@@ -137,3 +138,5 @@ Never disable the new core ruleset before the old protection is restored and ver
 - [GitHub REST API: repository rulesets](https://docs.github.com/en/rest/repos/rules?apiVersion=2026-03-10)
 - [GitHub Docs: about rulesets and rule layering](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
 - [GitHub Docs: creating rulesets and PR-only bypass](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
+
+- **Live CI/review status:** consult [PR #109](https://github.com/Ituthema/-sa-opportunity-platform/pull/109) for the current head, check runs and formal GitHub review state. These volatile values are intentionally not duplicated in this committed report.
