@@ -42,10 +42,12 @@
         "do_not_enforce_on_create": false,
         "required_status_checks": [
           {
-            "context": "Build, test and validate local D1 migrations"
+            "context": "Build, test and validate local D1 migrations",
+            "integration_id": 15368
           },
           {
-            "context": "Audit the complete locked npm dependency tree"
+            "context": "Audit the complete locked npm dependency tree",
+            "integration_id": 15368
           }
         ]
       }
