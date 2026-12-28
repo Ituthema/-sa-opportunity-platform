@@ -78,7 +78,7 @@ File: `protect-main-review-approval.json`
 - Preserve the existing merge methods.
 - Include only the verified Project Owner GitHub user ID `94208070` as a `User` actor with `pull_request` bypass mode.
 - Add other human collaborator identities only after the Project Owner explicitly designates them and their GitHub account IDs and repository permissions are verified.
-- Do not add Claude, Gemini.ai or other AI connector identities as bypass actors merely because they are assigned reviewers. However, GitHub permissions attach to the underlying account: if an AI connector operates through an account with write/admin permission, that connector can potentially exercise that account's repository authority. Reviewer read-only status is therefore a project operating rule unless GitHub permissions are technically reduced. Account control and connector mapping must be confirmed before treating any account as an independent human approver.
+- Do not add Claude, Gemini.ai or other AI connector identities as bypass actors merely because they are assigned reviewers. However, GitHub permissions attach to the underlying account: if an AI connector operates through an account with write/admin permission, that connector can potentially exercise that account's repository authority. No account or AI agent is restricted to read-only operation by project policy. Agents may use their available connected-account capabilities subject to task assignment, collision controls and approval gates. Account control and connector mapping must be confirmed before treating any account as an independent human approver.
 
 ### Why the rules are split
 
@@ -127,7 +127,7 @@ Never disable the new core ruleset before the old protection is restored and ver
 - **Administrator control:** repository administrators can edit or disable rulesets. Rulesets do not defend against an authorised administrator deliberately changing repository policy. Monitor ruleset changes and retain exports/audit evidence.
 - **Connector account mapping:** Claude reports using `itumelengthema24-alt`; the three listed collaborator accounts currently have `write` permission. The Project Owner must confirm who controls each account and whether any AI connector can use it before treating any of them as independent human approvers.
 - **Independent approval:** a relayed AI review comment is not a GitHub approval. A GitHub approval from an account controlled by the implementer or the same AI reviewer is not independent, even if GitHub technically counts it.
-- **Claude independent review:** Claude returned REQUEST CHANGES on exact head `7bbdaab2480e7a0905735945d509dee3b29aa333`; the relay is [PR comment #8149783269](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8149783269). Corrective changes require a fresh exact-head review.
+- **Claude independent review:** Claude returned REQUEST CHANGES on the superseded head `7bbdaab2480e7a0905735945d509dee3b29aa333`; the relay is [PR comment #8149783269](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8149783269). Corrective changes require a fresh exact-head review.
 - Fix or separately resolve PR #108's failing mismatch-fixture test before expecting the D1 check to pass on that dependency update.
 - Confirm layered bypass behaviour in a controlled review before activating the two-ruleset design.
 - Obtain separate explicit Project Owner approval before importing, enabling, editing or deleting any live ruleset.
