@@ -5,7 +5,7 @@
 - **Independent reviewer:** Claude; Gemini.ai or another AI agent may be assigned an additional independent review by the Project Owner. No account or AI agent is restricted to read-only operation by project policy.
 - **Audit baseline:** `main@167ac64f27548c51baf86f8dad1d2107be0c7963`
 - **Working branch:** `security/main-ruleset-readiness`
-- **Status:** Changes required. Claude's consolidated review returned REQUEST CHANGES on superseded head `dc9e89ba1f63a0ba06325cc4f0a652548dcc9792`; the complete attributed relay is [PR comment #8150545411](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8150545411). R-1 and R-2 are being corrected in the current branch. The live PR #109 page is authoritative for the current head and exact-head CI checks; earlier run results on superseded commits must not be carried forward. A fresh independent review is required after corrections.
+- **Status:** Review required after corrective documentation revision. Claude's consolidated REQUEST CHANGES applied to superseded head `dc9e89ba1f63a0ba06325cc4f0a652548dcc9792`; the attributed relay is [PR comment #8150545411](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8150545411). R-1/R-2 and R-3/N-A/N-B have been reconciled in the subsequent revision. The live PR #109 page is authoritative for current head and exact-head CI; earlier runs on superseded commits must not be carried forward. Fresh exact-head CI and independent review are required.
 - **Live changes:** None. No ruleset, branch protection setting, collaborator permission or production setting was changed.
 
 ## 1. Verified current state
