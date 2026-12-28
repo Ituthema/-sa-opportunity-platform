@@ -5,7 +5,7 @@
 - Repository: `Ituthema/-sa-opportunity-platform`.
 - Current baseline branch: `main`.
 - Current baseline commit: `167ac64f27548c51baf86f8dad1d2107be0c7963` (merge commit for PR #102).
-- Current open review: [PR #21 — Stage 4B security readiness review](https://github.com/Ituthema/-sa-opportunity-platform/pull/21), documentation-only.
+- Current open review: [PR #109 — main-branch ruleset readiness proposal](https://github.com/Ituthema/-sa-opportunity-platform/pull/109), documentation/configuration proposal only; no live ruleset changes.
 - Scope: development coordination only. This document does not authorise application, database, Cloudflare account, deployment, billing or production changes.
 
 ## 1. Purpose
