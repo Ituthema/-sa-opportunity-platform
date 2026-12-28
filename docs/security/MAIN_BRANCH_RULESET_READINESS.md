@@ -2,7 +2,7 @@
 
 - **Task:** MAIN-BRANCH-RULESET-READINESS (Issue #68)
 - **Implementation owner:** ChatGPT
-- **Independent reviewer:** Claude (read-only); Gemini.ai or another AI agent may be assigned an additional independent review by the Project Owner.
+- **Independent reviewer:** Claude; Gemini.ai or another AI agent may be assigned an additional independent review by the Project Owner. No account or AI agent is restricted to read-only operation by project policy.
 - **Audit baseline:** `main@167ac64f27548c51baf86f8dad1d2107be0c7963`
 - **Working branch:** `security/main-ruleset-readiness`
 - **Status:** Changes required following Claude's independent review of head `7bbdaab2480e7a0905735945d509dee3b29aa333`; relay posted as [PR comment #8149783269](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8149783269). CI passed on that reviewed head; corrective changes and a fresh exact-head review are pending.
