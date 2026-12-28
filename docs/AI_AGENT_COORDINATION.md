@@ -1,10 +1,10 @@
 # AI Agent Coordination — SA Opportunity Platform
 
 - Status: Active operating standard.
-- Last reconciled: 2026-11-29.
+- Last reconciled: 2026-12-28.
 - Repository: `Ituthema/-sa-opportunity-platform`.
 - Current baseline branch: `main`.
-- Current baseline commit: `b00ec13ccc8ef23bd91db8526c90130cf3ad3493` (merge commit for PR #20).
+- Current baseline commit: `167ac64f27548c51baf86f8dad1d2107be0c7963` (merge commit for PR #102).
 - Current open review: [PR #21 — Stage 4B security readiness review](https://github.com/Ituthema/-sa-opportunity-platform/pull/21), documentation-only.
 - Scope: development coordination only. This document does not authorise application, database, Cloudflare account, deployment, billing or production changes.
 
@@ -45,6 +45,16 @@ The Project Owner has authorised ChatGPT and Claude to exercise equivalent deleg
 This authority is decision authority, not a grant of GitHub account permissions. Claude remains read-only on GitHub; ChatGPT may relay Claude-authored approvals and review verdicts as described above. A relayed approval is attributed to Claude but is not represented as a formal GitHub review submitted by Claude's account.
 
 Delegated authority does not transfer or dilute decisions expressly reserved to the Project Owner. The Owner retains final authority over project-wide priorities, architecture decisions, scope changes, reserved acceptance gates, production deployment/live activation, remote database operations, paid services/billing, destructive operations, and any matter the Owner explicitly reserves. Neither agent may override an explicit Owner decision or bypass a separate Owner-approval gate. The Owner may change or revoke delegation at any time.
+
+### Independent AI reviewers and connector boundaries
+
+Claude, Gemini.ai and any other AI agent explicitly assigned by the Project Owner may perform independent review tasks. This is an eligibility policy, not a permanent assignment: each task must name its reviewer(s), exact review scope and exact commit/PR head. The reviewer must have access sufficient to inspect the relevant evidence and must not be the sole reviewer of their own implementation.
+
+- AI reviewers operate read-only by default. A connector's ability to read repository content does not establish a GitHub user or integration identity, nor does it grant repository write, review-submission or merge permissions.
+- Claude's and Gemini.ai's connector identities are not added to repository ruleset bypass lists merely because they are assigned review work. Do not guess or manufacture GitHub usernames, numeric IDs or integration IDs.
+- An AI-authored review may be relayed by an authorised agent. The relay must attribute the analysis and verdict to the originating AI, identify the exact reviewed head, state who posted the relay, and disclose that it is not a formal review submitted from the originating agent's GitHub account. Check for an equivalent existing comment before posting.
+- A Project Owner bypass actor must be an actual, verified GitHub identity supported by the ruleset API. Include only the Project Owner and collaborator accounts explicitly designated by the Owner and verified against live repository permissions and numeric GitHub IDs. AI reviewer eligibility does not imply bypass eligibility.
+- If an AI agent is separately granted a verifiable GitHub identity and permissions in future, that identity must be assessed independently; no identity or permission change is implied by this policy.
 
 ## 3. Mandatory pre-flight checks
 
