@@ -5,7 +5,7 @@
 - **Independent reviewer:** Claude (read-only); Gemini.ai or another AI agent may be assigned an additional independent review by the Project Owner.
 - **Audit baseline:** `main@167ac64f27548c51baf86f8dad1d2107be0c7963`
 - **Working branch:** `security/main-ruleset-readiness`
-- **Status:** Submitted in [PR #109](https://github.com/Ituthema/-sa-opportunity-platform/pull/109); independent review and exact-head CI pending. Fetch the live PR head before review.
+- **Status:** Changes required following Claude's independent review of head `7bbdaab2480e7a0905735945d509dee3b29aa333`; relay posted as [PR comment #8149783269](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8149783269). CI passed on that reviewed head; corrective changes and a fresh exact-head review are pending.
 - **Live changes:** None. No ruleset, branch protection setting, collaborator permission or production setting was changed.
 
 ## 1. Verified current state
@@ -29,7 +29,16 @@ The GitHub repository rulesets API returned one active repository ruleset:
 
 The ruleset API response is the authoritative evidence for the active ruleset above. The legacy branch-protection endpoint was not independently available through the connected GitHub interface; this report therefore does not claim that no separate legacy branch-protection rule exists.
 
-The Project Owner account `Ituthema` was previously verified as repository admin, numeric GitHub user ID `94208070`. No other human collaborator identity and numeric ID has been verified for this proposal. Add additional Owner-designated collaborators only after checking each account's current repository permission and numeric ID.
+The Project Owner account `Ituthema` is repository admin, numeric GitHub user ID `94208070`. A live repository permission check on 2026-12-28 returned `write` for each of the following collaborator accounts:
+
+| GitHub account | Numeric ID | Repository permission | Identity/control evidence |
+|---|---:|---|---|
+| `Ituthema` | `94208070` | admin | Project Owner account; verified in prior collaborator-permission check |
+| `itumelengthema24-alt` | `364972666` | write | Claude reports this is the account its connector authenticates as; numeric ID supplied by Claude; permission independently checked through GitHub connector |
+| `alice1thema` | `290375397` | write | Numeric ID supplied by Claude; permission independently checked through GitHub connector |
+| `itumelengthema90-collab` | `290453325` | write | Numeric ID supplied by Claude; permission independently checked through GitHub connector |
+
+**Control/authority is not yet established:** the Project Owner has not confirmed who controls each of the three collaborator accounts. A write permission means the account can potentially submit PR reviews and modify repository content. The project policy may require Claude to act read-only, but GitHub currently grants its reported connector account `write`; that is a procedural restriction, not a technically enforced read-only permission. Do not describe the underlying GitHub access as read-only. Do not add any of these three accounts to a bypass list unless the Owner explicitly designates the identity after confirming who controls it. An account controlled by an AI connector must not be treated as an independent human approver.
 
 ## 2. Workflow and check evidence
 
@@ -69,13 +78,15 @@ File: `protect-main-review-approval.json`
 - Preserve the existing merge methods.
 - Include only the verified Project Owner GitHub user ID `94208070` as a `User` actor with `pull_request` bypass mode.
 - Add other human collaborator identities only after the Project Owner explicitly designates them and their GitHub account IDs and repository permissions are verified.
-- Do not add Claude, Gemini.ai or other AI connector identities. Their status is independent read-only reviewer eligibility, not a GitHub bypass identity.
+- Do not add Claude, Gemini.ai or other AI connector identities as bypass actors merely because they are assigned reviewers. However, GitHub permissions attach to the underlying account: if an AI connector operates through an account with write/admin permission, that connector can potentially exercise that account's repository authority. Reviewer read-only status is therefore a project operating rule unless GitHub permissions are technically reduced. Account control and connector mapping must be confirmed before treating any account as an independent human approver.
 
 ### Why the rules are split
 
 GitHub documents that multiple rulesets can target the same branch and their rules are aggregated; where the same rule differs, the most restrictive version applies. A bypass actor is configured on a particular ruleset. The intended design is therefore to keep PR enforcement, required checks, deletion protection and force-push protection in a no-bypass ruleset, while placing the review-count requirement in a separate ruleset with PR-only bypass. An authorised bypass of the review gate must not be treated as a bypass of the core ruleset.
 
 This layered interaction must be confirmed during a controlled pre-activation review of the imported rulesets. No live test or activation is claimed here. The Project Owner must approve the final JSON and application plan separately.
+
+**Account-level bypass limitation:** the `pull_request` bypass applies to the GitHub account `Ituthema`, not uniquely to the human Project Owner. Any person or connector using that account's credentials/session could exercise the bypass. The proposed mode bypasses every rule in this review-gate ruleset—not only the one-approval count—including stale-approval dismissal, latest-push approval and review-thread resolution. It does not bypass the separate core ruleset. Require a recorded, explicit Project Owner instruction for each use of this bypass. A relayed Claude/Gemini review comment is not a GitHub `APPROVED` review and must not be counted as the required independent approval.
 
 ## 4. Compatibility and validation
 
@@ -84,28 +95,41 @@ This layered interaction must be confirmed during a controlled pre-activation re
 - The core ruleset has no bypass actors.
 - The review gate uses the documented `User` actor type, verified numeric user ID, and branch-only `pull_request` bypass mode.
 - Both ruleset objects were parsed as JSON and passed local structural assertions for target, enforcement, rule types and actor types during generation.
+- The two required status checks now pin GitHub Actions integration ID `15368` (verified from the check-run app metadata on the reviewed PR head). This prevents a same-named status check from another integration from satisfying the requirement.
 - This is structural validation against the documented API shape, not a live GitHub import/API acceptance test. GitHub's create/import operation has not been called because applying rules is outside this task's approval boundary.
 - No paid GitHub feature is required for branch rulesets on a public repository; no Codespaces or local PC requirement is introduced.
 
 ## 5. Rollback plan
 
-If the Owner approves application and the resulting protection blocks a legitimate workflow:
+**Safe application order (only after separate Owner approval):**
 
-1. Open **Settings → Rules → Rulesets** and identify the two rulesets by their exact names.
-2. First disable only the newly added **Protect main - independent review approval gate** ruleset. This removes the added approval-count gate while retaining the core checks and branch-integrity protections.
-3. If the core ruleset itself causes a verified compatibility problem, temporarily disable the new core ruleset and restore the prior `Protect main` configuration from the pre-change export/evidence. Do not delete the existing ruleset until the replacement has been verified.
-4. Recheck the effective rules for `main`, then verify a normal test PR and a Project Owner PR-only bypass scenario without weakening the required CI checks.
-5. Record the change, reason, operator, timestamp, resulting ruleset IDs and verification evidence in Issue #68.
-6. Re-enable the intended ruleset configuration after the defect is corrected.
+1. Export the complete existing ruleset `29433203` to a durable backup and record its exact JSON, current enforcement state and API response. Do not modify it.
+2. Create **Protect main - core integrity** while the existing `Protect main` ruleset remains active.
+3. Create **Protect main - independent review approval gate** while both the existing ruleset and new core ruleset remain active.
+4. Fetch all three live rulesets again. Verify targets, enforcement, bypass actor IDs/modes, required check contexts and integration IDs. Confirm the effective aggregated rules for `main`.
+5. Exercise a normal PR path and a controlled bypass-path test, verifying that the bypass of the review gate does not bypass core CI, PR, deletion or force-push protections. Do not test by weakening protections on production branches.
+6. Only after the two new rulesets are verified and the Owner accepts the evidence, disable the old `Protect main` ruleset. Keep its exported JSON and record the old ruleset ID/state. Do not delete the old ruleset until a further explicit Owner decision.
+7. Record the operator, timestamp, ruleset IDs, before/after exports and verification evidence in Issue #68.
 
-Before any application, export the existing ruleset `29433203` and record its full JSON. The proposal files do not replace that backup.
+**Rollback order:**
 
-## 6. Outstanding gates
+1. Re-enable the exported prior `Protect main` ruleset (or restore its exact configuration if it was modified).
+2. Fetch the live ruleset and verify that the old PR requirement, D1 required check, deletion protection and force-push protection are active.
+3. Only after that verification, disable the new review-approval gate if necessary.
+4. Only after the old ruleset is verified and active, disable the new core-integrity ruleset if necessary.
+5. Recheck the effective rules for `main` and verify a normal PR path. Record the reason, operator, timestamp, resulting ruleset IDs and evidence in Issue #68.
 
-- Claude independent review of this proposal and the exact PR head.
+Never disable the new core ruleset before the old protection is restored and verified. Never delete the backup ruleset or its export as part of an emergency rollback.
+
+## 6. Residual risks and outstanding gates
+
+- **Workflow self-modification:** the CI workflow is evaluated from the PR revision. A PR could change or hollow out a job while retaining its check name. Mitigations to assess before activation include CODEOWNERS/review protection for `.github/workflows/**`, a trusted reusable workflow or other controls that protect the workflow definition itself. Required check names and integration ID alone do not prove that the intended commands ran unchanged.
+- **Administrator control:** repository administrators can edit or disable rulesets. Rulesets do not defend against an authorised administrator deliberately changing repository policy. Monitor ruleset changes and retain exports/audit evidence.
+- **Connector account mapping:** Claude reports using `itumelengthema24-alt`; the three listed collaborator accounts currently have `write` permission. The Project Owner must confirm who controls each account and whether any AI connector can use it before treating any of them as independent human approvers.
+- **Independent approval:** a relayed AI review comment is not a GitHub approval. A GitHub approval from an account controlled by the implementer or the same AI reviewer is not independent, even if GitHub technically counts it.
+- **Claude independent review:** Claude returned REQUEST CHANGES on exact head `7bbdaab2480e7a0905735945d509dee3b29aa333`; the relay is [PR comment #8149783269](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8149783269). Corrective changes require a fresh exact-head review.
 - Fix or separately resolve PR #108's failing mismatch-fixture test before expecting the D1 check to pass on that dependency update.
-- Verify any additional Project Owner-designated human collaborator account IDs and repository permissions.
-- Confirm layered bypass behavior in a controlled review before activating the two-ruleset design.
+- Confirm layered bypass behaviour in a controlled review before activating the two-ruleset design.
 - Obtain separate explicit Project Owner approval before importing, enabling, editing or deleting any live ruleset.
 
 ## 7. References
