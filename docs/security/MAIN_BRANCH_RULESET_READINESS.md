@@ -5,7 +5,7 @@
 - **Independent reviewer:** Claude; Gemini.ai or another AI agent may be assigned an additional independent review by the Project Owner. No account or AI agent is restricted to read-only operation by project policy.
 - **Audit baseline:** `main@167ac64f27548c51baf86f8dad1d2107be0c7963`
 - **Working branch:** `security/main-ruleset-readiness`
-- **Status:** Changes required following Claude's independent review of head `7bbdaab2480e7a0905735945d509dee3b29aa333`; relay posted as [PR comment #8149783269](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8149783269). CI passed on that reviewed head; corrective changes and a fresh exact-head review are pending.
+- **Status:** Review required following corrective changes to Claude's findings on superseded head `7bbdaab2480e7a0905735945d509dee3b29aa333`; original relay: [PR comment #8149783269](https://github.com/Ituthema/-sa-opportunity-platform/pull/109#issuecomment-8149783269). The later docs reconciliation is at `5e20393639e5a642dc4cbbd9a11898236f142738`; CI runs #666 (push) and #667 (pull_request) are queued on that exact head. Fresh independent review remains outstanding.
 - **Live changes:** None. No ruleset, branch protection setting, collaborator permission or production setting was changed.
 
 ## 1. Verified current state
