@@ -2224,3 +2224,47 @@ No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, 
 - Exact accepted rationale: the version clears the npm audit findings while locking far fewer under-seven-day versions than the earlier Astro 7.5.3 / Wrangler 4.177.0 set. The seven-day mark is 2026-12-23 20:30:06 SAST.
 - Claude's REQUEST CHANGES review of `a9b3ef729b7c07534763161b0fedd465482587a1` was relayed with attribution in [PR comment #8003424447](https://github.com/Ituthema/-sa-opportunity-platform/pull/102#issuecomment-8003424447). Its sole record-update finding is now addressed. Claude's next focused diff review remains outstanding.
 - No code, lockfile, tests or CI workflow files were changed. The new documentation head must pass exact-head CI before requesting final review. PR #102 remains open and unmerged.
+
+
+## Handover 2026-12-31 — MCP OAuth integration preparation (Issue #114)
+
+**Task:** `MCP-OAUTH-INTEGRATION`  
+**Implementation owner:** ChatGPT  
+**Independent reviewer:** Claude (read-only; exact final PR head)  
+**Status:** In progress — architecture preparation; implementation not yet deployed  
+**Repository:** `Ituthema/-sa-opportunity-platform`  
+**Base branch / SHA:** `main` / `22bbb8aefc5c6c78b908470691c98b4a88f729d6`  
+**Implementation branch:** `security/mcp-oauth-integration`  
+**Tracking issue:** [#114 — MCP OAuth integration](https://github.com/Ituthema/-sa-opportunity-platform/issues/114)  
+**Architecture plan:** `docs/security/MCP_OAUTH_INTEGRATION_PLAN.md`  
+**Plan commit:** `06e57013797577f41db3aa985cf7b662c2d9f3ee`
+
+### Verified infrastructure
+
+- `saop-mcp-oauth` is a newly created Cloudflare Worker currently running the Hello World starter.
+- KV namespace `SAOP MCP OAuth Provider Storage` is bound as `OAUTH_KV`.
+- Existing `saop-ruleset-admin-mcp` remains the read-only MCP service and has not been changed.
+- No GitHub OAuth App callback has been registered; the callback URL is not yet verified.
+- No OAuth code has been deployed.
+
+### Architecture decision
+
+Use Cloudflare's maintained `@cloudflare/workers-oauth-provider` split-worker architecture: `saop-mcp-oauth` as the authorization server and the existing MCP Worker as the protected resource server, validating tokens through a private Cloudflare Service Binding. GitHub OAuth authenticates the human; the existing GitHub App remains the separate backend service identity.
+
+Only `mcp:read` and explicitly consented `offline_access` are in scope. No `mcp:write` capability or ruleset mutation tools are permitted.
+
+### Work completed
+
+- Registered Issue #114 and assigned ChatGPT as implementation owner and Claude as independent reviewer.
+- Created the task branch from the verified main SHA.
+- Added the architecture/security plan.
+- Updated the task register and assignment ledger.
+- Inspected Cloudflare's maintained provider documentation and split-worker example.
+
+### Blocker and next work
+
+The available local environment was Node.js 22.16.0, while current upstream development instructions require Node.js 24 or newer; the npm registry request timed out. Therefore no package installation, build, test, OAuth deployment or callback registration has been claimed. Establish a reproducible Node 24+ build path (preferably repository-backed CI/Workers Builds), then implement and test both sides before deployment.
+
+### Safety boundaries
+
+No existing MCP Worker modification, OAuth secret registration, callback registration, production deployment, ruleset change, repository settings change, D1 operation, paid service activation or production resource mutation has occurred. Keep the existing read-only Worker unchanged until the exact integration is tested and independently reviewed.
