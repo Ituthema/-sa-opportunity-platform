@@ -2237,7 +2237,10 @@ No account lifecycle mutations, provisioning, bootstrap/recovery, role changes, 
 **Implementation branch:** `security/mcp-oauth-integration`  
 **Tracking issue:** [#114 — MCP OAuth integration](https://github.com/Ituthema/-sa-opportunity-platform/issues/114)  
 **Architecture plan:** `docs/security/MCP_OAUTH_INTEGRATION_PLAN.md`  
-**Plan commit:** `06e57013797577f41db3aa985cf7b662c2d9f3ee`
+**Plan commit:** `06e57013797577f41db3aa985cf7b662c2d9f3ee`  
+**Draft PR:** [#115](https://github.com/Ituthema/-sa-opportunity-platform/pull/115)  
+**Current PR head at handover update:** `3306f8a56176d9b407002acf78d91fa52efc1d14`  
+**CI:** run #720 queued at initial PR creation
 
 ### Verified infrastructure
 
